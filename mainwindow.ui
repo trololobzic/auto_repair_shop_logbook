@@ -230,7 +230,7 @@
            <item>
             <widget class="QPushButton" name="showHistoryButton">
              <property name="text">
-              <string>Просмотр истории работ</string>
+              <string>Фильтр карточек работ</string>
              </property>
             </widget>
            </item>

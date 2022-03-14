@@ -359,6 +359,32 @@ void MainWindow::on_removeCarButton_clicked()
 
 void MainWindow::on_newRepairButton_clicked()
 {
+	quint32 maxRepairIdx = 0;
+	qint32 repairRowIdx = 0;
+	if ( this->repairFilter == Database::emptyId )
+	{
+		modalWarning("Новая карточка работ", "Предварительно включите фильтр по карточке автомобиля");
+		return;
+	}
+
+	repairEditor->execNewRepair( this->repairFilter );
+	refreshTableCarData();
+	refreshTableRepair();
+
+
+	for ( qint32 i = 0 ; i < ui->tableWidgetRepairData->rowCount() ; i++ )
+	{
+		if (ui->tableWidgetRepairData->item( i, 0)->text().toUInt() > maxRepairIdx )
+		{
+			maxRepairIdx = ui->tableWidgetRepairData->item( i, 0)->text().toUInt();
+			repairRowIdx = i;
+		}
+	}
+
+	if ( ui->tableWidgetRepairData->rowCount() > 0 )
+	{
+		ui->tableWidgetRepairData->selectRow( repairRowIdx );
+	}
 
 
 }
