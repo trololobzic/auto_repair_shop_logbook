@@ -22,6 +22,7 @@ MainWindow::MainWindow(QWidget *parent)
 	//QTimer::singleShot(0, &database, SLOT(open()) );
 	QTimer::singleShot(0, this, SLOT(checkDbExists()) );
 
+	ui->tableWidgetCarData->horizontalHeader()->setHighlightSections(false);
 	ui->tableWidgetCarData->setColumnCount( carDataTableHeaders.size() );
 	ui->tableWidgetCarData->setShowGrid(true);
 	ui->tableWidgetCarData->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -33,6 +34,7 @@ MainWindow::MainWindow(QWidget *parent)
 	ui->tableWidgetCarData->horizontalHeader()->setSortIndicatorShown(true);
 	ui->tableWidgetCarData->hideColumn(0);
 
+	ui->tableWidgetRepairData->horizontalHeader()->setHighlightSections(false);
 	ui->tableWidgetRepairData->setColumnCount( repairTableHeaders.size() );
 	ui->tableWidgetRepairData->setShowGrid(true);
 	ui->tableWidgetRepairData->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -44,6 +46,7 @@ MainWindow::MainWindow(QWidget *parent)
 	ui->tableWidgetRepairData->horizontalHeader()->setSortIndicatorShown(true);
 	ui->tableWidgetRepairData->hideColumn(0);
 
+	ui->tableWidgetNativeCarTypes->horizontalHeader()->setHighlightSections(false);
 	ui->tableWidgetNativeCarTypes->setColumnCount( carTypesTableHeaders.size() );
 	ui->tableWidgetNativeCarTypes->setShowGrid(true);
 	ui->tableWidgetNativeCarTypes->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -55,6 +58,7 @@ MainWindow::MainWindow(QWidget *parent)
 //	ui->tableWidgetNativeCarTypes->horizontalHeader()->setSortIndicatorShown(true);
 	ui->tableWidgetNativeCarTypes->hideColumn(0);
 
+	ui->tableWidgetUserCarTypes->horizontalHeader()->setHighlightSections(false);
 	ui->tableWidgetUserCarTypes->setColumnCount( carTypesTableHeaders.size() );
 	ui->tableWidgetUserCarTypes->setShowGrid(true);
 	ui->tableWidgetUserCarTypes->setSelectionMode(QAbstractItemView::SingleSelection);

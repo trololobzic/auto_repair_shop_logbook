@@ -20,6 +20,7 @@ RepairEditor::RepairEditor(QWidget *parent) :
 
 	QStringList tableHeaders{{"Id"},{"Описание снимка"}};
 
+	ui->table->horizontalHeader()->setHighlightSections(false);
 	ui->table->setColumnCount( tableHeaders.size() );
 	ui->table->setShowGrid(true);
 	ui->table->setSelectionMode(QAbstractItemView::SingleSelection);
