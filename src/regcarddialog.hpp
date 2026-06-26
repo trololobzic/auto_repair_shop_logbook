@@ -9,8 +9,8 @@
 #include <QPushButton>
 #include <QSplitter>
 
-#include "regcardwidgets.hpp"
-#include "helpers/utils.hpp"
+#include "widgets/regcardwidgets.hpp"
+#include "utils/utils.hpp"
 
 namespace arsl
 {

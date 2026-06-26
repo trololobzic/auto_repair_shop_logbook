@@ -2,7 +2,7 @@
 #include <QtTestGui>
 #include <QDialog>
 #include <QKeyEvent>
-#include "helpers/parent_dialog_base.hpp"
+#include "base/parent_dialog_base.hpp"
 
 namespace arsl::tests
 {

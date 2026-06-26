@@ -1,5 +1,5 @@
 #include <QtTest/QtTest>
-#include "helpers/utils.hpp"
+#include "utils/utils.hpp"
 
 struct TestAttachment
 {

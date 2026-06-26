@@ -2,7 +2,7 @@ set(TEST_NAME "progress_bar_tests")
 
 set(CMAKE_AUTOMOC ON)
 
-add_executable(${TEST_NAME} progress_bar_tests.cpp ${CMAKE_SOURCE_DIR}/src/helpers/progress_bar_base.hpp)
+add_executable(${TEST_NAME} progress_bar_tests.cpp ${CMAKE_SOURCE_DIR}/src/base/progress_bar_base.hpp)
 target_link_libraries(${TEST_NAME} Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Test)
 include_directories(${TEST_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/src)
 

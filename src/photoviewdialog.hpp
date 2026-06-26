@@ -1,14 +1,6 @@
 #pragma once
 
-#include <QObject>
-#include <QGraphicsView>
-#include <QMouseEvent>
-#include <QApplication>
-#include <QScrollBar>
-#include <QLabel>
 #include <QDialog>
-#include <qmath.h>
-
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -20,31 +12,10 @@
 #include <QShowEvent>
 #include <QResizeEvent>
 
+#include "widgets/graphics_view_zoom.hpp"
+
 namespace arsl
 {
-
-class GraphicsViewZoom : public QObject
-{
-    Q_OBJECT
-
-public:
-    GraphicsViewZoom(QGraphicsView * view);
-    void gentleZoom(double factor);
-    void setModifiers(Qt::KeyboardModifiers modifiers);
-    void setZoomFactorBase(double value);
-
-private:
-    bool eventFilter(QObject * object, QEvent * event);
-
-    QGraphicsView * m_view = nullptr;
-    Qt::KeyboardModifiers m_modifiers;
-    double m_zoomFactorBase;
-    QPointF m_targetScenePos, m_targetViewportPos;
-
-signals:
-    void zoomed();
-};
-
 
 class PhotoViewDialog : public QDialog
 {

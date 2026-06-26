@@ -14,7 +14,7 @@
 #include <QDir>
 #include <QSpacerItem>
 
-#include "helpers/color_theme_base.hpp"
+#include "base/color_theme_base.hpp"
 
 namespace arsl
 {

@@ -29,25 +29,31 @@ set(PROJECT_SOURCES
                        src/mainwindow.hpp                src/mainwindow.inl     src/mainwindow.ui
                        src/searchdialog.hpp              src/searchdialog.inl   src/searchdialog.ui
                        src/regcarddialog.hpp             src/regcarddialog.inl
-                       src/regcardwidgets.hpp
+
                        src/photoviewdialog.hpp           src/photoviewdialog.cpp
 
 
 
                        src/properties.hpp
-                       src/db_types.hpp
-                       src/db.hpp                       src/db.inl
+                       src/db/types.hpp
+                       src/db/db.hpp                     src/db/db.inl
 
 
 
                        src/wizard.hpp
 
-                       src/helpers/modals.hpp
-                       src/helpers/properties_base.hpp
-                       src/helpers/color_theme_base.hpp
-                       src/helpers/progress_bar_base.hpp
-                       src/helpers/parent_dialog_base.hpp
-                       src/helpers/readonly_table_widget.hpp
+                       src/base/properties_base.hpp
+                       src/base/color_theme_base.hpp
+                       src/base/progress_bar_base.hpp
+                       src/base/parent_dialog_base.hpp
+
+                       src/widgets/regcardwidgets.hpp
+                       src/widgets/readonly_table_widget.hpp
+                       src/widgets/graphics_view_zoom.hpp
+                       src/widgets/modals.hpp
+
+                       src/utils/utils.hpp
+
 
 
 )
@@ -66,7 +72,7 @@ else()
     target_link_libraries(arsl PRIVATE ${LIBRARIES})
 endif()
 
-target_include_directories(arsl PRIVATE ${Boost_INCLUDE_DIRS})
+target_include_directories(arsl PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${Boost_INCLUDE_DIRS})
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests)
 

@@ -1,6 +1,6 @@
 #pragma once
 #include <QMetaType>
-#include "helpers/properties_base.hpp"
+#include "base/properties_base.hpp"
 
 namespace arsl
 {

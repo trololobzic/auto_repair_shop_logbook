@@ -12,9 +12,11 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QFileDialog>
-#include <QSpacerItem>
+//#include <QSpacerItem>
+#include <QHeaderView>
+#include <QSizePolicy>
 
-#include "db_types.hpp"
+#include "db/types.hpp"
 #include "photoviewdialog.hpp"
 
 namespace arsl

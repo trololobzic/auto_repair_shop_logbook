@@ -8,7 +8,7 @@
 #include <QDebug>
 #include <thread>
 #include <atomic>
-#include "helpers/modals.hpp"
+#include "widgets/modals.hpp"
 
 class TestModals : public QObject
 {

@@ -9,7 +9,7 @@
 #include "mainwindow.hpp"
 #include "properties.hpp"
 //#include "helpers/modals.hpp"
-#include "db.hpp"
+#include "db/db.hpp"
 #include "wizard.hpp"
 
 

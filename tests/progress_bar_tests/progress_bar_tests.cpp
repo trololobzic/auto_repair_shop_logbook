@@ -1,7 +1,7 @@
 #include <QTest>
 #include <QMainWindow>
 #include <QStatusBar>
-#include "helpers/progress_bar_base.hpp"
+#include "base/progress_bar_base.hpp"
 
 
 class TestProgressBarBase;

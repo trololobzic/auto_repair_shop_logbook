@@ -8,8 +8,8 @@
 //#include <memory>
 //#include <type_traits>
 
-#include "helpers/utils.hpp"
-#include "db_types.hpp"
+#include "utils/utils.hpp"
+#include "db/types.hpp"
 
 namespace arsl
 {
