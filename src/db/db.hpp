@@ -67,11 +67,24 @@ private:
         else                                                { utils::compileError(); }
     }
 
+    void generateErrorReport();
+
     template<typename T>
     auto getViewContent();
 
     template<Tables table>
     Attachments getAttachments(quint64 fkId);
+
+    template<Tables table>
+    void insertAttachment(const AttachmentItem & attachment);
+
+    template<Tables table>
+    void updateAttachment(const AttachmentItem & attachment);
+
+    template<Tables table>
+    void deleteRowFromTable(quint64 id);
+
+
 
 public slots:
     void onInit();
@@ -87,6 +100,7 @@ signals:
     void queryFinish();
 
     void dbInitReady(utils::BoolWithDescription result);
+    void dbError(QString report);
 
     void ownersListReady(QVector<OwnerView> owners, quint64 recommendedSelection = 0);
     void ownerRegCardReady(OwnerRegCard owner);
@@ -114,6 +128,8 @@ signals:
     void dbQueryStart(int);
     void dbQueryProcess(int);
     void dbQueryFinish();
+
+    void dbError(QString report);
 
     void dbInitReady(utils::BoolWithDescription result);
 

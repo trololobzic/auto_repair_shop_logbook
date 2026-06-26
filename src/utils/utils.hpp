@@ -32,7 +32,62 @@ constexpr const char * getStructFieldName()
     auto fieldName = boost::hana::first(boost::hana::at_c<index>(boost::hana::accessors<T>()));
     return boost::hana::to<const char *>(fieldName);
 }
+/*
+inline QString getDetailedSqlErrorReport(const QSqlQuery &query) {
+    // 1. Текст ошибки из СУБД
+    QString dbError = query.lastError().text().trimmed();
+    if (dbError.isEmpty()) {
+        dbError = "Неизвестная ошибка СУБД";
+    }
 
+    // 2. Попытка получить запрос с подставленными значениями (работает в SQLite при успехе)
+    QString executedSql = query.executedQuery();
+    QString lastQueryRaw = query.lastQuery();
+
+    // Если запрос пустой, значит exec() вообще не вызывался или упал до парсинга
+    if (lastQueryRaw.isEmpty()) {
+        return QString("Критическая ошибка: Запрос не был инициализирован. Ошибка СУБД: %1").arg(dbError);
+    }
+
+    // 3. Если executedQuery остался с плейсхолдерами, вытаскиваем привязанные значения вручную
+    QString valuesPart;
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    // Для Qt 6 (boundValues() возвращает QVariantList)
+    QVariantList list = query.boundValues();
+    if (!list.isEmpty()) {
+        QStringList formattedValues;
+        for (int i = 0; i < list.size(); ++i) {
+            formattedValues.append(QString("[%1]: %2").arg(QString::number(i), list.at(i).toString()));
+        }
+        valuesPart = QString("\nПривязанные значения (по индексам): %1").addStrTo(formattedValues.join(", "));
+    }
+#else
+    // Для Qt 5 (boundValues() возвращает QMap<QString, QVariant>)
+    QMap<QString, QVariant> map = query.boundValues();
+    if (!map.isEmpty()) {
+        QStringList formattedValues;
+        QMapIterator<QString, QVariant> i(map);
+        while (i.hasNext()) {
+            i.next();
+            formattedValues.append(QString("%1 = '%2'").arg(i.key(), i.value().toString()));
+        }
+        valuesPart = QString("\nПривязанные значения: %1").arg(formattedValues.join(", "));
+    }
+#endif
+
+    // Формируем итоговый блок текста
+    QString report = QString(
+        "=== Ошибка выполнения SQL-запроса ===\n"
+        "Текст ошибки : %1\n"
+        "Сырой SQL    : %2\n"
+        "Выполненный  : %3%4\n"
+        "====================================="
+    ).arg(dbError, lastQueryRaw, executedSql.isEmpty() ? "Не определен" : executedSql, valuesPart);
+
+    return report;
+}
+*/
 inline QString getLastExecutedQuery(const QSqlQuery & query)
 {
     QString sql = query.executedQuery();
@@ -173,9 +228,9 @@ public:
         }
     }
 
-    const auto & toInsert() const { return m_toInsert; }
-    const auto & toUpdate() const { return m_toUpdate; }
-    const auto & toDeleteIds() const { return m_toDeleteIds; }
+    auto & toInsert() & { return m_toInsert; }
+    auto & toUpdate() & { return m_toUpdate; }
+    auto & toDeleteIds() & { return m_toDeleteIds; }
 
 private:
     TContainer<TValue> m_oldContainer;

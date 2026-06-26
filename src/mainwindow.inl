@@ -121,6 +121,11 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
     QObject::connect(this, &DatabaseManagerBase::dbQueryProcess, [this](int currentStep){ ProgressBarBase::progress(currentStep); });
     QObject::connect(this, &DatabaseManagerBase::dbQueryFinish, [this]{ ProgressBarBase::finish(); });
 
+    QObject::connect(this, &DatabaseManagerBase::dbError, [this](auto report)
+                                                                {
+                                                                    Modals::critical(QWidget::tr("Database query error"), report, this);
+                                                                });
+
     QObject::connect(this, &DatabaseManagerBase::dbInitReady, [this](auto res)
                                                                 {
                                                                     //TODO: set init flag and close logo

@@ -307,6 +307,16 @@ inline utils::BoolWithDescription DatabaseWorker::fillVehiclesTypes()
     return utils::BoolWithDescription(true);
 }
 
+inline void DatabaseWorker::generateErrorReport()
+{
+    //TODO
+    qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
+
+    QString report;
+
+    emit dbError(std::move(report));
+}
+
 template<typename T>
 inline auto DatabaseWorker::getViewContent()
 {
@@ -362,16 +372,59 @@ Attachments DatabaseWorker::getAttachments(quint64 fkId)
     return attachments;
 }
 
-inline void DatabaseWorker::onGetOwnersList()
-{/*
-    emit this->queryStart(0);
-    BOOST_SCOPE_EXIT(this_)
-    {
-        emit this_->queryFinish();
-    }
-    BOOST_SCOPE_EXIT_END
-*/
+template<DatabaseWorker::Tables table>
+void DatabaseWorker::insertAttachment(const AttachmentItem & attachment)
+{
+    auto queryString = QString("INSERT INTO %1 (id, fk_id, file_name, description, data) VALUES (null, :fk_id, :file_name, :description, :data);")
+        .arg(QVariant::fromValue(table).toString());
 
+    m_query.prepare(queryString);
+    m_query.bindValue(":fk_id", attachment.fkId);
+    m_query.bindValue(":file_name", attachment.fileName);
+    m_query.bindValue(":description", attachment.description);
+    m_query.bindValue(":data", attachment.data);
+
+    if (!m_query.exec())
+    {
+        generateErrorReport();
+    }
+}
+
+template<DatabaseWorker::Tables table>
+void DatabaseWorker::updateAttachment(const AttachmentItem & attachment)
+{
+    auto queryString = QString("UPDATE %1 SET fk_id=:fk_id, file_name=:file_name, description=:description, data=:data WHERE id=:id;")
+        .arg(QVariant::fromValue(Tables::owners_attachments).toString());
+
+    m_query.prepare(queryString);
+    m_query.bindValue(":id", attachment.id);
+    m_query.bindValue(":fk_id", attachment.fkId);
+    m_query.bindValue(":file_name", attachment.fileName);
+    m_query.bindValue(":description", attachment.description);
+    m_query.bindValue(":data", attachment.data);
+
+    if (!m_query.exec())
+    {
+        generateErrorReport();
+    }
+}
+
+template<DatabaseWorker::Tables table>
+void DatabaseWorker::deleteRowFromTable(quint64 id)
+{
+    auto queryString = QString("DELETE FROM %1 WHERE id=:id;")
+        .arg(QVariant::fromValue(table).toString());
+
+    m_query.prepare(queryString);
+    m_query.bindValue(":id", id);
+    if (!m_query.exec())
+    {
+        generateErrorReport();
+    }
+}
+
+inline void DatabaseWorker::onGetOwnersList()
+{
     emit this->ownersListReady(getViewContent<OwnerView>());
 }
 
@@ -412,9 +465,7 @@ inline void DatabaseWorker::onSaveNewOwner(arsl::OwnerRegCard owner)
 
         if (!m_query.exec())
         {
-            qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
-            //TODO: emit error signal
-            //emit this->onSaveNewOwnerReady(owner.id);
+            generateErrorReport();
         }
         emit queryProcess(++step);
     }
@@ -422,9 +473,7 @@ inline void DatabaseWorker::onSaveNewOwner(arsl::OwnerRegCard owner)
     {
         if (!m_query.exec(QString(R"(select last_insert_rowid();)")))
         {
-            qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
-            //TODO: emit error signal
-            //emit this->onSaveNewOwnerReady(owner.id);
+            generateErrorReport();
         }
         while (m_query.next())
         {
@@ -434,23 +483,10 @@ inline void DatabaseWorker::onSaveNewOwner(arsl::OwnerRegCard owner)
     }
 
     {
-        for (const auto & attachment : owner.attachments)
+        for (auto & attachment : owner.attachments)
         {
-            auto queryString = QString("INSERT INTO %1 (id, fk_id, file_name, description, data) VALUES (null, :fk_id, :file_name, :description, :data);")
-                .arg(QVariant::fromValue(Tables::owners_attachments).toString());
-
-            m_query.prepare(queryString);
-            m_query.bindValue(":fk_id", owner.id);
-            m_query.bindValue(":file_name", attachment.fileName);
-            m_query.bindValue(":description", attachment.description);
-            m_query.bindValue(":data", attachment.data);
-
-            if (!m_query.exec())
-            {
-                qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
-                //TODO: emit error signal
-                //emit this->onSaveNewOwnerReady(owner.id);
-            }
+            attachment.fkId = owner.id;
+            insertAttachment<Tables::owners_attachments>(attachment);
             emit queryProcess(++step);
         }
     }
@@ -485,9 +521,7 @@ inline void DatabaseWorker::onSaveEditedOwner(arsl::OwnerRegCard owner)
 
         if (!m_query.exec())
         {
-            qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
-            //TODO: emit error signal
-            //emit this->onSaveNewOwnerReady(owner.id);
+            generateErrorReport();
         }
         emit queryProcess(++step);
     }
@@ -501,60 +535,23 @@ inline void DatabaseWorker::onSaveEditedOwner(arsl::OwnerRegCard owner)
             [](const auto & a) { return a.id; },
             [](const auto & a1, const auto & a2) { return utils::compareExceptId(a1, a2); });
 
-        for (const auto & attachment : comparator.toInsert())
+        for (auto & attachment : comparator.toInsert())
         {
-            auto queryString = QString("INSERT INTO %1 (id, fk_id, file_name, description, data) VALUES (null, :fk_id, :file_name, :description, :data);")
-                .arg(QVariant::fromValue(Tables::owners_attachments).toString());
-
-            m_query.prepare(queryString);
-            m_query.bindValue(":fk_id", owner.id);
-            m_query.bindValue(":file_name", attachment.fileName);
-            m_query.bindValue(":description", attachment.description);
-            m_query.bindValue(":data", attachment.data);
-
-            if (!m_query.exec())
-            {
-                qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
-                //TODO: emit error signal
-                //emit this->onSaveNewOwnerReady(owner.id);
-            }
+            attachment.fkId = owner.id;
+            insertAttachment<Tables::owners_attachments>(attachment);
         }
         emit queryProcess(++step);
 
-        for (const auto & attachment : comparator.toUpdate())
+        for (auto & attachment : comparator.toUpdate())
         {
-            auto queryString = QString("UPDATE %1 SET fk_id=:fk_id, file_name=:file_name, description=:description, data=:data WHERE id=:id;")
-                .arg(QVariant::fromValue(Tables::owners_attachments).toString());
-
-            m_query.prepare(queryString);
-            m_query.bindValue(":id", attachment.id);
-            m_query.bindValue(":fk_id", owner.id);
-            m_query.bindValue(":file_name", attachment.fileName);
-            m_query.bindValue(":description", attachment.description);
-            m_query.bindValue(":data", attachment.data);
-
-            if (!m_query.exec())
-            {
-                qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
-                //TODO: emit error signal
-                //emit this->onSaveNewOwnerReady(owner.id);
-            }
+            attachment.fkId = owner.id;
+            updateAttachment<Tables::owners_attachments>(attachment);
         }
         emit queryProcess(++step);
 
         for (const auto & id : comparator.toDeleteIds())
         {
-            auto queryString = QString("DELETE FROM %1 WHERE id=:id;")
-                .arg(QVariant::fromValue(Tables::owners_attachments).toString());
-
-            m_query.prepare(queryString);
-            m_query.bindValue(":id", id);
-            if (!m_query.exec())
-            {
-                qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
-                //TODO: emit error signal
-                //emit this->onSaveNewOwnerReady(owner.id);
-            }
+            deleteRowFromTable<Tables::owners_attachments>(id);
         }
         emit queryProcess(++step);
     }
@@ -576,8 +573,7 @@ inline void DatabaseWorker::onGetOwner(quint64 id)
 
     if (!m_query.exec())
     {
-        qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
-        //TODO: emit error signal
+        generateErrorReport();
         return;
     }
     while (m_query.next())
@@ -603,19 +599,7 @@ inline void DatabaseWorker::onDeleteOwner(quint64 id)
     emit this->queryStart(1);
     auto scopeGuard = qScopeGuard([this]{ emit this->queryFinish(); });
 
-    auto queryString = QString(R"(DELETE FROM %1 WHERE id=:id;)")
-        .arg(QVariant::fromValue(Tables::owners).toString());
-
-    m_query.prepare(queryString);
-    m_query.bindValue(":id", id);
-
-    if (!m_query.exec())
-    {
-        qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
-        //TODO: emit error signal
-        //emit this->onSaveNewOwnerReady(owner.id);
-        return;
-    }
+    deleteRowFromTable<Tables::owners>(id);
     emit queryProcess(++step);
 
     emit this->ownersListReady(getViewContent<OwnerView>());
@@ -630,6 +614,7 @@ inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
     QObject::connect(m_worker.get(), &DatabaseWorker::queryProcess, this, &DatabaseManagerBase::dbQueryProcess);
     QObject::connect(m_worker.get(), &DatabaseWorker::queryFinish, this, &DatabaseManagerBase::dbQueryFinish);
 
+    QObject::connect(m_worker.get(), &DatabaseWorker::dbError, this, &DatabaseManagerBase::dbError);
 
     QObject::connect(m_thread, &QThread::started, m_worker.get(), &DatabaseWorker::onInit);
     QObject::connect(m_worker.get(), &DatabaseWorker::dbInitReady, this, &DatabaseManagerBase::dbInitReady);
