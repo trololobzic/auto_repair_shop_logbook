@@ -1,0 +1,164 @@
+#pragma once
+#include "regcarddialog.hpp"
+
+
+namespace arsl
+{
+
+template <typename TRegCard, typename TGeometry>
+RegCardDialog<TRegCard, TGeometry>::RegCardDialog(RegCard regCard, TGeometry & geometry, QWidget *parent) :
+    RegCardDialogImpl(parent),
+    m_regCard(std::move(regCard)),
+    m_geometry(geometry)
+{
+    setWindowFlags(windowFlags() | Qt::WindowType::WindowMaximizeButtonHint);
+    setWindowTitle(m_regCard.title());
+
+    auto * mainLayout = new QVBoxLayout(this);
+    //m_formLayout = new QFormLayout();
+    //mainLayout->addLayout(m_formLayout);
+    m_splitter = new QSplitter(Qt::Orientation::Vertical, this);
+    mainLayout->addWidget(m_splitter);
+
+    decltype(auto) displayOptions = m_regCard.displayOptions();
+
+    m_widgets.reserve(displayOptions.size());
+
+    qsizetype fieldIdx{};
+    boost::hana::for_each(boost::hana::accessors<RegCard>(), [&](const auto &accessor) {
+        this->addInputWidget(boost::hana::second(accessor)(m_regCard), displayOptions[fieldIdx++]);
+    });
+
+    alignWidgetsToLabelWidth();
+
+    auto *buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    mainLayout->addWidget(buttonBox);
+
+    connect(buttonBox, &QDialogButtonBox::accepted, this, &RegCardDialog::saveAndAccept);
+    connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
+
+    if (m_geometry != QRect())
+    {
+        setGeometry(m_geometry);
+    }
+}
+
+template <typename TRegCard, typename TGeometry>
+RegCardDialog<TRegCard, TGeometry>::~RegCardDialog()
+{
+    m_geometry = this->geometry();
+}
+
+
+template <typename TRegCard, typename TGeometry>
+template<typename TField, typename TDisplayOption>
+void RegCardDialog<TRegCard, TGeometry>::addInputWidget(const TField & fieldRef, const TDisplayOption & displayOption)
+{
+    using UserInputTypes = typename TRegCard::UserInputTypes;
+
+    QString label = displayOption.first;
+    auto inputType = displayOption.second;
+    RegCardWidgetBase * inputWidget = nullptr;
+
+    if constexpr (std::is_same_v<std::decay_t<TField>, Attachments>)
+    {
+        switch (inputType)
+        {
+            case UserInputTypes::PhotoAttachments:
+                inputWidget = new AttachmentsManagerWidget(label, fieldRef, this);
+                break;
+
+            default:
+                qWarning() << "Unknown user input type: " << inputType;
+                break;
+        }
+    }
+    else
+    {
+        QVariant value = QVariant::fromValue(fieldRef);
+
+        switch (inputType)
+        {
+            case UserInputTypes::ReadOnlySimpleView:
+                inputWidget = new ReadOnlyFieldWidget(label, value, this);
+                break;
+
+            case UserInputTypes::SimpleInput:
+                inputWidget = new SimpleInputFieldWidget(label, value, this);
+                break;
+
+            case UserInputTypes::MultilineInput:
+                inputWidget = new MultilineInputFieldWidget(label, value, this);
+                break;
+
+            default:
+                qWarning() << "Unknown user input type: " << inputType;
+                break;
+        }
+    }
+
+    m_widgets.push_back(inputWidget);
+    if (inputWidget)
+    {
+        //m_formLayout->addRow(inputWidget);
+        m_splitter->addWidget(inputWidget);
+        m_splitter->setCollapsible(m_splitter->count() - 1, false);
+        // if (inputType == TRegCard::UserInputTypes::SimpleInput ||
+        //     inputType == TRegCard::UserInputTypes::ReadOnlySimpleView)
+        // {
+        //     m_splitter->setStretchFactor(m_splitter->count() - 1, 0);
+        // }
+        // else
+        // {
+        //     m_splitter->setStretchFactor(m_splitter->count() - 1, 1);
+        // }
+    }
+}
+
+template <typename TRegCard, typename TGeometry>
+void RegCardDialog<TRegCard, TGeometry>::alignWidgetsToLabelWidth()
+{
+    auto maxLabelWidth = 0;
+    for (const auto & widget : m_widgets)
+    {
+        if (widget)
+        {
+            maxLabelWidth = std::max(maxLabelWidth, widget->getLabelWidth());
+        }
+    }
+    for (auto & widget : m_widgets)
+    {
+        if (widget)
+        {
+            widget->setLabelWidth(maxLabelWidth);
+        }
+    }
+}
+
+template <typename TRegCard, typename TGeometry>
+void RegCardDialog<TRegCard, TGeometry>::saveAndAccept()
+{
+    using UserInputTypes = typename TRegCard::UserInputTypes;
+    decltype(auto) displayOptions = m_regCard.displayOptions();
+
+    qsizetype fieldIdx{};
+    boost::hana::for_each(boost::hana::accessors<RegCard>(), [&](const auto &accessor) {
+        auto &fieldRef = boost::hana::second(accessor)(m_regCard);
+        using FieldType = std::decay_t<decltype(fieldRef)>;
+
+        RegCardWidgetBase *widget = m_widgets[fieldIdx];
+        UserInputTypes inputType = displayOptions[fieldIdx].second;
+
+        if (widget && inputType != UserInputTypes::ReadOnlySimpleView)
+        {
+            fieldRef = widget->getFieldValue().value<FieldType>();
+        }
+
+        fieldIdx++;
+    });
+
+    this->accept();
+}
+
+
+}

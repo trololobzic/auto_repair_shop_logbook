@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/">
+        <file>../icons/filter.png</file>
+        <file>../icons/find.png</file>
+        <file>../icons/new.png</file>
+        <file>../icons/open.png</file>
+        <file>../icons/remove.png</file>
+        <file>../icons/up-arrow.png</file>
+        <file>../icons/down-arrow.png</file>
+        <file>../icons/database.png</file>
+    </qresource>
+</RCC>
