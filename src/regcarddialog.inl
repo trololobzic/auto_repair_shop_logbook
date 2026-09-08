@@ -60,7 +60,9 @@ void RegCardDialog<TRegCard, TGeometry>::addInputWidget(const TField & fieldRef,
     auto inputType = displayOption.second;
     RegCardWidgetBase * inputWidget = nullptr;
 
-    if constexpr (std::is_same_v<std::decay_t<TField>, Attachments>)
+    if constexpr (std::is_same_v<std::decay_t<TField>, OwnerAttachments> ||
+                  std::is_same_v<std::decay_t<TField>, VehicleAttachments> ||
+                  std::is_same_v<std::decay_t<TField>, RepairAttachments>)
     {
         switch (inputType)
         {

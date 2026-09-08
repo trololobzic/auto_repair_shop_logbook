@@ -9,7 +9,7 @@
 #include "mainwindow.hpp"
 #include "properties.hpp"
 //#include "helpers/modals.hpp"
-#include "db/db.hpp"
+#include "db/manager_base.hpp"
 #include "wizard.hpp"
 
 
@@ -26,6 +26,9 @@ int main(int argc, char *argv[])
     qRegisterMetaType<QVector<arsl::VehicleView>>("QVector<VehicleView>");
     qRegisterMetaType<QVector<arsl::RepairView>>("QVector<RepairView>");
     qRegisterMetaType<arsl::OwnerRegCard>("OwnerRegCard");
+    qRegisterMetaType<arsl::VehicleRegCard>("VehicleRegCard");
+    qRegisterMetaType<arsl::RepairRegCard>("RepairRegCard");
+    qRegisterMetaType<arsl::VehicleType>("VehicleType");
 
 
 

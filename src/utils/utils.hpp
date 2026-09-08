@@ -137,9 +137,9 @@ struct BoolWithDescription : public QPair<bool, QString>
     using Base = QPair<bool, QString>;
     using Base::Base;
 
-    explicit BoolWithDescription(bool value) : Base(value, "") {}
+    BoolWithDescription(bool value) : Base(value, "") {}
 
-    explicit operator bool() const
+    operator bool() const
     {
         return this->first;
     }

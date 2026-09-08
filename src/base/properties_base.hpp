@@ -63,7 +63,7 @@ protected:
     void loadValue(const QString & section, const QString & name, T & value, const T & defaultValue)
     {
         const auto variant = m_settings.value(makeFullName(section, name), QVariant::fromValue(defaultValue));
-        value =  variant.template value<T>();
+        value = variant.template value<T>();
     }
 
 private:

@@ -137,10 +137,10 @@ private:
     QPlainTextEdit * m_textEdit;
 };
 
-
+template <typename TAttachments>
 struct AttachmentsManagerWidget : public RegCardWidgetBase
 {
-    explicit AttachmentsManagerWidget(const QString & labelText, Attachments attachments, QWidget * parent = nullptr) :
+    explicit AttachmentsManagerWidget(const QString & labelText, TAttachments attachments, QWidget * parent = nullptr) :
         RegCardWidgetBase(parent), m_attachments(std::move(attachments))
     {
         QSizePolicy policy = sizePolicy();
@@ -259,7 +259,7 @@ private:
         QFile file(filePath);
         if (file.open(QIODevice::ReadOnly))
         {
-            AttachmentItem newItem;
+            typename TAttachments::value_type newItem;
             newItem.id = 0;
             newItem.fkId = 0;
             newItem.fileName= QFileInfo(filePath).fileName();
@@ -304,7 +304,7 @@ private:
     }
 
     const QSize m_previewSize = QSize(100, 100);
-    mutable Attachments m_attachments;
+    mutable TAttachments m_attachments;
     QTableWidget * m_tableWidget = nullptr;
 };
 
