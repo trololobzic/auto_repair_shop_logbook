@@ -11,13 +11,13 @@ struct TablesBase
 public:
     enum class Tables
     {
-        owners,
-        owners_attachments,
-        vehicles,
-        vehicles_attachments,
-        repairs,
-        repairs_attachments,
-        vehicles_types,
+        Owners,
+        OwnersAttachments,
+        Vehicles,
+        VehiclesAttachments,
+        Repairs,
+        RepairsAttachments,
+        VehiclesBrands,
 
         total
     };
@@ -25,9 +25,9 @@ public:
 
     enum class Views
     {
-        owners_view,
-        vehicles_view,
-        repairs_view,
+        OwnersView,
+        VehiclesView,
+        RepairsView,
 
         total
     };

@@ -2,7 +2,8 @@
 
 #include <QStringList>
 #include <QtSql>
-#include "type_traits.hpp"
+//#include "type_traits.hpp"
+#include <type_traits>
 #include "tables_base.hpp"
 #include "utils/utils.hpp"
 
@@ -16,14 +17,15 @@ class SqliteBase : public TablesBase
 protected:
     constexpr static inline quint32 m_currentVersion = 2;
 
-    QSqlDatabase m_db = QSqlDatabase::addDatabase("QSQLITE");
-    QSqlQuery m_query = QSqlQuery(m_db);
+    QSqlDatabase m_db;
+    //QSqlQuery m_query = QSqlQuery(m_db);
     QString m_path;
 
     //utils::BoolWithDescription checkDbVersion();
 
     inline utils::BoolWithDescription checkDbVersion()
     {
+        QSqlQuery query(m_db);
         quint32 version{};
 
         {
@@ -35,14 +37,14 @@ protected:
             }
         }
 
-        if (!m_query.exec("PRAGMA user_version;"))
+        if (!query.exec("PRAGMA user_version;"))
         {
-            return utils::BoolWithDescription(false, m_query.lastError().text());
+            return utils::BoolWithDescription(false, query.lastError().text());
         }
 
-        if (m_query.first())
+        if (query.first())
         {
-            version = m_query.value(m_query.record().indexOf("user_version")).toUInt();
+            version = query.value(query.record().indexOf("user_version")).toUInt();
         }
 
         if (version < m_currentVersion)
@@ -60,13 +62,84 @@ protected:
 
     utils::BoolWithDescription fillVehiclesTypes()
     {
+        const static QStringList defaultVehicleTypes =
+        {
+            "AC", "Acura", "Adler", "Alfa Romeo", "Alpina", "Alpine", "AMC", "Ariel", "Aro", "Asia", "Aston Martin", "Audi", "Austin", "Austin Healey",
+            "Aurus", "Beijing", "Bentley", "BMW", "Borgward", "Brilliance", "Bristol", "Bugatti", "Buick", "BYD", "Cadillac", "Callaway", "Carbodies",
+            "Caterham", "Changan", "ChangFeng", "Changhe", "Chery", "Chevrolet", "Chrysler", "Citroen", "Cizeta", "Coggiola", "Dacia", "Dadi", "Daewoo",
+            "Daihatsu", "Daimler", "Dallas", "Datsun", "DeLorean", "De Tomaso", "Dodge", "DongFeng", "DS", "Derways", "Eagle", "Efini", "Excalibur",
+            "FAW", "Ferrari", "Fiat", "Fisker", "Ford", "Foton", "FSO", "Fuqi", "Geely", "Genesis", "Geo", "GMC", "Great Wall", "Groz", "Hafei", "Haima",
+            "Haval", "Hawtai", "Hindustan", "Holden", "Honda", "HuangHai", "Hummer", "Hurtan", "Hyundai", "Infiniti", "Innocenti", "Invicta", "Iran Khodro",
+            "Isdera", "Isuzu", "JAC", "Jaguar", "Jeep", "Jiangnan", "Jinbei", "JMC", "Kia", "Koenigsegg", "Lamborghini", "Lancia", "Land Rover", "Landwind",
+            "Lexus", "Lifan", "Lincoln", "Lotus", "LTI", "Luxgen", "Mahindra", "Marcos", "Marlin", "Maruti", "Maserati", "Maybach", "Mazda", "McLaren",
+            "Mega", "Mercedes-Benz", "Mercury", "Metrocab", "MG", "Minelli", "Mini", "Mitsubishi", "Mitsuoka", "Monte Carlo", "Morgan", "Marussia", "Nissan",
+            "Noble", "Nysa", "Oldsmobile", "Opel", "Osca", "Packard", "Pagani", "Panoz", "Paykan", "Perodua", "Peugeot", "Plymouth", "Pontiac", "Porsche",
+            "Premier", "Proton", "Puma", "Qoros", "Qvale", "RAM", "Ravon", "Reliant", "Renaissance Cars", "Renault", "Rimac", "Rolls-Royce", "Ronart",
+            "Rover", "Saab", "Saleen", "Samsung", "Santana", "Saturn", "Scion", "SEAT", "Shifeng", "ShuangHuan", "Skoda", "SMA", "Smart", "Soueast",
+            "Spectre", "Spyker", "SsangYong", "Subaru", "Suzuki", "Talbot", "Tata", "Tatra", "Tesla", "Tianma", "Tianye", "Tofas", "Toyota", "Trabant",
+            "Trumpchi", "TVR", "Vauxhall", "Vector", "Venturi", "Volkswagen", "Volvo", "Vortex", "Wartburg", "Westfield", "Wiesmann", "Willys", "Wuling",
+            "Xin Kai", "Zastava", "Zibar", "Zotye", "ZX", "ВАЗ (Lada)", "ГАЗ", "Донинвест", "ЗАЗ", "ЗИЛ", "ИЖ", "КамАЗ", "ЛуАЗ", "Москвич", "СМЗ", "ТагАЗ", "УАЗ"
+        };
+
+        bool useTransaction = m_db.transaction();
+
+        for (const auto & typeName : defaultVehicleTypes)
+        {
+            VehicleBrand type{};
+            type.name = typeName;
+            auto res = insertNewRow(type);
+            if (!res)
+            {
+                if (useTransaction)
+                {
+                    m_db.rollback();
+                }
+                return res;
+            }
+        }
+
+        if (useTransaction)
+        {
+            if (!m_db.commit())
+            {
+                return {false, m_db.lastError().text()};
+            }
+        }
+
         return true;
+    }
+
+    template<typename T>
+    constexpr static std::string_view getSqlType()
+    {
+        if constexpr (std::is_same_v<T, QByteArray>)
+        {
+            return "BLOB";
+        }
+        else if constexpr (std::is_floating_point_v<T>)
+        {
+            return "REAL";
+        }
+        else if constexpr (std::is_integral_v<T> || std::is_same_v<T, bool>)
+        {
+            return "INTEGER";
+        }
+        else if constexpr (std::is_same_v<T, QString> || std::is_same_v<T, std::string>)
+        {
+            return "TEXT";
+        }
+        else
+        {
+            utils::compileError();
+            return "";
+        }
     }
 
 public:
     SqliteBase(const QString & path) :
         m_path(path)
     {
+        m_db = QSqlDatabase::addDatabase("QSQLITE", "MyUniqueConnectionName");
     }
 
     virtual ~SqliteBase()
@@ -78,7 +151,10 @@ public:
     {
         if (m_db.isOpen())
         {
-            m_query.exec("PRAGMA incremental_vacuum;");
+            {
+                QSqlQuery query(m_db);
+                query.exec("PRAGMA incremental_vacuum;");
+            }
             m_db.close();
         }
     }
@@ -86,223 +162,144 @@ public:
     template<typename T>
     constexpr static auto getViewType()
     {
-        if constexpr(std::is_same_v<T, OwnerView>)          { return Views::owners_view; }
-        else if constexpr(std::is_same_v<T, VehicleView>)   { return Views::vehicles_view; }
-        else if constexpr(std::is_same_v<T, RepairView>)    { return Views::repairs_view; }
+        if constexpr(std::is_same_v<T, OwnerView>)          { return Views::OwnersView; }
+        else if constexpr(std::is_same_v<T, VehicleView>)   { return Views::VehiclesView; }
+        else if constexpr(std::is_same_v<T, RepairView>)    { return Views::RepairsView; }
         else                                                { utils::compileError(); }
     }
 
     template<typename TSetTotalSteps, typename TNextStep>
     utils::BoolWithDescription init(TSetTotalSteps setTotalSteps, TNextStep nextStep)
     {
-        auto step = 0;
-
-        setTotalSteps(2); //TODO
-        //auto scopeGuard = qScopeGuard([this]{ emit this->queryFinish(); });
-
         this->close();
         m_db.setDatabaseName(m_path);
+
+        auto step = 0;
+        setTotalSteps(15);
+
         if (!m_db.open())
         {
             return {false, m_db.lastError().text()};
         }
 
+        nextStep(++step);
         if (auto res = checkDbVersion(); !res)
         {
             return res;
         }
 
-        bool needToFillVehiclesTypes = true;
-        if (m_db.tables().contains(QVariant::fromValue(Tables::vehicles_types).toString()))
+        nextStep(++step);
+        const QStringList initCmds
         {
-            if (!m_query.exec(QString("SELECT COUNT(*) from %1;").arg(QVariant::fromValue(Tables::vehicles_types).toString())))
+            "PRAGMA auto_vacuum = INCREMENTAL;",
+            "PRAGMA journal_mode = WAL;",
+            "PRAGMA synchronous = NORMAL;",
+            "PRAGMA foreign_keys = ON;",
+            "PRAGMA cache_size = -16000;", // "-" means that size in kilobytes
+            QString("PRAGMA user_version = %1;").arg(m_currentVersion),
+
+        };
+
+        nextStep(++step);
+        for (const auto & initCmd : initCmds)
+        {
+            if (auto res = execCustomQuery(initCmd); !res)
             {
-                return {false, m_query.lastError().text()};
+                return res;
             }
-            if (m_query.first())
+        }
+
+        nextStep(++step);
+        if (auto res = createTable<OwnerRegCard>(); !res)
+        {
+
+            return res;
+        }
+
+        nextStep(++step);
+        if (auto res = createTable<OwnerAttachmentItem>(); !res)
+        {
+            return res;
+        }
+
+        nextStep(++step);
+        if (auto res = createTable<VehicleRegCard>(); !res)
+        {
+            return res;
+        }
+
+        nextStep(++step);
+        if (auto res = createTable<VehicleAttachmentItem>(); !res)
+        {
+            return res;
+        }
+
+        nextStep(++step);
+        if (auto res = createTable<VehicleBrand>(); !res)
+        {
+            return res;
+        }
+
+        nextStep(++step);
+        size_t vehicleTypesCount{};
+        getRowsCount<VehicleBrand, size_t>(vehicleTypesCount);
+        if (!vehicleTypesCount)
+        {
+            if (auto res = fillVehiclesTypes(); !res)
             {
-                needToFillVehiclesTypes = !m_query.value(0).toUInt();
+                return res;
             }
         }
 
         nextStep(++step);
-        if (!m_query.exec(QString("PRAGMA user_version = %1;").arg(m_currentVersion)))
+        if (auto res = createTable<RepairRegCard>(); !res)
         {
-            return {false, m_query.lastError().text()};
+            return res;
         }
 
         nextStep(++step);
-        if (!m_query.exec("PRAGMA auto_vacuum = INCREMENTAL;"))
+        if (auto res = createTable<RepairAttachmentItem>(); !res)
         {
-            return {false, m_query.lastError().text()};
+            return res;
         }
 
         nextStep(++step);
-        if (!m_query.exec("PRAGMA foreign_keys = ON;"))
+        createIndex<OwnerAttachmentItem>("OwnersAttachmentsFkIdx", BOOST_HANA_STRING("fkId"));
+        createIndex<VehicleAttachmentItem>("VehicleAttachmentsFkIdx", BOOST_HANA_STRING("fkId"));
+        createIndex<RepairAttachmentItem>("RepairAttachmentsFkIdx", BOOST_HANA_STRING("fkId"));
+        createIndex<VehicleRegCard>("VehicleOwnersIdIdx", BOOST_HANA_STRING("ownerId"));
+        createIndex<VehicleRegCard>("VehicleBrandIdIdx", BOOST_HANA_STRING("brandId"));
+        createIndex<RepairRegCard>("RepairsVehicleId", BOOST_HANA_STRING("vehicleId"), BOOST_HANA_STRING("id"));
+
+        nextStep(++step);
+        if (auto res = createView<OwnerView>(); !res)
         {
-            return {false, m_query.lastError().text()};
+            return res;
         }
 
         nextStep(++step);
-        const auto req = QString(R"(
-            CREATE TABLE IF NOT EXISTS %1(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                phone TEXT,
-                address TEXT,
-                description TEXT,
-                dts_create TEXT,
-                dts_update TEXT);
-            )").arg(QVariant::fromValue(Tables::owners).toString());
-
-        if (!m_query.exec(req))
+        if (auto res = createView<VehicleView>(); !res)
         {
-            qDebug() << req << "\n" << m_query.lastError().text();
-            return {false, m_query.lastError().text()};
+            return res;
         }
 
         nextStep(++step);
-        if (!m_query.exec(QString(R"(
-            CREATE TABLE IF NOT EXISTS %1(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                preset INTEGER NOT NULL DEFAULT 0,
-                CONSTRAINT %1_chk CHECK(preset = 0 OR preset = 1)
-                );
-            )").arg(QVariant::fromValue(Tables::vehicles_types).toString())))
+        if (auto res = createView<RepairView>(); !res)
         {
-            return {false, m_query.lastError().text()};
+            return res;
         }
 
-        nextStep(++step);
-        if (!m_query.exec(QString(R"(
-            CREATE TABLE IF NOT EXISTS %1(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                vehicle_type_id INTEGER,
-                model TEXT,
-                color TEXT,
-                license_plate TEXT,
-                vin TEXT,
-                owner_id INTEGER NOT NULL,
-                description TEXT,
-                dts_create TEXT,
-                dts_update TEXT,
-                CONSTRAINT %1_ofk FOREIGN KEY(owner_id) REFERENCES %2(id) ON DELETE CASCADE,
-                CONSTRAINT %1_tfk FOREIGN KEY(vehicle_type_id) REFERENCES %3(id) ON DELETE SET NULL);
-            )").arg(QVariant::fromValue(Tables::vehicles).toString(),
-                    QVariant::fromValue(Tables::owners).toString(),
-                    QVariant::fromValue(Tables::vehicles_types).toString())))
-        {
-            return {false, m_query.lastError().text()};
-        }
-
-        if (!m_query.exec(QString(R"(
-            CREATE TABLE IF NOT EXISTS %1(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                vehicle_id INTEGER NOT NULL,
-                mileage INTEGER,
-                description TEXT,
-                CONSTRAINT %1_fk FOREIGN KEY(vehicle_id) REFERENCES %2(id) ON DELETE CASCADE);
-            )").arg(QVariant::fromValue(Tables::repairs).toString(),
-                    QVariant::fromValue(Tables::vehicles).toString())))
-        {
-            return {false, m_query.lastError().text()};
-        }
-
-        const auto sqlTemplCreateAttachments = QString(R"(
-            CREATE TABLE IF NOT EXISTS %1(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                fk_id INTEGER NOT NULL,
-                file_name TEXT,
-                description TEXT,
-                data BLOB,
-                CONSTRAINT %1_fk FOREIGN KEY(fk_id) REFERENCES %2(id) ON DELETE CASCADE);
-            )"
-        );
-
-        nextStep(++step);
-        if (!m_query.exec(sqlTemplCreateAttachments.arg(QVariant::fromValue(Tables::owners_attachments).toString(),
-                                                        QVariant::fromValue(Tables::owners).toString())))
-        {
-            return {false, m_query.lastError().text()};
-        }
-
-        nextStep(++step);
-        if (!m_query.exec(sqlTemplCreateAttachments.arg(QVariant::fromValue(Tables::vehicles_attachments).toString(),
-                                                        QVariant::fromValue(Tables::vehicles).toString())))
-        {
-            return {false, m_query.lastError().text()};
-        }
-
-        nextStep(++step);
-        if (!m_query.exec(sqlTemplCreateAttachments.arg(QVariant::fromValue(Tables::repairs_attachments).toString(),
-                                                        QVariant::fromValue(Tables::repairs).toString())))
-        {
-            return {false, m_query.lastError().text()};
-        }
-
-        nextStep(++step);
-        static_assert(utils::getStructFiledsCount<OwnerView>() == 9, "Unexpected struct 'OwnerView' size");
-        if (!m_query.exec(QString(R"(
-            CREATE VIEW IF NOT EXISTS %1 AS
-            SELECT
-                o.id AS %2,
-                o.name AS %3,
-                o.phone AS %4,
-                o.address AS %5,
-                COALESCE(COUNT(DISTINCT oa.id), 0) AS %6,
-                COALESCE(COUNT(DISTINCT v.id), 0) AS %7,
-                COALESCE(COUNT(DISTINCT r.id), 0) AS %8,
-                o.dts_create AS %9,
-                o.dts_update AS %10
-            FROM
-                %11 AS o
-            LEFT JOIN
-                %12 AS oa ON o.id = oa.fk_id
-            LEFT JOIN
-                %13 AS v ON o.id = v.owner_id
-            LEFT JOIN
-                %14 AS r ON v.id = r.vehicle_id
-            GROUP BY
-                o.id, o.name, o.phone, o.address, o.dts_create, o.dts_update;
-        )").arg(QVariant::fromValue(Views::owners_view).toString())
-            .arg(utils::getStructFieldName<arsl::OwnerView, 0>())
-            .arg(utils::getStructFieldName<arsl::OwnerView, 1>())
-            .arg(utils::getStructFieldName<arsl::OwnerView, 2>())
-            .arg(utils::getStructFieldName<arsl::OwnerView, 3>())
-            .arg(utils::getStructFieldName<arsl::OwnerView, 4>())
-            .arg(utils::getStructFieldName<arsl::OwnerView, 5>())
-            .arg(utils::getStructFieldName<arsl::OwnerView, 6>())
-            .arg(utils::getStructFieldName<arsl::OwnerView, 7>())
-            .arg(utils::getStructFieldName<arsl::OwnerView, 8>())
-            .arg(QVariant::fromValue(Tables::owners).toString())
-            .arg(QVariant::fromValue(Tables::owners_attachments).toString())
-            .arg(QVariant::fromValue(Tables::vehicles).toString())
-            .arg(QVariant::fromValue(Tables::repairs).toString())
-        ))
-        {
-            qDebug() << m_query.lastError().text();
-            return {false, m_query.lastError().text()};
-        }
-
-        nextStep(++step);
-        if (needToFillVehiclesTypes)
-        {
-            return fillVehiclesTypes();
-        }
-
-        return {true, ""};
-        //onGetOwnersList();
+        return true;
     }
-
 
 protected:
 
     utils::BoolWithDescription execCustomQuery(const QString & customQuery)
     {
-        if (!m_query.exec(customQuery))
+        QSqlQuery query(m_db);
+        if (!query.exec(customQuery))
         {
-            return {false, m_query.lastError().text()};
+            return {false, query.lastError().text()};
         }
         return true;
     }
@@ -311,19 +308,20 @@ protected:
     template<typename T>
     auto getViewContent()
     {
+        QSqlQuery query(m_db);
         constexpr Views view = getViewType<T>();
         QVector<T> content;
-        if (m_query.exec(QString("SELECT * from %1;").arg(QVariant::fromValue(view).toString())))
+        if (query.exec(QString("SELECT * from %1;").arg(QVariant::fromValue(view).toString())))
         {
-            while(m_query.next())
+            while(query.next())
             {
-                const auto record = m_query.record();
+                const auto record = query.record();
                 T item;
                 boost::hana::for_each(boost::hana::accessors<decltype(item)>(),
-                                        [&](auto acessor){
-                                            constexpr auto fieldName = boost::hana::to<char const*>(boost::hana::first(acessor));
-                                            const auto queryResponse = m_query.value(record.indexOf(fieldName));
-                                            auto & fieldRef = boost::hana::second(acessor)(item);
+                                        [&](auto accessor){
+                                            constexpr auto fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+                                            const auto queryResponse = query.value(record.indexOf(fieldName));
+                                            auto & fieldRef = boost::hana::second(accessor)(item);
                                             fieldRef =  queryResponse.template value<std::decay_t<decltype(fieldRef)>>();
                                         });
 
@@ -332,7 +330,7 @@ protected:
         }
         else
         {
-            qDebug() << utils::getLastExecutedQuery(m_query) << " " << m_query.lastError().text();
+            //qDebug() << utils::getLastExecutedQuery(query) << " " << query.lastError().text();
         }
         return content;
     }
@@ -340,28 +338,25 @@ protected:
     template<typename T>
     utils::BoolWithDescription createTable()
     {
+        QSqlQuery query(m_db);
         QStringList columnDefinitions;
 
         size_t fieldIdx{};
-        auto columnGenerator = [&](auto acessor)
+        auto columnGenerator = [&](auto accessor)
         {
-            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(acessor));
-            if constexpr (fieldName == "attachments")
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+            if constexpr (fieldName != "attachments")
             {
-                return;
-            }
+                using FieldType = std::decay_t<decltype(boost::hana::second(accessor)(std::declval<T>()))>;
 
-            using FieldType = std::decay_t<decltype(boost::hana::second(acessor)(std::declval<T>()))>;
-            constexpr auto sqliteType = SqliteTypeTraits<FieldType>::type_name;
-
-            auto columnDefinition = QString("\"%1\" %2")
-                .arg(QString::fromUtf8(fieldName.data(), fieldName.size()))
-                .arg(QString::fromUtf8(sqliteType.data(), sqliteType.size()));
-
-            const auto & columnsConstraints = T::columnsConstraints();
-            if (fieldIdx < columnsConstraints.size())
-            {
-                columnDefinition += " " + columnsConstraints.at(fieldIdx);
+                auto columnDefinition = QString("\"%1\" %2").arg(utils::toQString(fieldName), utils::toQString(getSqlType<FieldType>()));
+                const auto & columnsConstraints = T::columnsConstraints();
+                const size_t columnsConstraintsSize = columnsConstraints.size();
+                if (fieldIdx < columnsConstraintsSize)
+                {
+                    columnDefinition += " " + columnsConstraints.at(fieldIdx++);
+                }
+                columnDefinitions.append(columnDefinition);
             }
         };
         boost::hana::for_each(boost::hana::accessors<T>(), columnGenerator);
@@ -373,9 +368,57 @@ protected:
         QString queryString = QString("CREATE TABLE IF NOT EXISTS \"%1\" (%2);")
                           .arg(tableName, columnDefinitions.join(", "));
 
-        if (!m_query.exec())
+        if (!query.exec(queryString))
         {
-            return {false, m_query.lastError().text()};
+            return generateQueryErrorReport(query);
+        }
+
+        return true;
+    }
+
+    template<typename T, typename... StringC>
+    utils::BoolWithDescription createIndex(const QString & indexName, StringC... fields)
+    {
+        QSqlQuery query(m_db);
+        QStringList fieldList
+        {
+            QString::fromUtf8(utils::ensureFieldName<T>(fields).data(), utils::ensureFieldName<T>(fields).size())...
+        };
+
+        const auto tableName = QVariant::fromValue(T::table()).toString();
+        QString queryString = QString("CREATE INDEX IF NOT EXISTS %1 ON %2 (%3);").arg(indexName, tableName, fieldList.join(", "));
+        if (!query.exec(queryString))
+        {
+            return generateQueryErrorReport(query);
+        }
+
+        return true;
+    }
+
+    template<typename T>
+    utils::BoolWithDescription createView()
+    {
+        QSqlQuery query(m_db);
+        QStringList columnDefinitions;
+
+        size_t fieldIdx{};
+        const auto & columnsConstraints = T::columnsConstraints();
+        auto columnGenerator = [&](auto accessor)
+        {
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+            auto columnDefinition = QString("%1 AS %2").arg(columnsConstraints.at(fieldIdx++), utils::toQString(fieldName));
+            columnDefinitions.append(columnDefinition);
+        };
+        boost::hana::for_each(boost::hana::accessors<T>(), columnGenerator);
+        //columnDefinitions.append(T::tableConstraints());
+
+        const auto tableName = QVariant::fromValue(T::table()).toString();
+        QString queryString = QString("CREATE VIEW IF NOT EXISTS \"%1\" AS SELECT %2 FROM %3;")
+                          .arg(tableName, columnDefinitions.join(", "), T::tableConstraints());
+
+        if (!query.exec(queryString))
+        {
+            return generateQueryErrorReport(query);
         }
 
         return true;
@@ -384,90 +427,94 @@ protected:
     template<typename T>
     utils::BoolWithDescription insertNewRow(T & row)
     {
+        QSqlQuery query(m_db);
         QStringList fieldNames, fieldPlaceholders;
 
-        auto placeholderGenerator = [&](auto acessor)
+        auto placeholderGenerator = [&](auto accessor)
         {
-            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(acessor));
-            const auto fieldNameQString = QString::fromUtf8(fieldName.data(), fieldName.size());
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+            const auto fieldNameStr = utils::toQString(fieldName);
 
-            if constexpr (fieldName == "id")               { fieldNames.append("\"" + fieldNameQString + "\""); fieldPlaceholders.append("null"); }
+            if constexpr (fieldName == "id")               { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("null"); }
             else if constexpr (fieldName == "attachments") { /*do nothing*/ }
-            else if constexpr (fieldName == "dtsCreated")  { fieldNames.append("\"" + fieldNameQString + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
-            else if constexpr (fieldName == "dtsUpdated")  { fieldNames.append("\"" + fieldNameQString + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
-            else                                           { fieldNames.append("\"" + fieldNameQString + "\""); fieldPlaceholders.append(":" + fieldNameQString); }
+            else if constexpr (fieldName == "dtsCreated")  { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
+            else if constexpr (fieldName == "dtsUpdated")  { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
+            else                                           { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append(":" + fieldNameStr); }
         };
 
-        auto placeholderFiller = [&](auto acessor)
+        auto placeholderFiller = [&](auto accessor)
         {
-            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(acessor));
-            const auto & fieldRef = boost::hana::second(acessor)(row);
-            const auto fieldNameQString = QString::fromUtf8(fieldName.data(), fieldName.size());
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+            const auto & fieldRef = boost::hana::second(accessor)(row);
+            const auto fieldNameStr = utils::toQString(fieldName);
 
             if constexpr (fieldName == "id")               { /*do nothing*/ }
             else if constexpr (fieldName == "attachments") { /*do nothing*/ }
             else if constexpr (fieldName == "dtsCreated")  { /*do nothing*/ }
             else if constexpr (fieldName == "dtsUpdated")  { /*do nothing*/ }
-            else                                           { m_query.bindValue(":" + fieldNameQString, fieldRef); }
+            else                                           { query.bindValue(":" + fieldNameStr, fieldRef); }
         };
 
         // Example
         // INSERT INTO %1 (id, name, phone, address, description, dts_create, dts_update) VALUES (null, :name, :phone, :address, :description, datetime('now', 'localtime'), datetime('now', 'localtime'));
-        boost::hana::for_each(boost::hana::accessors<decltype(row)>(), placeholderGenerator);
+        boost::hana::for_each(boost::hana::accessors<T>(), placeholderGenerator);
         QString queryString = "INSERT INTO " + QVariant::fromValue(T::table()).toString() + " (" + fieldNames.join(", ") + ") VALUES (" + fieldPlaceholders.join(", ") + ");";
 
-        m_query.prepare(queryString);
-        boost::hana::for_each(boost::hana::accessors<decltype(row)>(), placeholderFiller);
+        query.prepare(queryString);
+        boost::hana::for_each(boost::hana::accessors<T>(), placeholderFiller);
 
-        if (!m_query.exec())
+        if (!query.exec())
         {
-            return {false, m_query.lastError().text()};
+            return generateQueryErrorReport(query);
         }
 
-        return getLastInsertedRowId(row.id);
+        row.id = query.lastInsertId().toULongLong();
+
+        return true;
     }
 
     template<typename T>
     utils::BoolWithDescription updateRow(const T & row)
     {
+        QSqlQuery query(m_db);
         QStringList fieldNames;
 
-        auto placeholderGenerator = [&](auto acessor)
+        auto placeholderGenerator = [&](auto accessor)
         {
-            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(acessor));
-            const auto fieldNameQString = QString::fromUtf8(fieldName.data(), fieldName.size());
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+            const auto fieldNameStr = utils::toQString(fieldName);
 
             if constexpr (fieldName == "id")               { /*do nothing*/ }
             else if constexpr (fieldName == "attachments") { /*do nothing*/ }
             else if constexpr (fieldName == "dtsCreated")  { /*do nothing*/ }
-            else if constexpr (fieldName == "dtsUpdated")  { fieldNames.append(QString("\"%1\"=datetime('now', 'localtime')").arg(fieldNameQString)); }
-            else                                           { fieldNames.append(QString("\"%1\"=:%1").arg(fieldNameQString)); }
+            else if constexpr (fieldName == "dtsUpdated")  { fieldNames.append(QString("\"%1\"=datetime('now', 'localtime')").arg(fieldNameStr)); }
+            else                                           { fieldNames.append(QString("\"%1\"=:%1").arg(fieldNameStr)); }
         };
 
-        auto placeholderFiller = [&](auto acessor)
+        auto placeholderFiller = [&](auto accessor)
         {
-            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(acessor));
-            const auto & fieldRef = boost::hana::second(acessor)(row);
-            const auto fieldNameQString = QString::fromUtf8(fieldName.data(), fieldName.size());
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+            const auto & fieldRef = boost::hana::second(accessor)(row);
+            const auto fieldNameStr = utils::toQString(fieldName);
 
-            if constexpr (fieldName == "id")               { m_query.bindValue(":" + fieldNameQString, fieldRef); }
+            if constexpr (fieldName == "id")               { query.bindValue(":" + fieldNameStr, fieldRef); }
             else if constexpr (fieldName == "attachments") { /*do nothing*/ }
             else if constexpr (fieldName == "dtsCreated")  { /*do nothing*/ }
             else if constexpr (fieldName == "dtsUpdated")  { /*do nothing*/ }
-            else                                           { m_query.bindValue(":" + fieldNameQString, fieldRef); }
+            else                                           { query.bindValue(":" + fieldNameStr, fieldRef); }
         };
         // Example
         // UPDATE %1 SET name=:name, phone=:phone, address=:address, description=:description, dts_update=datetime('now', 'localtime') WHERE id=:id;
 
-        boost::hana::for_each(boost::hana::accessors<decltype(row)>(), placeholderGenerator);
+        boost::hana::for_each(boost::hana::accessors<std::decay_t<decltype(row)>>(), placeholderGenerator);
         QString queryString = "UPDATE " + QVariant::fromValue(T::table()).toString() + " SET " + fieldNames.join(", ") + " WHERE \"id\"=:id;";
 
-        m_query.prepare(queryString);
-        boost::hana::for_each(boost::hana::accessors<decltype(row)>(), placeholderFiller);
+        query.prepare(queryString);
+        boost::hana::for_each(boost::hana::accessors<std::decay_t<decltype(row)>>(), placeholderFiller);
 
-        if (!m_query.exec())
+        if (!query.exec())
         {
-            return {false, m_query.lastError().text()};
+            return generateQueryErrorReport(query);
         }
 
         return true;
@@ -476,31 +523,32 @@ protected:
     template<typename T>
     utils::BoolWithDescription getRowById(T & row)
     {
+        QSqlQuery query(m_db);
         const auto tableName = QVariant::fromValue(T::table()).toString();
         auto queryString = QString("SELECT * FROM %1 WHERE \"id\"=:id LIMIT 1;").arg(tableName);
 
-        m_query.prepare(queryString);
-        m_query.bindValue(":id", row.id);
-        m_query.setForwardOnly(true);
+        query.prepare(queryString);
+        query.bindValue(":id", row.id);
+        query.setForwardOnly(true);
 
-        if (!m_query.exec())
+        if (!query.exec())
         {
-            return {false, m_query.lastError().text()};
+            return generateQueryErrorReport(query);
         }
 
-        if (m_query.next())
+        if (query.next())
         {
-            const auto record = m_query.record();
+            const auto record = query.record();
 
-            boost::hana::for_each(boost::hana::accessors<decltype(row)>(), [&](auto acessor)
+            boost::hana::for_each(boost::hana::accessors<decltype(row)>(), [&](auto accessor)
                 {
-                    constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(acessor));
-                    auto & fieldRef = boost::hana::second(acessor)(row);
-                    const auto nameIdx = record.indexOf(QString::fromUtf8(fieldName.data(), fieldName.size()));
+                    constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+                    auto & fieldRef = boost::hana::second(accessor)(row);
+                    const auto nameIdx = record.indexOf(utils::toQString(fieldName));
                     if (nameIdx >= 0)
                     {
                         using FieldType = std::decay_t<decltype(fieldRef)>;
-                        fieldRef = m_query.value(nameIdx).template value<FieldType>();
+                        fieldRef = query.value(nameIdx).template value<FieldType>();
                     }
                 });
 
@@ -513,44 +561,45 @@ protected:
     template<typename T>
     utils::BoolWithDescription getRowsByFkId(quint64 fkId, QVector<T> & rows)
     {
+        QSqlQuery query(m_db);
         rows.clear();
         const auto tableName = QVariant::fromValue(T::table()).toString();
         auto queryString = QString("SELECT * FROM %1 WHERE \"fkId\" = :fkId;").arg(tableName);
 
-        m_query.prepare(queryString);
-        m_query.bindValue(":fkId", fkId);
-        m_query.setForwardOnly(true);
+        query.prepare(queryString);
+        query.bindValue(":fkId", fkId);
+        query.setForwardOnly(true);
 
-        if (!m_query.exec())
+        if (!query.exec())
         {
-            return {false, m_query.lastError().text()};
+            return generateQueryErrorReport(query);
         }
 
-        if (!m_query.next())
+        if (!query.next())
         {
-            // there is no such rows. Just return true
+            //there are no such rows. Just return true
             return true;
         }
 
-        const auto record = m_query.record(); //get record only after first successful next()
+        const auto record = query.record(); //get record only after first successful next()
         do
         {
             T row;
-            boost::hana::for_each(boost::hana::accessors<decltype(row)>(), [&](auto acessor)
+            boost::hana::for_each(boost::hana::accessors<decltype(row)>(), [&](auto accessor)
                 {
-                    constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(acessor));
-                    auto & fieldRef = boost::hana::second(acessor)(row);
-                    const auto nameIdx = record.indexOf(QString::fromUtf8(fieldName.data(), fieldName.size()));
+                    constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+                    auto & fieldRef = boost::hana::second(accessor)(row);
+                    const auto nameIdx = record.indexOf(utils::toQString(fieldName));
                     if (nameIdx >= 0)
                     {
                         using FieldType = std::decay_t<decltype(fieldRef)>;
-                        fieldRef = m_query.value(nameIdx).template value<FieldType>();
+                        fieldRef = query.value(nameIdx).template value<FieldType>();
                     }
                 });
 
             rows.push_back(std::move(row));
         }
-        while (m_query.next());
+        while (query.next());
 
         return true;
     }
@@ -558,14 +607,15 @@ protected:
     template<typename T>
     utils::BoolWithDescription deleteRow(quint64 id)
     {
+        QSqlQuery query(m_db);
         const auto tableName = QVariant::fromValue(T::table()).toString();
         auto queryString = QString("DELETE FROM %1 WHERE \"id\"=:id;").arg(tableName);
 
-        m_query.prepare(queryString);
-        m_query.bindValue(":id", id);
-        if (!m_query.exec())
+        query.prepare(queryString);
+        query.bindValue(":id", id);
+        if (!query.exec())
         {
-            return {false, m_query.lastError().text()};
+            return generateQueryErrorReport(query);
         }
 
         return true;
@@ -580,6 +630,7 @@ protected:
     template<typename TRow, typename TCount>
     utils::BoolWithDescription getRowsCount(TCount & count)
     {
+        QSqlQuery query(m_db);
         const auto tableName = QVariant::fromValue(TRow::table()).toString();
         if (!m_db.tables().contains(tableName))
         {
@@ -587,36 +638,73 @@ protected:
         }
 
         auto queryString = QString("SELECT COUNT(*) from %1;").arg(tableName);
-        m_query.prepare(queryString);
+        query.prepare(queryString);
 
-        if (!m_query.exec())
+        if (!query.exec())
         {
-            return {false, m_query.lastError().text()};
+            return generateQueryErrorReport(query);
         }
 
-        if (m_query.first())
+        if (query.first())
         {
-            count = m_query.value(0).toUInt();
+            count = query.value(0).toUInt();
             return true;
         }
 
         return {false, "There is no valid response"};
     }
 
-    template<typename TCount>
-    utils::BoolWithDescription getLastInsertedRowId(TCount & count)
+private:
+    static utils::BoolWithDescription generateQueryErrorReport(const QSqlQuery & query)
     {
-        if (!m_query.exec(QString(R"(select last_insert_rowid();)")))
-        {
-            return {false, m_query.lastError().text()};
-        }
-        while (m_query.next())
-        {
-            count = m_query.value(m_query.record().indexOf("last_insert_rowid()")).toUInt() ;
-        }
-        return true;
+        const auto report = "Query: \"" + getLastExecutedQuery(query) + "\"\nError: \"" + query.lastError().text() + "\"\n";
+        qDebug() << report;
+        return utils::BoolWithDescription(false, std::move(report));
     }
 
+    static QString getLastExecutedQuery(const QSqlQuery & query)
+    {
+        QString sql = query.executedQuery();
+        int nbBindValues = query.boundValues().size();
+
+        for(int i = 0, j = 0; j < nbBindValues;)
+        {
+            int s = sql.indexOf(QLatin1Char('\''), i);
+            i = sql.indexOf(QLatin1Char('?'), i);
+            if (i < 1)
+            {
+                break;
+            }
+
+            if(s < i && s > 0)
+            {
+                i = sql.indexOf(QLatin1Char('\''), s + 1) + 1;
+                if(i < 2)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                const QVariant &var = query.boundValue(j);
+                QSqlField field(QLatin1String(""), var.type());
+                if (var.isNull())
+                {
+                    field.clear();
+                }
+                else
+                {
+                    field.setValue(var);
+                }
+                QString formatV = query.driver()->formatValue(field);
+                sql.replace(i, 1, formatV);
+                i += formatV.length();
+                ++j;
+            }
+        }
+
+        return sql;
+    }
 
 };
 

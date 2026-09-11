@@ -32,104 +32,44 @@ constexpr const char * getStructFieldName()
     auto fieldName = boost::hana::first(boost::hana::at_c<index>(boost::hana::accessors<T>()));
     return boost::hana::to<const char *>(fieldName);
 }
-/*
-inline QString getDetailedSqlErrorReport(const QSqlQuery &query) {
-    // 1. Текст ошибки из СУБД
-    QString dbError = query.lastError().text().trimmed();
-    if (dbError.isEmpty()) {
-        dbError = "Неизвестная ошибка СУБД";
-    }
 
-    // 2. Попытка получить запрос с подставленными значениями (работает в SQLite при успехе)
-    QString executedSql = query.executedQuery();
-    QString lastQueryRaw = query.lastQuery();
-
-    // Если запрос пустой, значит exec() вообще не вызывался или упал до парсинга
-    if (lastQueryRaw.isEmpty()) {
-        return QString("Критическая ошибка: Запрос не был инициализирован. Ошибка СУБД: %1").arg(dbError);
-    }
-
-    // 3. Если executedQuery остался с плейсхолдерами, вытаскиваем привязанные значения вручную
-    QString valuesPart;
-
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-    // Для Qt 6 (boundValues() возвращает QVariantList)
-    QVariantList list = query.boundValues();
-    if (!list.isEmpty()) {
-        QStringList formattedValues;
-        for (int i = 0; i < list.size(); ++i) {
-            formattedValues.append(QString("[%1]: %2").arg(QString::number(i), list.at(i).toString()));
-        }
-        valuesPart = QString("\nПривязанные значения (по индексам): %1").addStrTo(formattedValues.join(", "));
-    }
-#else
-    // Для Qt 5 (boundValues() возвращает QMap<QString, QVariant>)
-    QMap<QString, QVariant> map = query.boundValues();
-    if (!map.isEmpty()) {
-        QStringList formattedValues;
-        QMapIterator<QString, QVariant> i(map);
-        while (i.hasNext()) {
-            i.next();
-            formattedValues.append(QString("%1 = '%2'").arg(i.key(), i.value().toString()));
-        }
-        valuesPart = QString("\nПривязанные значения: %1").arg(formattedValues.join(", "));
-    }
-#endif
-
-    // Формируем итоговый блок текста
-    QString report = QString(
-        "=== Ошибка выполнения SQL-запроса ===\n"
-        "Текст ошибки : %1\n"
-        "Сырой SQL    : %2\n"
-        "Выполненный  : %3%4\n"
-        "====================================="
-    ).arg(dbError, lastQueryRaw, executedSql.isEmpty() ? "Не определен" : executedSql, valuesPart);
-
-    return report;
-}
-*/
-inline QString getLastExecutedQuery(const QSqlQuery & query)
+/**
+ * \brief Ensures at compile-time that a field exists within a Boost.Hana structure.
+ *
+ * This function validates the provided field name against the metadata of the
+ * specified Hana struct. If the field does not exist, a compilation error is triggered.
+ * It is useful for safely extracting field names as strings (e.g., for SQL queries or JSON).
+ *
+ * \tparam Struct The type of the structure defined via BOOST_HANA_DEFINE_STRUCT.
+ * \tparam StringC The type of the compile-time string (boost::hana::string).
+ * \param search_name The field name wrapped in the BOOST_HANA_STRING("...") macro.
+ * \return A std::string_view object containing boost::hana::string object containing the validated field name.
+ *
+ * \note This function is evaluated entirely at compile-time and carries zero runtime overhead.
+ *
+ * \code
+ * // Usage example:
+ * auto field = utils::ensureFieldName<AttachmentItem>(BOOST_HANA_STRING("fkId"));
+ * std::cout << field; // Outputs: fkId
+ *
+ * // Compilation error example (typo in field name):
+ * // auto wrong = utils::ensureFieldName<AttachmentItem>(BOOST_HANA_STRING("fk_Id_typo"));
+ * \endcode
+ */
+template <typename Struct, typename StringC>
+constexpr auto ensureFieldName(StringC searchName)
 {
-    QString sql = query.executedQuery();
-    int nbBindValues = query.boundValues().size();
 
-    for(int i = 0, j = 0; j < nbBindValues;)
-    {
-        int s = sql.indexOf(QLatin1Char('\''), i);
-        i = sql.indexOf(QLatin1Char('?'), i);
-        if (i < 1)
-        {
-            break;
-        }
+    constexpr auto member_names = boost::hana::transform(boost::hana::accessors<Struct>(),
+        [](auto pair) { return boost::hana::first(pair); }
+    );
 
-        if(s < i && s > 0)
-        {
-            i = sql.indexOf(QLatin1Char('\''), s + 1) + 1;
-            if(i < 2)
-            {
-                break;
-            }
-        }
-        else
-        {
-            const QVariant &var = query.boundValue(j);
-            QSqlField field(QLatin1String(""), var.type());
-            if (var.isNull())
-            {
-                field.clear();
-            }
-            else
-            {
-                field.setValue(var);
-            }
-            QString formatV = query.driver()->formatValue(field);
-            sql.replace(i, 1, formatV);
-            i += formatV.length();
-            ++j;
-        }
-    }
+    static_assert(boost::hana::contains(member_names, searchName), "Field does not exist in the struct!");
 
-    return sql;
+    //TODO: possible use next string instead of prev
+    //static_assert(boost::hana::value(boost::hana::contains(member_names, StringC{})), "Field does not exist in the struct!");
+
+    return std::string_view{boost::hana::to<const char*>(searchName)};
 }
 
 struct BoolWithDescription : public QPair<bool, QString>
@@ -183,6 +123,11 @@ QStringList toQStringList(TStrings && strings)
         }
         return stringList;
     }
+}
+
+inline QString toQString(std::string_view view)
+{
+    return QString::fromUtf8(view.data(), view.size());
 }
 
 template <template <typename...> class TContainer, class TValue, class IdType>

@@ -39,7 +39,6 @@ signals:
     void deleteOwner(quint64 id);
     void getOwnerRegCard(quint64 id);
     void ownerRegCardReady(OwnerRegCard owner);
-
 };
 
 inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
@@ -70,8 +69,6 @@ inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
         QObject::connect(this, &DatabaseManagerBase::getOwnerRegCard, m_worker.get(), &DatabaseWorker::onGetOwner);
         QObject::connect(m_worker.get(), &DatabaseWorker::ownerRegCardReady, this, &DatabaseManagerBase::ownerRegCardReady);
     }
-
-
 
 
 

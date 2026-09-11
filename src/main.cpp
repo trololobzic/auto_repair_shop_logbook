@@ -21,14 +21,15 @@ int main(int argc, char *argv[])
     QLoggingCategory::setFilterRules(R"(qt.qpa.xcb.debug=false
                                         qt.qpa.xcb.warning=false)");
 
-    qRegisterMetaType<arsl::utils::BoolWithDescription>("BoolWithDescription");
+    //use such names with such namespaces as in signals
+    qRegisterMetaType<arsl::utils::BoolWithDescription>("utils::BoolWithDescription");
     qRegisterMetaType<QVector<arsl::OwnerView>>("QVector<OwnerView>");
     qRegisterMetaType<QVector<arsl::VehicleView>>("QVector<VehicleView>");
     qRegisterMetaType<QVector<arsl::RepairView>>("QVector<RepairView>");
     qRegisterMetaType<arsl::OwnerRegCard>("OwnerRegCard");
     qRegisterMetaType<arsl::VehicleRegCard>("VehicleRegCard");
     qRegisterMetaType<arsl::RepairRegCard>("RepairRegCard");
-    qRegisterMetaType<arsl::VehicleType>("VehicleType");
+    qRegisterMetaType<arsl::VehicleBrand>("VehicleBrand");
 
 
 

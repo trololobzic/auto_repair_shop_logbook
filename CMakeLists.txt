@@ -36,7 +36,6 @@ set(PROJECT_SOURCES
 
                        src/properties.hpp
 
-                       #src/db/type_traits.hpp
                        src/db/tables_base.hpp
                        src/db/types.hpp
                        src/db/manager_base.hpp

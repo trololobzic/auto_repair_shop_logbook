@@ -32,37 +32,37 @@ struct AttachmentItem
 };
 
 
-struct OwnersAttachmentItem : public AttachmentItem
+struct OwnerAttachmentItem : public AttachmentItem
 {
     static auto table()
     {
-        return TablesBase::Tables::owners_attachments;
+        return TablesBase::Tables::OwnersAttachments;
     }
 
     static const auto & tableConstraints()
     {
         static const QStringList tableConstraints
         {
-            QString("FOREIGN KEY(fk_id) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::owners))
+            QString("FOREIGN KEY(fkId) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::Owners))
         };
         return tableConstraints;
     }
 };
-using OwnerAttachments = QVector<OwnersAttachmentItem>;
+using OwnerAttachments = QVector<OwnerAttachmentItem>;
 
 
 struct VehicleAttachmentItem : public AttachmentItem
 {
     static auto table()
     {
-        return TablesBase::Tables::vehicles_attachments;
+        return TablesBase::Tables::VehiclesAttachments;
     }
 
     static const auto & tableConstraints()
     {
         static const QStringList tableConstraints
         {
-            QString("FOREIGN KEY(fk_id) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::vehicles))
+            QString("FOREIGN KEY(fkId) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::Vehicles))
         };
         return tableConstraints;
     }
@@ -74,14 +74,14 @@ struct RepairAttachmentItem : public AttachmentItem
 {
     static auto table()
     {
-        return TablesBase::Tables::repairs_attachments;
+        return TablesBase::Tables::RepairsAttachments;
     }
 
     static const auto & tableConstraints()
     {
         static const QStringList tableConstraints
         {
-            QString("FOREIGN KEY(fk_id) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::repairs))
+            QString("FOREIGN KEY(fkId) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::Repairs))
         };
         return tableConstraints;
     }
@@ -127,7 +127,7 @@ public:
 
     static auto table()
     {
-        return TablesBase::Tables::owners;
+        return TablesBase::Tables::Owners;
     }
 
     static const auto & columnsConstraints()
@@ -183,7 +183,7 @@ public:
     BOOST_HANA_DEFINE_STRUCT(VehicleRegCard,
         (quint64,      id),
         (quint64,      ownerId),
-        (quint64,      typeId),
+        (quint64,      brandId),
         (QString,      model),
         (QString,      color),
         (QString,      regNumber),
@@ -197,12 +197,12 @@ public:
     VehicleRegCard() :
         id(0),
         ownerId(0),
-        typeId(0)
+        brandId(0)
     {}
 
     static auto table()
     {
-        return TablesBase::Tables::vehicles;
+        return TablesBase::Tables::Vehicles;
     }
 
     static const auto & columnsConstraints()
@@ -219,8 +219,8 @@ public:
     {
         static const QStringList tableConstraints
         {
-            QString("FOREIGN KEY(ownerId) REFERENCES %1(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::owners)),
-            QString("FOREIGN KEY(typeId) REFERENCES %1(id) ON DELETE SET NULL").arg(TablesBase::tableName(TablesBase::Tables::vehicles_types))
+            QString("FOREIGN KEY(ownerId) REFERENCES %1(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::Owners)),
+            QString("FOREIGN KEY(brandId) REFERENCES %1(id) ON DELETE SET NULL").arg(TablesBase::tableName(TablesBase::Tables::VehiclesBrands))
         };
         return tableConstraints;
     }
@@ -240,7 +240,7 @@ public:
         {
             DisplayOption{tr("Id"),                 UserInputTypes::ReadOnlySimpleView},
             DisplayOption{tr("Owner"),              UserInputTypes::SimpleInput}, //TODO
-            DisplayOption{tr("Type"),               UserInputTypes::SimpleInput}, //TODO
+            DisplayOption{tr("Brand"),              UserInputTypes::SimpleInput}, //TODO
             DisplayOption{tr("Model"),              UserInputTypes::SimpleInput},
             DisplayOption{tr("Color"),              UserInputTypes::SimpleInput},
             DisplayOption{tr("Registration number"),UserInputTypes::SimpleInput},
@@ -261,25 +261,13 @@ struct RepairRegCard : public RegCardBase
 {
     Q_DECLARE_TR_FUNCTIONS(RepairRegCard)
 
-    // if (!m_query.exec(QString(R"(
-    //         CREATE TABLE IF NOT EXISTS %1(
-    //             id INTEGER PRIMARY KEY AUTOINCREMENT,
-    //             vehicle_id INTEGER NOT NULL,
-    //             mileage INTEGER,
-    //             description TEXT,
-    //             CONSTRAINT %1_fk FOREIGN KEY(vehicle_id) REFERENCES %2(id) ON DELETE CASCADE);
-    //         )").arg(QVariant::fromValue(Tables::repairs).toString(),
-    //                 QVariant::fromValue(Tables::vehicles).toString())))
-    //     {
-    //         return {false, m_query.lastError().text()};
-    //     }
-
 public:
     BOOST_HANA_DEFINE_STRUCT(RepairRegCard,
         (quint64,      id),
         (quint64,      vehicleId),
         (quint64,      mileage),
-        (QString,      description),
+        (QString,      shortDescription),
+        (QString,      fullDescription),
         (QString,      dtsCreated),
         (QString,      dtsUpdated),
         (VehicleAttachments,  attachments)
@@ -293,7 +281,7 @@ public:
 
     static auto table()
     {
-        return TablesBase::Tables::vehicles;
+        return TablesBase::Tables::Repairs;
     }
 
     static const auto & columnsConstraints()
@@ -310,7 +298,7 @@ public:
     {
         static const QStringList tableConstraints
         {
-            QString("FOREIGN KEY(vehicleId) REFERENCES %1(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::vehicles))
+            QString("FOREIGN KEY(vehicleId) REFERENCES %1(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::Vehicles))
         };
         return tableConstraints;
     }
@@ -331,7 +319,8 @@ public:
             DisplayOption{tr("Id"),                 UserInputTypes::ReadOnlySimpleView},
             DisplayOption{tr("Vehicle"),            UserInputTypes::SimpleInput}, //TODO
             DisplayOption{tr("Mileage"),            UserInputTypes::SimpleInput},
-            DisplayOption{tr("Description"),        UserInputTypes::MultilineInput},
+            DisplayOption{tr("Short description"),  UserInputTypes::SimpleInput},
+            DisplayOption{tr("Full description"),   UserInputTypes::MultilineInput},
             DisplayOption{tr("Created"),            UserInputTypes::ReadOnlySimpleView},
             DisplayOption{tr("Modified"),           UserInputTypes::ReadOnlySimpleView},
             DisplayOption{tr("Photo Attachments"),  UserInputTypes::PhotoAttachments}
@@ -343,9 +332,9 @@ public:
 };
 
 
-struct VehicleType
+struct VehicleBrand
 {
-    BOOST_HANA_DEFINE_STRUCT(VehicleType,
+    BOOST_HANA_DEFINE_STRUCT(VehicleBrand,
         (quint64,      id),
         (QString,      name),
         (quint16,      preset)
@@ -353,7 +342,7 @@ struct VehicleType
 
     static auto table()
     {
-        return TablesBase::Tables::vehicles_types;
+        return TablesBase::Tables::VehiclesBrands;
     }
 
     static const auto & columnsConstraints()
@@ -393,9 +382,54 @@ public:
         (QString,      dtsUpdated)
     );
 
+    static auto table()
+    {
+        return TablesBase::Views::OwnersView;
+    }
+
+    static const auto & columnsConstraints()
+    {
+        static const std::array columnsConstraints
+        {
+            QString("o.%1").arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("id")))),
+            QString("o.%1").arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("name")))),
+            QString("o.%1").arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("phone")))),
+            QString("o.%1").arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("address")))),
+            QString("(SELECT COUNT(*) FROM %1 AS oa WHERE oa.%2 = o.%3)")
+                .arg(TablesBase::tableName(OwnerAttachmentItem::table()))                                       //1
+                .arg(utils::toQString(utils::ensureFieldName<OwnerAttachmentItem>(BOOST_HANA_STRING("fkId"))))  //2
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("id")))),          //3
+
+            QString("(SELECT COUNT(*) FROM %1 AS v WHERE v.%2 = o.%3)")
+                .arg(TablesBase::tableName(VehicleRegCard::table()))                                            //1
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("ownerId"))))    //2
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("id")))),          //3
+
+             QString("(SELECT COUNT(*) FROM %1 AS r WHERE r.%2 IN (SELECT v2.%3 FROM %4 AS v2 WHERE v2.%5 = o.%6))")
+                .arg(TablesBase::tableName(RepairRegCard::table()))                                             //1
+                .arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("vehicleId"))))   //2
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id"))))         //3
+                .arg(TablesBase::tableName(VehicleRegCard::table()))                                            //4
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("ownerId"))))    //5
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("id")))),          //6
+
+            QString("o.%1").arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("dtsCreated")))),
+            QString("o.%1").arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("dtsUpdated")))),
+        };
+        static_assert(columnsConstraints.size() == utils::getStructFiledsCount<OwnerView>());
+        return columnsConstraints;
+    }
+
+    static const auto & tableConstraints()
+    {
+        const static auto tableConstraint = QString("%1 AS o").arg(TablesBase::tableName(OwnerRegCard::table()));
+        return tableConstraint;
+    }
+
     static auto columnsNames()
     {
-        static const std::array columnsNames{
+        static const std::array columnsNames
+        {
             tr("Id"),
             tr("Name"),
             tr("Phone"),
@@ -419,10 +453,84 @@ struct VehicleView
 public:
     BOOST_HANA_DEFINE_STRUCT(VehicleView,
         (quint64,      id),
-        //TODO
+        (QString,      brand),
+        (QString,      model),
+        (QString,      color),
+        (QString,      regNumber),
+        (QString,      ownerInfo),
+        (quint64,      attachmentsCount),
+        (quint64,      repairsCount),
         (QString,      dtsCreated),
         (QString,      dtsUpdated)
     );
+
+    static auto table()
+    {
+        return TablesBase::Views::VehiclesView;
+    }
+
+    static const auto & columnsConstraints()
+    {
+        static const std::array columnsConstraints
+        {
+            QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id")))),
+            QString("(SELECT vb.%1 FROM %2 AS vb WHERE vb.%3 = v.%4)")
+                .arg(utils::toQString(utils::ensureFieldName<VehicleBrand>(BOOST_HANA_STRING("name"))))         //1
+                .arg(TablesBase::tableName(VehicleBrand::table()))                                              //2
+                .arg(utils::toQString(utils::ensureFieldName<VehicleBrand>(BOOST_HANA_STRING("id"))))           //3
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("brandId")))),   //4
+
+            QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("model")))),
+            QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("color")))),
+            QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("regNumber")))),
+            QString("(SELECT o.%1 || ' ' || o.%2 FROM %3 AS o WHERE o.%4 = v.%5)")
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("name"))))         //1
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("phone"))))        //2
+                .arg(TablesBase::tableName(OwnerRegCard::table()))                                              //3
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("id"))))           //4
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("ownerId")))),   //5
+
+            QString("(SELECT COUNT(*) FROM %1 AS va WHERE va.%2 = v.%3)")
+                .arg(TablesBase::tableName(VehicleAttachmentItem::table()))                                     //1
+                .arg(utils::toQString(utils::ensureFieldName<VehicleAttachmentItem>(BOOST_HANA_STRING("fkId"))))//2
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id")))),        //3
+
+            QString("(SELECT COUNT(*) FROM %1 AS r WHERE r.%2 = v.%3)")
+                .arg(TablesBase::tableName(RepairRegCard::table()))                                             //1
+                .arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("vehicleId"))))   //2
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id")))),        //3
+
+            QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("dtsCreated")))),
+            QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("dtsUpdated")))),
+        };
+        static_assert(columnsConstraints.size() == utils::getStructFiledsCount<VehicleView>());
+        return columnsConstraints;
+    }
+
+    static const auto & tableConstraints()
+    {
+        const static auto tableConstraint = QString("%1 AS v").arg(TablesBase::tableName(VehicleRegCard::table()));
+        return tableConstraint;
+    }
+
+    static auto columnsNames()
+    {
+        static const std::array columnsNames
+        {
+            tr("Id"),
+            tr("Brand"),
+            tr("Model"),
+            tr("Color"),
+            tr("Registration number"),
+            tr("Owner"),
+            tr("Total attachments"),
+            tr("Total repairs"),
+            tr("Created"),
+            tr("Modified")
+        };
+        static_assert(columnsNames.size() == utils::getStructFiledsCount<VehicleView>());
+        return columnsNames;
+    }
 };
 
 
@@ -433,10 +541,81 @@ struct RepairView
 public:
     BOOST_HANA_DEFINE_STRUCT(RepairView,
         (quint64,      id),
-        //TODO
+        (QString,      vehicleInfo),
+        (QString,      ownerInfo),
+        (QString,      mileage),
+        (QString,      shortDescription),
+        (quint64,      attachmentsCount),
         (QString,      dtsCreated),
         (QString,      dtsUpdated)
     );
+
+    static auto table()
+    {
+        return TablesBase::Views::RepairsView;
+    }
+
+    static const auto & columnsConstraints()
+    {
+        static const std::array columnsConstraints
+        {
+            QString("r.%1").arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("id")))),
+            QString("(SELECT (SELECT vb.%1 FROM %2 AS vb WHERE vb.id = v.%3) || ' ' || v.%4 || ' [' || v.%5 || ']' FROM %6 AS v WHERE v.%7 = r.%8)")
+                .arg(utils::toQString(utils::ensureFieldName<VehicleBrand>(BOOST_HANA_STRING("name"))))         //1
+                .arg(TablesBase::tableName(VehicleBrand::table()))                                              //2
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("brandId"))))    //3
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("model"))))      //4
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("regNumber"))))  //5
+                .arg(TablesBase::tableName(VehicleRegCard::table()))                                            //6
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id"))))         //7
+                .arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("vehicleId")))),  //8
+
+            QString("(SELECT o.%1 || ' [' || o.%2 || ']' FROM %3 AS o WHERE o.%4 = (SELECT v2.%5 FROM %6 AS v2 WHERE v2.%7 = r.%8))")
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("name"))))         //1
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("phone"))))        //2
+                .arg(TablesBase::tableName(OwnerRegCard::table()))                                              //3
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("id"))))           //4
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("ownerId"))))    //5
+                .arg(TablesBase::tableName(VehicleRegCard::table()))                                            //6
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id"))))         //7
+                .arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("vehicleId")))),  //8
+
+            QString("r.%1").arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("mileage")))),
+            QString("r.%1").arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("shortDescription")))),
+            QString("(SELECT COUNT(*) FROM %1 AS ra WHERE ra.%2 = r.%3)")
+                .arg(TablesBase::tableName(RepairAttachmentItem::table()))                                      //1
+                .arg(utils::toQString(utils::ensureFieldName<RepairAttachmentItem>(BOOST_HANA_STRING("fkId")))) //2
+                .arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("id")))),         //3
+
+            QString("r.%1").arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("dtsCreated")))),
+            QString("r.%1").arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("dtsUpdated")))),
+        };
+        static_assert(columnsConstraints.size() == utils::getStructFiledsCount<RepairView>());
+        return columnsConstraints;
+    }
+
+    static const auto & tableConstraints()
+    {
+        const static auto tableConstraint = QString("%1 AS r").arg(TablesBase::tableName(RepairRegCard::table()));
+        return tableConstraint;
+    }
+
+    static auto columnsNames()
+    {
+        static const std::array columnsNames
+        {
+            tr("Id"),
+            tr("Vehicle"),
+            tr("Owner"),
+            tr("Mileage"),
+            tr("Description"),
+            tr("Total attachments"),
+            tr("Created"),
+            tr("Modified")
+        };
+        static_assert(columnsNames.size() == utils::getStructFiledsCount<RepairView>());
+        return columnsNames;
+    }
 };
 
 }
@@ -445,10 +624,9 @@ public:
 Q_DECLARE_METATYPE(arsl::OwnerRegCard);
 Q_DECLARE_METATYPE(arsl::VehicleRegCard);
 Q_DECLARE_METATYPE(arsl::RepairRegCard);
-Q_DECLARE_METATYPE(arsl::VehicleType);
+Q_DECLARE_METATYPE(arsl::VehicleBrand);
 Q_DECLARE_METATYPE(arsl::OwnerView);
 Q_DECLARE_METATYPE(arsl::VehicleView);
 Q_DECLARE_METATYPE(arsl::RepairView);
 Q_DECLARE_METATYPE(arsl::AttachmentItem)
-//Q_DECLARE_METATYPE(QVector<arsl::OwnersAttachmentItem>)
 Q_DECLARE_METATYPE(arsl::OwnerAttachments)
