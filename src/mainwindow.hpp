@@ -34,6 +34,8 @@ protected:
     Ui::MainWindow * m_ui;
 
     ReadOnlyTableWidget * m_ownersTable = nullptr;
+    ReadOnlyTableWidget * m_vehiclesTable = nullptr;
+    ReadOnlyTableWidget * m_repairsTable = nullptr;
 
 public:
     MainWindowImpl(QWidget *parent = nullptr);
@@ -83,8 +85,7 @@ class MainWindow :  public MainWindowImpl,
     void disableUi() override;
     void enableUi() override;
 
-    //template<typename TOwnersList>
-    //void refreshOwnersTable(TOwnersList ownersList);
+    void fillView(ViewContentPtr viewPtr, quint64 recommendedSelection = 0);
 
     SearchDialog<TConfig, TProperties> * m_searchDialog = nullptr;
     TConfig & m_cfg;

@@ -23,22 +23,23 @@ public:
     ~DatabaseManagerBase();
 
 signals:
-    void dbQueryStart(int);
-    void dbQueryProcess(int);
-    void dbQueryFinish();
+    void progressStarted(int);
+    void progressValueChanged(int);
+    void progressFinished();
 
-    void dbError(QString report);
+    //void dbError(QString report);
 
-    void dbInitReady(utils::BoolWithDescription result);
+    void initFinished(utils::BoolWithDescription result);
+    void viewReadingFinished(ViewContentPtr view, quint64 recommendedSelection = 0);
 
-    void getOwnersList();
-    void ownersListReady(QVector<OwnerView> owners, qint64 recommendedSelection = 0);
+    // void getOwnersList();
+    // void ownersListReady(QVector<OwnerView> owners, qint64 recommendedSelection = 0);
 
-    void saveNewOwner(OwnerRegCard owner);
-    void saveEditedOwner(OwnerRegCard owner);
-    void deleteOwner(quint64 id);
-    void getOwnerRegCard(quint64 id);
-    void ownerRegCardReady(OwnerRegCard owner);
+    // void saveNewOwner(OwnerRegCard owner);
+    // void saveEditedOwner(OwnerRegCard owner);
+    // void deleteOwner(quint64 id);
+    // void getOwnerRegCard(quint64 id);
+    // void ownerRegCardReady(OwnerRegCard owner);
 };
 
 inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
@@ -46,37 +47,31 @@ inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
     m_worker = std::make_unique<DatabaseWorker>(dbPath); //m_worker has no parent, so it should be removed manually
     m_thread = new QThread(this);
 
-    QObject::connect(m_worker.get(), &DatabaseWorker::queryStart, this, &DatabaseManagerBase::dbQueryStart);
-    QObject::connect(m_worker.get(), &DatabaseWorker::queryProcess, this, &DatabaseManagerBase::dbQueryProcess);
-    QObject::connect(m_worker.get(), &DatabaseWorker::queryFinish, this, &DatabaseManagerBase::dbQueryFinish);
+    QObject::connect(m_worker.get(), &DatabaseWorker::progressStarted, this, &DatabaseManagerBase::progressStarted);
+    QObject::connect(m_worker.get(), &DatabaseWorker::progressValueChanged, this, &DatabaseManagerBase::progressValueChanged);
+    QObject::connect(m_worker.get(), &DatabaseWorker::progressFinished, this, &DatabaseManagerBase::progressFinished);
 
-    QObject::connect(m_worker.get(), &DatabaseWorker::dbError, this, &DatabaseManagerBase::dbError);
+    //QObject::connect(m_worker.get(), &DatabaseWorker::dbError, this, &DatabaseManagerBase::dbError);
 
     QObject::connect(m_thread, &QThread::started, m_worker.get(), &DatabaseWorker::onInit);
-    QObject::connect(m_worker.get(), &DatabaseWorker::dbInitReady, this, &DatabaseManagerBase::dbInitReady);
+    QObject::connect(m_worker.get(), &DatabaseWorker::initFinished, this, &DatabaseManagerBase::initFinished);
+
+    QObject::connect(m_worker.get(), &DatabaseWorker::viewReadingFinished, this, &DatabaseManagerBase::viewReadingFinished);
 
     //owners
-    {
-        QObject::connect(this, &DatabaseManagerBase::getOwnersList, m_worker.get(), &DatabaseWorker::onGetOwnersList);
-        QObject::connect(m_worker.get(), &DatabaseWorker::ownersListReady, this, &DatabaseManagerBase::ownersListReady);
+    // {
+    //     QObject::connect(this, &DatabaseManagerBase::getOwnersList, m_worker.get(), &DatabaseWorker::onGetOwnersList);
+    //     QObject::connect(m_worker.get(), &DatabaseWorker::ownersListReady, this, &DatabaseManagerBase::ownersListReady);
 
-        QObject::connect(this, &DatabaseManagerBase::saveNewOwner, m_worker.get(), &DatabaseWorker::onSaveNewOwner);
+    //     QObject::connect(this, &DatabaseManagerBase::saveNewOwner, m_worker.get(), &DatabaseWorker::onSaveNewOwner);
 
-        QObject::connect(this, &DatabaseManagerBase::saveEditedOwner, m_worker.get(), &DatabaseWorker::onSaveEditedOwner);
+    //     QObject::connect(this, &DatabaseManagerBase::saveEditedOwner, m_worker.get(), &DatabaseWorker::onSaveEditedOwner);
 
-        QObject::connect(this, &DatabaseManagerBase::deleteOwner, m_worker.get(), &DatabaseWorker::onDeleteOwner);
+    //     QObject::connect(this, &DatabaseManagerBase::deleteOwner, m_worker.get(), &DatabaseWorker::onDeleteOwner);
 
-        QObject::connect(this, &DatabaseManagerBase::getOwnerRegCard, m_worker.get(), &DatabaseWorker::onGetOwner);
-        QObject::connect(m_worker.get(), &DatabaseWorker::ownerRegCardReady, this, &DatabaseManagerBase::ownerRegCardReady);
-    }
-
-
-
-    //connectRequestResponse(m_worker.get(), &DatabaseManagerBase::getOwnersList, &DatabaseWorker::onGetOwnersList,
-    //                                        &DatabaseManagerBase::ownersListReady, &DatabaseWorker::ownersListReady);
-
-    //connectRequestResponse(m_worker.get(), &DatabaseManagerBase::saveNewOwner, &DatabaseWorker::saveNewOwner,
-    //                                        &DatabaseManagerBase::onSaveNewOwnerReady, &DatabaseWorker::onSaveNewOwnerReady);
+    //     QObject::connect(this, &DatabaseManagerBase::getOwnerRegCard, m_worker.get(), &DatabaseWorker::onGetOwner);
+    //     QObject::connect(m_worker.get(), &DatabaseWorker::ownerRegCardReady, this, &DatabaseManagerBase::ownerRegCardReady);
+    // }
 
 
 

@@ -40,7 +40,7 @@ public:
     }
 
     template<typename TContainer>
-    void fill(TContainer container, quint64 recommendedSelection = 0)
+    void fill(const TContainer & container, quint64 recommendedSelection = 0)
     {
         //TODO
         //static_assert(this->columnCount() == utils::getStructFiledsCount<typename TContainer::value_type>());

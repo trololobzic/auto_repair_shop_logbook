@@ -40,38 +40,44 @@ private:
     //template<Tables table>
     //OwnerAttachments getAttachments(quint64 fkId);
 
-    template<Tables table>
-    OwnerAttachments getAttachments(quint64 fkId);
+    // template<Tables table>
+    // OwnerAttachments getAttachments(quint64 fkId);
 
-    template<Tables table>
-    void insertAttachment(const AttachmentItem & attachment);
+    // template<Tables table>
+    // void insertAttachment(const AttachmentItem & attachment);
 
-    template<Tables table>
-    void updateAttachment(const AttachmentItem & attachment);
+    // template<Tables table>
+    // void updateAttachment(const AttachmentItem & attachment);
 
-    template<Tables table>
-    void deleteRowFromTable(quint64 id);
+    // template<Tables table>
+    // void deleteRowFromTable(quint64 id);
 
+    template<class T>
+    void onViewContentReq();
 
 
 public slots:
     void onInit();
-    void onGetOwnersList();
-    void onSaveNewOwner(OwnerRegCard owner);
-    void onSaveEditedOwner(OwnerRegCard owner);
-    void onDeleteOwner(quint64 id);
-    void onGetOwner(quint64 id);
+    //void onGetOwnersList();
+    // void onSaveNewOwner(OwnerRegCard owner);
+    // void onSaveEditedOwner(OwnerRegCard owner);
+    // void onDeleteOwner(quint64 id);
+    // void onGetOwner(quint64 id);
 
 signals:
-    void queryStart(int);
-    void queryProcess(int);
-    void queryFinish();
+    void progressStarted(int);
+    void progressValueChanged(int);
+    void progressFinished();
 
-    void dbInitReady(utils::BoolWithDescription result);
-    void dbError(QString report);
+    void initFinished(utils::BoolWithDescription result);
+    void viewReadingFinished(ViewContentPtr view, quint64 recommendedSelection = 0);
 
-    void ownersListReady(QVector<OwnerView> owners, quint64 recommendedSelection = 0);
-    void ownerRegCardReady(OwnerRegCard owner);
+
+
+    // void dbError(QString report);
+
+    // void ownersListReady(QVector<OwnerView> owners, quint64 recommendedSelection = 0);
+    // void ownerRegCardReady(OwnerRegCard owner);
 
     //void onSaveNewOwnerReady(quint64);
 };

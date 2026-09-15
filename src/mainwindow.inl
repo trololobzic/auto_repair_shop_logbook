@@ -10,9 +10,20 @@ inline MainWindowImpl::MainWindowImpl(QWidget *parent)
 {
     m_ui->setupUi(this);
 
-    auto * hLayout = new QGridLayout(m_ui->tabOwners);
-    m_ownersTable = new std::remove_pointer_t<decltype(m_ownersTable)>(OwnerView::columnsNames(), m_ui->tabOwners);
-    hLayout->addWidget(m_ownersTable);
+    auto putTableViewOnTab = [](auto & table, auto & tab, auto columnsNames)
+    {
+        auto * hLayout = new QGridLayout(tab);
+        table = new std::remove_pointer_t<std::decay_t<decltype(table)>>(columnsNames(), tab);
+        hLayout->addWidget(table);
+    };
+
+    putTableViewOnTab(m_ownersTable, m_ui->tabOwners, [&]{ return OwnerView::columnsNames(); });
+    putTableViewOnTab(m_vehiclesTable, m_ui->tabVehicles, [&]{ return VehicleView::columnsNames(); });
+    putTableViewOnTab(m_repairsTable, m_ui->tabRepairs, [&]{ return RepairView::columnsNames(); });
+
+    //auto * hLayout = new QGridLayout(m_ui->tabOwners);
+    //m_ownersTable = new std::remove_pointer_t<decltype(m_ownersTable)>(OwnerView::columnsNames(), m_ui->tabOwners);
+    //hLayout->addWidget(m_ownersTable);
 
     connect(m_ui->tabWidget, &QTabWidget::currentChanged, [this]{ /*TODO*/ });
     connect(m_ui->pushButtonNew, &QPushButton::clicked, [this]{ this->openNewItemDialog(); });
@@ -117,34 +128,36 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
     }
 
     ProgressBar::init(this);
-    QObject::connect(this, &DatabaseManagerBase::dbQueryStart, [this](int totalSteps){ ProgressBarBase::start(totalSteps); });
-    QObject::connect(this, &DatabaseManagerBase::dbQueryProcess, [this](int currentStep){ ProgressBarBase::progress(currentStep); });
-    QObject::connect(this, &DatabaseManagerBase::dbQueryFinish, [this]{ ProgressBarBase::finish(); });
+    QObject::connect(this, &DatabaseManagerBase::progressStarted, [this](int totalSteps){ ProgressBarBase::start(totalSteps); });
+    QObject::connect(this, &DatabaseManagerBase::progressValueChanged, [this](int currentStep){ ProgressBarBase::progress(currentStep); });
+    QObject::connect(this, &DatabaseManagerBase::progressFinished, [this]{ ProgressBarBase::finish(); });
 
-    QObject::connect(this, &DatabaseManagerBase::dbError, [this](auto report)
-                                                                {
-                                                                    Modals::critical(QWidget::tr("Database query error"), report, this);
-                                                                });
+    // QObject::connect(this, &DatabaseManagerBase::dbError, [this](auto report)
+    //                                                             {
+    //                                                                 Modals::critical(QWidget::tr("Database query error"), report, this);
+    //                                                             });
 
-    QObject::connect(this, &DatabaseManagerBase::dbInitReady, [this](auto res)
-                                                                {
-                                                                    //TODO: set init flag and close logo
-                                                                    if (!res)
-                                                                    {
-                                                                        Modals::critical(QWidget::tr("Database init"), res.description(), this);
-                                                                        QCoreApplication::quit();
-                                                                    }
-                                                                });
+    // QObject::connect(this, &DatabaseManagerBase::initFinished, [this](auto res)
+    //                                                             {
+    //                                                                 //TODO: set init flag and close logo
+    //                                                                 if (!res)
+    //                                                                 {
+    //                                                                     Modals::critical(QWidget::tr("Database init"), res.description(), this);
+    //                                                                     QCoreApplication::quit();
+    //                                                                 }
+    //                                                             });
 
-    QObject::connect(this, &DatabaseManagerBase::ownersListReady, [this](auto ownersList, auto recommendedSelection){ this->m_ownersTable->fill(std::move(ownersList), recommendedSelection); });
+    // QObject::connect(this, &DatabaseManagerBase::ownersListReady, [this](auto ownersList, auto recommendedSelection){ this->m_ownersTable->fill(std::move(ownersList), recommendedSelection); });
 
-    QObject::connect(this, &DatabaseManagerBase::ownerRegCardReady,[this](auto ownerRegCard){
-                                                                        RegCardDialog dialog(std::move(ownerRegCard), m_properties.ownerRegCardGeometry, this);
-                                                                        if (dialog.exec() == QDialog::Accepted)
-                                                                        {
-                                                                            auto owner = dialog.getRegCard();
-                                                                            emit this->saveEditedOwner(owner);
-                                                                        } });
+    // QObject::connect(this, &DatabaseManagerBase::ownerRegCardReady,[this](auto ownerRegCard){
+    //                                                                     RegCardDialog dialog(std::move(ownerRegCard), m_properties.ownerRegCardGeometry, this);
+    //                                                                     if (dialog.exec() == QDialog::Accepted)
+    //                                                                     {
+    //                                                                         auto owner = dialog.getRegCard();
+    //                                                                         emit this->saveEditedOwner(owner);
+    //                                                                     } });
+
+    QObject::connect(this, &DatabaseManagerBase::viewReadingFinished, [this](auto viewPtr, auto recommendedSelection){ this->fillView(viewPtr, recommendedSelection); });
 
     registerUiElement(m_ui->pushButtonNew);
     registerUiElement(m_ui->pushButtonOpen);
@@ -168,7 +181,7 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
     if (dialog.exec() == QDialog::Accepted)
     {
         auto owner = dialog.getRegCard();
-        emit this->saveNewOwner(owner);
+        //emit this->saveNewOwner(owner);
         //TODO
     }
 }
@@ -179,7 +192,7 @@ inline void MainWindow<TConfig, TProperties>::openEditItemDialog()
     //TODO
     if (const auto id = m_ownersTable->getIdInSelectedRow(); id)
     {
-        emit this->getOwnerRegCard(id);
+        //emit this->getOwnerRegCard(id);
     }
 }
 
@@ -192,7 +205,7 @@ inline void MainWindow<TConfig, TProperties>::deleteItem()
         if (Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(
                 QWidget::tr("Delete item"), QWidget::tr("Are you sure you want to delete the owner's registration card and all cards of his vehicles?"), this) == Modals::AnswerOptions::Yes)
         {
-            emit this->deleteOwner(id);
+            //emit this->deleteOwner(id);
         }
     }
 }
@@ -259,6 +272,33 @@ inline void MainWindow<TConfig, TProperties>::enableUi()
         element->setEnabled(lastState);
     }
 }
+
+template<class TConfig, class TProperties>
+inline void MainWindow<TConfig, TProperties>::fillView(ViewContentPtr viewPtr, quint64 recommendedSelection)
+{
+    if (!viewPtr) return;
+
+    auto handler = [this, recommendedSelection](const auto & data)
+    {
+        using ViewType = typename std::decay_t<decltype(data)>::value_type;
+
+        if constexpr (std::is_same_v<ViewType, OwnerView>)
+        {
+            this->m_ownersTable->fill(data, recommendedSelection);
+        }
+        else if constexpr (std::is_same_v<ViewType, VehicleView>)
+        {
+            this->m_vehiclesTable->fill(data, recommendedSelection);
+        }
+        else if constexpr (std::is_same_v<ViewType, RepairView>)
+        {
+            this->m_repairsTable->fill(data, recommendedSelection);
+        }
+    };
+
+    std::visit(handler, *viewPtr);
+}
+
 /*
 template<class TConfig, class TProperties>
 template<class TTabWidget, class TDialog>

@@ -2,6 +2,8 @@
 #include <QString>
 #include <QtGlobal>
 #include <QPair>
+#include <variant>
+#include <memory>
 #include <boost/hana.hpp>
 #include "utils/utils.hpp"
 
@@ -618,6 +620,9 @@ public:
     }
 };
 
+using ViewContent = std::variant<QVector<OwnerView>, QVector<VehicleView>, QVector<RepairView>>;
+using ViewContentPtr = std::shared_ptr<const ViewContent>;
+
 }
 
 // Declaration of custom types for using its in qt signal-slots system
@@ -625,8 +630,9 @@ Q_DECLARE_METATYPE(arsl::OwnerRegCard);
 Q_DECLARE_METATYPE(arsl::VehicleRegCard);
 Q_DECLARE_METATYPE(arsl::RepairRegCard);
 Q_DECLARE_METATYPE(arsl::VehicleBrand);
-Q_DECLARE_METATYPE(arsl::OwnerView);
-Q_DECLARE_METATYPE(arsl::VehicleView);
-Q_DECLARE_METATYPE(arsl::RepairView);
+//Q_DECLARE_METATYPE(arsl::OwnerView);
+//Q_DECLARE_METATYPE(arsl::VehicleView);
+//Q_DECLARE_METATYPE(arsl::RepairView);
 Q_DECLARE_METATYPE(arsl::AttachmentItem)
 Q_DECLARE_METATYPE(arsl::OwnerAttachments)
+Q_DECLARE_METATYPE(arsl::ViewContentPtr)

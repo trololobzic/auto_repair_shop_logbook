@@ -7,16 +7,30 @@ namespace arsl
 
 inline void DatabaseWorker::onInit()
 {
-    auto res = this->init([this](auto totalSteps){ emit this->queryStart(totalSteps); },
-                          [this](auto step){ emit this->queryProcess(step); });
+    auto res = this->init([this](auto totalSteps){ emit this->progressStarted(totalSteps); },
+                          [this](auto step){ emit this->progressValueChanged(step); });
 
-    emit this->queryFinish();
-    emit this->dbInitReady(res);
+    emit this->progressFinished();
+    emit this->initFinished(std::move(res));
 
-
-    onGetOwnersList();
+    onViewContentReq<OwnerView>();
+    onViewContentReq<VehicleView>();
+    onViewContentReq<RepairView>();
 }
 
+template<class T>
+void DatabaseWorker::onViewContentReq()
+{
+    QVector<T> viewContent;
+    if (auto res = getViewContent(viewContent); !res)
+    {
+        //TODO: send error
+    }
+    emit viewReadingFinished(std::make_shared<const ViewContent>(std::move(viewContent)));
+}
+
+
+#if 0
 inline void DatabaseWorker::generateErrorReport()
 {
     //TODO
@@ -115,8 +129,8 @@ inline void DatabaseWorker::onGetOwnersList()
 inline void DatabaseWorker::onSaveNewOwner(arsl::OwnerRegCard owner)
 {
     auto step = 0;
-    emit this->queryStart(2 + owner.attachments.size());
-    auto scopeGuard = qScopeGuard([this]{ emit this->queryFinish(); });
+    emit this->progressStarted(2 + owner.attachments.size());
+    auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
 
     {
         auto queryString = QString(
@@ -151,7 +165,7 @@ inline void DatabaseWorker::onSaveNewOwner(arsl::OwnerRegCard owner)
         {
             generateErrorReport();
         }
-        emit queryProcess(++step);
+        emit progressValueChanged(++step);
     }
 
     {
@@ -163,7 +177,7 @@ inline void DatabaseWorker::onSaveNewOwner(arsl::OwnerRegCard owner)
         {
             owner.id = m_query.value(m_query.record().indexOf("last_insert_rowid()")).toUInt() ;
         }
-        emit queryProcess(++step);
+        emit progressValueChanged(++step);
     }
 
     {
@@ -171,7 +185,7 @@ inline void DatabaseWorker::onSaveNewOwner(arsl::OwnerRegCard owner)
         {
             attachment.fkId = owner.id;
             insertAttachment<Tables::OwnersAttachments>(attachment);
-            emit queryProcess(++step);
+            emit progressValueChanged(++step);
         }
     }
 
@@ -181,8 +195,8 @@ inline void DatabaseWorker::onSaveNewOwner(arsl::OwnerRegCard owner)
 inline void DatabaseWorker::onSaveEditedOwner(arsl::OwnerRegCard owner)
 {
     auto step = 0;
-    emit this->queryStart(5);
-    auto scopeGuard = qScopeGuard([this]{ emit this->queryFinish(); });
+    emit this->progressStarted(5);
+    auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
 
     {
         auto queryString = QString(
@@ -207,12 +221,12 @@ inline void DatabaseWorker::onSaveEditedOwner(arsl::OwnerRegCard owner)
         {
             generateErrorReport();
         }
-        emit queryProcess(++step);
+        emit progressValueChanged(++step);
     }
 
     {
         auto oldAttachments = getAttachments<Tables::OwnersAttachments>(owner.id);
-        emit queryProcess(++step);
+        emit progressValueChanged(++step);
 
         utils::ContainerComparator comparator(oldAttachments,
             owner.attachments,
@@ -224,20 +238,20 @@ inline void DatabaseWorker::onSaveEditedOwner(arsl::OwnerRegCard owner)
             attachment.fkId = owner.id;
             insertAttachment<Tables::OwnersAttachments>(attachment);
         }
-        emit queryProcess(++step);
+        emit progressValueChanged(++step);
 
         for (auto & attachment : comparator.toUpdate())
         {
             attachment.fkId = owner.id;
             updateAttachment<Tables::OwnersAttachments>(attachment);
         }
-        emit queryProcess(++step);
+        emit progressValueChanged(++step);
 
         for (const auto & id : comparator.toDeleteIds())
         {
             deleteRowFromTable<Tables::OwnersAttachments>(id);
         }
-        emit queryProcess(++step);
+        emit progressValueChanged(++step);
     }
 
     emit this->ownersListReady(getViewContent<OwnerView>(), owner.id);
@@ -246,8 +260,8 @@ inline void DatabaseWorker::onSaveEditedOwner(arsl::OwnerRegCard owner)
 inline void DatabaseWorker::onGetOwner(quint64 id)
 {
     auto step = 0;
-    emit this->queryStart(2);
-    auto scopeGuard = qScopeGuard([this]{ emit this->queryFinish(); });
+    emit this->progressStarted(2);
+    auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
 
     OwnerRegCard ownerRegCard;
 
@@ -270,25 +284,25 @@ inline void DatabaseWorker::onGetOwner(quint64 id)
         ownerRegCard.dtsCreated = m_query.value(m_query.record().indexOf("dts_create")).toString();
         ownerRegCard.dtsUpdated = m_query.value(m_query.record().indexOf("dts_update")).toString();
     }
-    emit queryProcess(++step);
+    emit progressValueChanged(++step);
 
     ownerRegCard.attachments = getAttachments<Tables::OwnersAttachments>(id);
-    emit queryProcess(++step);
+    emit progressValueChanged(++step);
     emit ownerRegCardReady(std::move(ownerRegCard));
 }
 
 inline void DatabaseWorker::onDeleteOwner(quint64 id)
 {
     auto step = 0;
-    emit this->queryStart(1);
-    auto scopeGuard = qScopeGuard([this]{ emit this->queryFinish(); });
+    emit this->progressStarted(1);
+    auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
 
     deleteRowFromTable<Tables::Owners>(id);
-    emit queryProcess(++step);
+    emit progressValueChanged(++step);
 
     emit this->ownersListReady(getViewContent<OwnerView>());
 }
-
+#endif
 
 
 }
