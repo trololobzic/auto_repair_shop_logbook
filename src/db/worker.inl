@@ -16,6 +16,7 @@ inline void DatabaseWorker::onInit()
     onViewContentReq<OwnerView>();
     onViewContentReq<VehicleView>();
     onViewContentReq<RepairView>();
+    onViewContentReq<VehicleBrandView>();
 }
 
 template<class T>

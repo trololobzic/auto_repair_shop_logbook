@@ -23,18 +23,6 @@ public:
     explicit RegCardDialogImpl(QWidget * parent = nullptr) :
         QDialog(parent)
     {};
-
-    // enum class UserInputTypes
-    // {
-    //     SimpleInput,
-    //     MultilineInput,
-    //     ReadOnlySimpleView,
-    //     PhotoAttachments
-    // };
-
-private:
-    QWidget * makeSimpleInputWidget(const QString & title);
-
 };
 
 template <typename TRegCard, typename TGeometry>
@@ -45,7 +33,7 @@ class RegCardDialog : public RegCardDialogImpl
     using Base::Base;
 
 public:
-    explicit RegCardDialog(RegCard regCard, TGeometry & geometry, QWidget *parent = nullptr);
+    explicit RegCardDialog(RegCard regCard, TGeometry & geometry, QWidget * parent = nullptr);
     ~RegCardDialog();
 
     RegCard getRegCard() const { return m_regCard; }

@@ -33,12 +33,20 @@ class MainWindowImpl : public QMainWindow
 protected:
     Ui::MainWindow * m_ui;
 
+    template<typename ViewType>
+    ReadOnlyTableWidget *& getTablePtr() &;
+
     ReadOnlyTableWidget * m_ownersTable = nullptr;
     ReadOnlyTableWidget * m_vehiclesTable = nullptr;
     ReadOnlyTableWidget * m_repairsTable = nullptr;
+    ReadOnlyTableWidget * m_brandsTable = nullptr;
+
+    //QMenu * m_newItemMenu = nullptr;
+
+
 
 public:
-    MainWindowImpl(QWidget *parent = nullptr);
+    MainWindowImpl(QWidget * parent = nullptr);
     virtual ~MainWindowImpl();
     virtual void closeEvent(QCloseEvent *event) override final;
 
@@ -52,6 +60,10 @@ private:
     virtual void openEditItemDialog() = 0;
     virtual void deleteItem() = 0;
 
+    template<typename ViewType>
+    void putTableOnTab(QWidget *& tab);
+
+
 private slots:
     //void on_pushButtonFind_clicked();
     //void on_pushButtonFilter_clicked();
@@ -60,6 +72,8 @@ private slots:
     void on_actionSystemTheme_triggered(bool);
     void on_actionLightTheme_triggered(bool);
     void on_actionDarkTheme_triggered(bool);
+
+    void onTabChanged(int tab);
 };
 
 

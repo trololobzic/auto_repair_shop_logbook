@@ -15,14 +15,14 @@ namespace arsl
 
 class ReadOnlyTableWidget : public QTableWidget
 {
-Q_OBJECT
-
-    using QTableWidget::QTableWidget;
+//Q_OBJECT
+    using Base = QTableWidget;
+    using Base::Base;
 
 public:
     template<typename TStrings>
     ReadOnlyTableWidget(const TStrings & columns, QWidget *parent = nullptr) :
-        QTableWidget(parent)
+        Base(parent)
     {
         setColumnCount(columns.size());
         setShowGrid(true);
@@ -85,19 +85,7 @@ public:
 
     auto getIdInSelectedRow()
     {
-        /*
-        if (const auto currentRow = m_ownersTable->currentRow(); currentRow >= 0)
-        {
-            if (Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(
-                    QWidget::tr("Remove item"), QWidget::tr("Are you sure to remove owner and all him vihicles?"), this) == Modals::AnswerOptions::Yes)
-            {
-                m_ownersTable->item(currentRow, 0);
-                qDebug() << currentRow;
-            }
-        }
-            */
-
-        quint64 id = 0;
+        quint64 id{};
         if (auto * itemPtr = this->item(currentRow(), 0); itemPtr)
         {
             id = itemPtr->data(Qt::DisplayRole).value<decltype(id)>();
@@ -106,6 +94,45 @@ public:
         return id;
     }
 
+    QStringList getColValues(int col)
+    {
+        if (col < 0 || col >= this->columnCount())
+        {
+            return {};
+        }
+
+        QVector<QPair<quint64, QString>> values;
+        const auto rowCount = this->rowCount();
+        values.reserve(rowCount);
+
+        for (int row = 0; row < rowCount; row++)
+        {
+            decltype(values)::value_type value;
+
+            if (auto * item = this->item(row, 0); item)
+            {
+                value.first = item->data(Qt::UserRole).value<decltype(value.first)>();
+            }
+            else
+            {
+                qCritical("getColValues: Item at row %d, column 0 is nullptr!", row);
+                return {};
+            }
+
+            if (auto * item = this->item(row, col); item)
+            {
+                value.second = item->text();
+            }
+
+            values.append(std::move(value));
+        }
+        std::sort(values.begin(), values.end(), [](const auto & a, const auto & b) { return a.first < b.first; });
+
+        QStringList res{};
+        res.reserve(values.size());
+        std::transform(values.begin(), values.end(), std::back_inserter(res), [](auto & pair){ return std::move(pair.second); });
+        return res;
+    }
 
 public slots:
     bool searchUp(const QString & str)
@@ -170,13 +197,30 @@ public slots:
         return false;
     }
 
+protected:
+    void mousePressEvent(QMouseEvent *event) override
+    {
+        if (auto index = indexAt(event->pos()); !index.isValid())
+        {
+            clearSelection();
+            setCurrentItem(nullptr);
+        }
+        Base::mousePressEvent(event);
+    }
+
 private:
     template<typename T>
     void setItem(int row, int col, T data, std::optional<QColor> color = std::nullopt)
     {
         auto * item = new QTableWidgetItem();
 
-        if constexpr(std::is_arithmetic_v<T>)
+        if constexpr(std::is_same_v<T, bool>)
+        {
+            item->setCheckState(data ? Qt::Checked : Qt::Unchecked);
+            item->setText(data ? tr("Yes") : tr("No"));
+            item->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+        }
+        else if constexpr(std::is_arithmetic_v<T>)
         {
             const auto value = QVariant::fromValue(data);
             item->setData(Qt::DisplayRole, value);

@@ -336,10 +336,13 @@ public:
 
 struct VehicleBrand
 {
+    Q_DECLARE_TR_FUNCTIONS(VehicleBrand)
+
+public:
     BOOST_HANA_DEFINE_STRUCT(VehicleBrand,
         (quint64,      id),
         (QString,      name),
-        (quint16,      preset)
+        (bool,         userType)
     );
 
     static auto table()
@@ -361,11 +364,24 @@ struct VehicleBrand
     {
         static const QStringList tableConstraints
         {
-            "CHECK(preset = 0 OR preset = 1)"
+            "CHECK(userType = 0 OR userType = 1)"
         };
         return tableConstraints;
     }
+
+    static auto columnsNames()
+    {
+        static const std::array columnsNames
+        {
+            tr("Id"),
+            tr("Name"),
+            tr("User type")
+        };
+        static_assert(columnsNames.size() == utils::getStructFiledsCount<VehicleBrand>());
+        return columnsNames;
+    }
 };
+using VehicleBrandView = VehicleBrand;
 
 struct OwnerView
 {
@@ -620,7 +636,7 @@ public:
     }
 };
 
-using ViewContent = std::variant<QVector<OwnerView>, QVector<VehicleView>, QVector<RepairView>>;
+using ViewContent = std::variant<QVector<OwnerView>, QVector<VehicleView>, QVector<RepairView>, QVector<VehicleBrandView>>;
 using ViewContentPtr = std::shared_ptr<const ViewContent>;
 
 }

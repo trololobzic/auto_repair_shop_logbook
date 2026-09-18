@@ -101,6 +101,8 @@ private slots:
         QCOMPARE(QApplication::topLevelWidgets().count(), lopLevelWidgets);
     }
 
+    //TODO: add radioMessageBox test
+
 private:
     void closeMessageBoxSoon(int ms = 100)
     {

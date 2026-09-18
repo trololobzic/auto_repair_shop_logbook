@@ -10,29 +10,25 @@ inline MainWindowImpl::MainWindowImpl(QWidget *parent)
 {
     m_ui->setupUi(this);
 
-    auto putTableViewOnTab = [](auto & table, auto & tab, auto columnsNames)
-    {
-        auto * hLayout = new QGridLayout(tab);
-        table = new std::remove_pointer_t<std::decay_t<decltype(table)>>(columnsNames(), tab);
-        hLayout->addWidget(table);
-    };
+    putTableOnTab<OwnerView>(m_ui->tabOwners);
+    putTableOnTab<VehicleView>(m_ui->tabVehicles);
+    putTableOnTab<RepairView>(m_ui->tabRepairs);
+    putTableOnTab<VehicleBrandView>(m_ui->tabBrands);
 
-    putTableViewOnTab(m_ownersTable, m_ui->tabOwners, [&]{ return OwnerView::columnsNames(); });
-    putTableViewOnTab(m_vehiclesTable, m_ui->tabVehicles, [&]{ return VehicleView::columnsNames(); });
-    putTableViewOnTab(m_repairsTable, m_ui->tabRepairs, [&]{ return RepairView::columnsNames(); });
 
-    //auto * hLayout = new QGridLayout(m_ui->tabOwners);
-    //m_ownersTable = new std::remove_pointer_t<decltype(m_ownersTable)>(OwnerView::columnsNames(), m_ui->tabOwners);
-    //hLayout->addWidget(m_ownersTable);
-
-    connect(m_ui->tabWidget, &QTabWidget::currentChanged, [this]{ /*TODO*/ });
-    connect(m_ui->pushButtonNew, &QPushButton::clicked, [this]{ this->openNewItemDialog(); });
+    connect(m_ui->tabWidget, &QTabWidget::currentChanged, this, &MainWindowImpl::onTabChanged );
+    //connect(m_ui->pushButtonNew, &QPushButton::clicked, [this]{ this->openNewItemDialog(); });
+    connect(m_ui->pushButtonNew, &QPushButton::clicked, this, &MainWindowImpl::openNewItemDialog);
     connect(m_ui->pushButtonOpen, &QPushButton::clicked, [this]{ this->openEditItemDialog(); });
     connect(m_ui->pushButtonRemove, &QPushButton::clicked, [this]{ this->deleteItem(); });
     connect(m_ui->pushButtonFind, &QPushButton::clicked, [this]{ this->openSearchDialog(); });
+    connect(m_ui->pushButtonParent, &QPushButton::clicked, [this]{ /*TODO*/});
 
 
     connect(m_ownersTable, &QTableWidget::doubleClicked, [this]{ this->openEditItemDialog(); });
+
+    //m_newItemMenu = new QMenu(m_ui->pushButtonNew);
+    //m_ui->pushButtonNew->setMenu(m_newItemMenu);
 }
 
 inline MainWindowImpl::~MainWindowImpl()
@@ -85,6 +81,41 @@ inline void MainWindowImpl::on_actionDarkTheme_triggered(bool)
     setDarkColorTheme();
 }
 
+template<typename ViewType>
+ReadOnlyTableWidget *& MainWindowImpl::getTablePtr() &
+{
+    if constexpr (std::is_same_v<ViewType, OwnerView>)
+    {
+        return this->m_ownersTable;
+    }
+    else if constexpr (std::is_same_v<ViewType, VehicleView>)
+    {
+        return this->m_vehiclesTable;
+    }
+    else if constexpr (std::is_same_v<ViewType, RepairView>)
+    {
+        return this->m_repairsTable;
+    }
+    else if constexpr (std::is_same_v<ViewType, VehicleBrandView>)
+    {
+        return this->m_brandsTable;
+    }
+}
+
+template<typename ViewType>
+inline void MainWindowImpl::putTableOnTab(QWidget *& tab)
+{
+    decltype(auto) table = getTablePtr<ViewType>();
+    auto * hLayout = new QGridLayout(tab);
+    table = new std::remove_pointer_t<std::decay_t<decltype(table)>>(ViewType::columnsNames(), tab);
+    hLayout->addWidget(table);
+}
+
+inline void MainWindowImpl::onTabChanged(int tab)
+{
+    //TODO
+    qDebug() << "Tab changed to " << tab;
+}
 /*
 inline void MainWindowImpl::on_pushButtonFind_clicked()
 {
@@ -175,16 +206,93 @@ inline MainWindow<TConfig, TProperties>::~MainWindow()
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
 {
-    //TODO
-    OwnerRegCard ownerRegCard;
-    RegCardDialog dialog(ownerRegCard, m_properties.ownerRegCardGeometry, this);
-    if (dialog.exec() == QDialog::Accepted)
+    //auto ownersServiceList = getTablePtr<VehicleView>()->getColValues(utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("ownerInfo")));
+    //qDebug() << ownersServiceList;
+
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
     {
-        auto owner = dialog.getRegCard();
-        //emit this->saveNewOwner(owner);
-        //TODO
+        //TODO: check if owners list is empty
+        if (m_ownersTable->currentRow() < 0)
+        {
+            //TODO: new owner
+            qDebug() << "New owner";
+            return;
+        }
+
+        const auto choice = Modals::radioMessageBox(QObject::tr("Adding a new item"),
+            {QObject::tr("Adding a new owner registration card"), QObject::tr("Adding a new vehicle registration card for selected owner")}, this);
+
+        if (choice == 0)
+        {
+            //TODO: new owner
+            qDebug() << "New owner";
+        }
+        else if (choice == 1)
+        {
+            const auto ownerId = m_ownersTable->getIdInSelectedRow();
+            //TODO: new vehicle
+            qDebug() << "New vehicle";
+        }
+        return;
     }
+
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+    {
+        //TODO: check if vehicles list is empty
+        if (m_vehiclesTable->currentRow() < 0)
+        {
+            //TODO: new vehicle
+            qDebug() << "New vehicle";
+            return;
+        }
+
+        const auto choice = Modals::radioMessageBox(QObject::tr("Adding a new item"),
+            {QObject::tr("Adding a new vehicle registration card"), QObject::tr("Adding a new repair registration card for selected vehicle")}, this);
+
+        if (choice == 0)
+        {
+            //TODO: new vehicle
+            qDebug() << "New vehicle";
+        }
+        else if (choice == 1)
+        {
+            const auto ownerId = m_vehiclesTable->getIdInSelectedRow();
+            //TODO: new repair
+            qDebug() << "New repair";
+        }
+        return;
+    }
+
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
+    {
+        //TODO: new repair
+        qDebug() << "New repair";
+        return;
+    }
+
+
+
+
+
+
+    //TODO
+    // OwnerRegCard ownerRegCard;
+    // RegCardDialog dialog(ownerRegCard, m_properties.ownerRegCardGeometry, this);
+    // if (dialog.exec() == QDialog::Accepted)
+    // {
+    //     auto owner = dialog.getRegCard();
+    //     //emit this->saveNewOwner(owner);
+    //     //TODO
+    // }
 }
+/*
+template<class TConfig, class TProperties>
+template<class TRegCard>
+inline void MainWindow<TConfig, TProperties>::openRegCardDialog()
+{
+
+}
+*/
 
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::openEditItemDialog()
@@ -281,18 +389,9 @@ inline void MainWindow<TConfig, TProperties>::fillView(ViewContentPtr viewPtr, q
     auto handler = [this, recommendedSelection](const auto & data)
     {
         using ViewType = typename std::decay_t<decltype(data)>::value_type;
-
-        if constexpr (std::is_same_v<ViewType, OwnerView>)
+        if (decltype(auto) tablePtr = getTablePtr<ViewType>(); tablePtr)
         {
-            this->m_ownersTable->fill(data, recommendedSelection);
-        }
-        else if constexpr (std::is_same_v<ViewType, VehicleView>)
-        {
-            this->m_vehiclesTable->fill(data, recommendedSelection);
-        }
-        else if constexpr (std::is_same_v<ViewType, RepairView>)
-        {
-            this->m_repairsTable->fill(data, recommendedSelection);
+            tablePtr->fill(data, recommendedSelection);
         }
     };
 

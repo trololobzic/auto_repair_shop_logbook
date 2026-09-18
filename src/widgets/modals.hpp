@@ -6,6 +6,9 @@
 #include <QMessageBox>
 #include <QProgressDialog>
 #include <QSplashScreen>
+#include <QButtonGroup>
+#include <QRadioButton>
+#include <QVBoxLayout>
 #include <unordered_map>
 #include <thread>
 #include <memory>
@@ -48,6 +51,36 @@ public:
             messageBox.setButtonText(button, text);
         }
         return static_cast<AnswerOptions>(messageBox.exec());
+    }
+
+    static auto radioMessageBox(const QString & title, const QStringList & options, QWidget * parent = nullptr)
+    {
+        auto msgBox = QMessageBox(QMessageBox::Icon::Question, title, {}, AnswerOptions::Ok | AnswerOptions::Cancel, parent);
+        auto * container = new QWidget(&msgBox);
+        auto * layout = new QVBoxLayout(container);
+        auto * buttonGroup = new QButtonGroup(container);
+
+        int buttonId{};
+        for (const auto & option : qAsConst(options))
+        {
+            auto * radioButton = new QRadioButton(option, container);
+            layout->addWidget(radioButton);
+            buttonGroup->addButton(radioButton, buttonId++);
+        }
+
+        buttonGroup->button(0)->setChecked(true);
+
+        if (auto * boxLayout = qobject_cast<QGridLayout*>(msgBox.layout()))
+        {
+            boxLayout->addWidget(container, 0, 1);
+        }
+
+        if (auto result = msgBox.exec(); result == AnswerOptions::Ok)
+        {
+            return buttonGroup->checkedId();
+        }
+
+        return -1;
     }
 
     template<class TJob>

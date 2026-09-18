@@ -7,6 +7,9 @@
         <file>../icons/remove.png</file>
         <file>../icons/up-arrow.png</file>
         <file>../icons/down-arrow.png</file>
+        <file>../icons/right-arrow.png</file>
+        <file>../icons/left-arrow.png</file>
+        <file>../icons/left-down-arrow.png</file>
         <file>../icons/database.png</file>
     </qresource>
 </RCC>

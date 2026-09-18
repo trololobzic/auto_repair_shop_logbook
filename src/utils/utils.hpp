@@ -60,16 +60,27 @@ template <typename Struct, typename StringC>
 constexpr auto ensureFieldName(StringC searchName)
 {
 
-    constexpr auto member_names = boost::hana::transform(boost::hana::accessors<Struct>(),
+    constexpr auto memberNames = boost::hana::transform(boost::hana::accessors<Struct>(),
         [](auto pair) { return boost::hana::first(pair); }
     );
 
-    static_assert(boost::hana::contains(member_names, searchName), "Field does not exist in the struct!");
+    static_assert(boost::hana::contains(memberNames, searchName), "Field does not exist in the struct!");
 
     //TODO: possible use next string instead of prev
     //static_assert(boost::hana::value(boost::hana::contains(member_names, StringC{})), "Field does not exist in the struct!");
 
     return std::string_view{boost::hana::to<const char*>(searchName)};
+}
+
+template<typename Struct, typename StringC>
+constexpr auto getFieldIdx(StringC fieldName)
+{
+    constexpr auto memberNames = boost::hana::transform(boost::hana::accessors<Struct>(),
+        [](auto pair) { return boost::hana::first(pair); }
+    );
+    const auto idx = boost::hana::index_if(memberNames, boost::hana::equal.to(fieldName));
+    static_assert(boost::hana::is_just(idx), "Field not found in the structure!");
+    return idx.value();
 }
 
 struct BoolWithDescription : public QPair<bool, QString>
