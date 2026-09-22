@@ -78,7 +78,6 @@ void RegCardDialog<TRegCard, TGeometry>::addInputWidget(const TField & fieldRef,
     else
     {
         QVariant value = QVariant::fromValue(fieldRef);
-
         switch (inputType)
         {
             case UserInputTypes::ReadOnlySimpleView:
@@ -93,6 +92,14 @@ void RegCardDialog<TRegCard, TGeometry>::addInputWidget(const TField & fieldRef,
                 inputWidget = new MultilineInputFieldWidget(label, value, this);
                 break;
 
+            case UserInputTypes::Choice:
+                inputWidget = new ChoiceFieldWidget(label, value, this);
+                break;
+
+            case UserInputTypes::ReadOnlyCheckbox:
+                inputWidget = new ReadOnlyCheckboxFieldWidget(label, value, this);
+                break;
+
             default:
                 qWarning() << "Unknown user input type: " << inputType;
                 break;
@@ -102,18 +109,8 @@ void RegCardDialog<TRegCard, TGeometry>::addInputWidget(const TField & fieldRef,
     m_widgets.push_back(inputWidget);
     if (inputWidget)
     {
-        //m_formLayout->addRow(inputWidget);
         m_splitter->addWidget(inputWidget);
         m_splitter->setCollapsible(m_splitter->count() - 1, false);
-        // if (inputType == TRegCard::UserInputTypes::SimpleInput ||
-        //     inputType == TRegCard::UserInputTypes::ReadOnlySimpleView)
-        // {
-        //     m_splitter->setStretchFactor(m_splitter->count() - 1, 0);
-        // }
-        // else
-        // {
-        //     m_splitter->setStretchFactor(m_splitter->count() - 1, 1);
-        // }
     }
 }
 
@@ -140,20 +137,34 @@ void RegCardDialog<TRegCard, TGeometry>::alignWidgetsToLabelWidth()
 template <typename TRegCard, typename TGeometry>
 void RegCardDialog<TRegCard, TGeometry>::saveAndAccept()
 {
+    //TODO: check if need to save
     using UserInputTypes = typename TRegCard::UserInputTypes;
     decltype(auto) displayOptions = m_regCard.displayOptions();
 
-    qsizetype fieldIdx{};
-    boost::hana::for_each(boost::hana::accessors<RegCard>(), [&](const auto &accessor) {
-        auto &fieldRef = boost::hana::second(accessor)(m_regCard);
+    quint64 fieldIdx{};
+    boost::hana::for_each(boost::hana::accessors<RegCard>(), [&](const auto & accessor) {
+        auto & fieldRef = boost::hana::second(accessor)(m_regCard);
         using FieldType = std::decay_t<decltype(fieldRef)>;
 
-        RegCardWidgetBase *widget = m_widgets[fieldIdx];
+        RegCardWidgetBase * widget = m_widgets[fieldIdx];
         UserInputTypes inputType = displayOptions[fieldIdx].second;
 
         if (widget && inputType != UserInputTypes::ReadOnlySimpleView)
         {
-            fieldRef = widget->getFieldValue().value<FieldType>();
+            QVariant widgetValue = widget->getFieldValue();
+
+            //if constexpr (std::is_same_v<FieldType, ChoiceItem>)
+            //{
+            //    fieldRef = arsl::ChoiceItem(widgetValue.value<quint64>());
+            //}
+            if constexpr (std::is_convertible_v<FieldType, quint64> && !std::is_arithmetic_v<FieldType>)
+            {
+                fieldRef = FieldType(widgetValue.value<quint64>());
+            }
+            else
+            {
+                fieldRef = widgetValue.value<FieldType>();
+            }
         }
 
         fieldIdx++;

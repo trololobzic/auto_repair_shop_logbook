@@ -5,7 +5,7 @@
 
 #include <optional>
 
-//#include "../db_types.hpp"
+#include "db/types.hpp"
 #include "utils/utils.hpp"
 
 #include <boost/hana.hpp>
@@ -37,13 +37,14 @@ public:
         horizontalHeader()->setSortIndicator(0, Qt::SortOrder::AscendingOrder);
         horizontalHeader()->setSortIndicatorShown(true);
         setHorizontalHeaderLabels(utils::toQStringList(columns));
+
+        //setFocusPolicy(Qt::NoFocus);
     }
 
     template<typename TContainer>
-    void fill(const TContainer & container, quint64 recommendedSelection = 0)
+    void fill(const TContainer & container, qint64 recommendedSelection = 0)
     {
-        //TODO
-        //static_assert(this->columnCount() == utils::getStructFiledsCount<typename TContainer::value_type>());
+        const auto currentSelectedId = getIdInSelectedRow();
 
         this->setRowCount(0); //clear content
         this->setSortingEnabled(false); //disable sorting due incorrect filling
@@ -60,9 +61,16 @@ public:
         this->setSortingEnabled(true);
         this->resizeColumnsToContents();
 
+        setCurrentItem(nullptr); //remove focus
+
         if (recommendedSelection)
         {
+            //TODO: change tab
             this->selectRowById(recommendedSelection);
+        }
+        else if (currentSelectedId)
+        {
+            this->selectRowById(currentSelectedId);
         }
     }
 
@@ -94,20 +102,23 @@ public:
         return id;
     }
 
-    QStringList getColValues(int col)
+    template <typename... T>
+    auto getColValues(T... cols)
     {
-        if (col < 0 || col >= this->columnCount())
+        ChoiceItem::Variants res;
+
+         bool all_valid = ((static_cast<int>(cols) >= 0 && static_cast<int>(cols) < this->columnCount()) && ...);
+        if (!all_valid)
         {
-            return {};
+            return res;
         }
 
-        QVector<QPair<quint64, QString>> values;
         const auto rowCount = this->rowCount();
-        values.reserve(rowCount);
+        res.reserve(rowCount);
 
-        for (int row = 0; row < rowCount; row++)
+        for (auto row = 0; row < rowCount; row++)
         {
-            decltype(values)::value_type value;
+            decltype(res)::value_type value;
 
             if (auto * item = this->item(row, 0); item)
             {
@@ -116,21 +127,23 @@ public:
             else
             {
                 qCritical("getColValues: Item at row %d, column 0 is nullptr!", row);
-                return {};
+                return res;
             }
 
-            if (auto * item = this->item(row, col); item)
-            {
-                value.second = item->text();
-            }
+            QStringList texts;
+            auto appendText = [this, row, &texts](auto col) {
+                if (auto* item = this->item(row, col); item)
+                {
+                    texts.append(item->text());
+                }
+            };
 
-            values.append(std::move(value));
+            (appendText(cols), ...);
+            value.second = texts.join(" ");
+
+            res.append(std::move(value));
         }
-        std::sort(values.begin(), values.end(), [](const auto & a, const auto & b) { return a.first < b.first; });
-
-        QStringList res{};
-        res.reserve(values.size());
-        std::transform(values.begin(), values.end(), std::back_inserter(res), [](auto & pair){ return std::move(pair.second); });
+        std::sort(res.begin(), res.end(), [](const auto & a, const auto & b) { return a.first < b.first; });
         return res;
     }
 

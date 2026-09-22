@@ -20,12 +20,12 @@ constexpr void compileError()
 template<typename T>
 constexpr auto getStructFiledsCount()
 {
-    size_t count = 0;
+    quint64 count = 0;
     boost::hana::for_each(boost::hana::accessors<T>(), [&](auto){ count++; });
     return count;
 }
 
-template<typename T, size_t index>
+template<typename T, quint64 index>
 constexpr const char * getStructFieldName()
 {
     static_assert(index < getStructFiledsCount<T>());
@@ -139,6 +139,16 @@ QStringList toQStringList(TStrings && strings)
 inline QString toQString(std::string_view view)
 {
     return QString::fromUtf8(view.data(), view.size());
+}
+
+constexpr bool starts_with(std::string_view sv, std::string_view prefix) noexcept
+{
+    return sv.rfind(prefix, 0) == 0;
+}
+
+constexpr bool starts_with(std::string_view sv, char ch) noexcept
+{
+    return !sv.empty() && sv[0] == ch;
 }
 
 template <template <typename...> class TContainer, class TValue, class IdType>

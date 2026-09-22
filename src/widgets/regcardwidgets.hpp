@@ -9,6 +9,7 @@
 #include <QDialogButtonBox>
 #include <QVBoxLayout>
 #include <QString>
+#include <QCheckBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QFileDialog>
@@ -31,7 +32,7 @@ public:
     virtual ~RegCardWidgetBase() = default;
     virtual QVariant getFieldValue() const = 0;
 
-    void setLabelWidth(size_t width)
+    void setLabelWidth(quint64 width)
     {
         if (m_label)
         {
@@ -137,6 +138,87 @@ private:
     QPlainTextEdit * m_textEdit;
 };
 
+struct ChoiceFieldWidget : public RegCardWidgetBase
+{
+    Q_DECLARE_TR_FUNCTIONS(ChoiceFieldWidget)
+
+public:
+    ChoiceFieldWidget(QString labelText, const QVariant & value, QWidget * parent = nullptr)
+        : RegCardWidgetBase(parent)
+    {
+        m_layout = new QHBoxLayout(this);
+        m_layout->setMargin(0); //TODO: maybe change to 'm_layout->setContentsMargins(0, 0, 0, 0);'
+
+        m_label = new QLabel(std::move(labelText), this);
+        m_layout->addWidget(m_label);
+
+        m_comboBox = new QComboBox(this);
+        m_comboBox->setMinimumWidth(300);
+
+        m_comboBox->view()->setUpdatesEnabled(false);
+        m_comboBox->addItem(tr("Not selected"), 0);
+
+        quint64 choice{};
+        if (value.canConvert<ChoiceItem>())
+        {
+            const auto & data = *reinterpret_cast<const ChoiceItem*>(value.constData());
+            choice = data.choice;
+            std::for_each(data.variants.cbegin(), data.variants.cend(),
+                [this](const auto & pair){ this->m_comboBox->addItem(pair.second, QVariant::fromValue(pair.first)); });
+        }
+        else
+        {
+            qWarning() << "Unexpected value type. Expected ChoiceItem, got " << value.typeName();
+        }
+
+        m_comboBox->view()->setUpdatesEnabled(true);
+
+        m_comboBox->setCurrentIndex(0);
+        if (const auto selectedIndex = m_comboBox->findData(choice, Qt::ItemDataRole::UserRole); selectedIndex >= 0)
+        {
+            m_comboBox->setCurrentIndex(selectedIndex);
+        }
+
+        m_layout->addWidget(m_comboBox);
+    }
+
+    QVariant getFieldValue() const override
+    {
+        return m_comboBox->currentData(Qt::ItemDataRole::UserRole).toInt();
+    }
+
+protected:
+    QComboBox * m_comboBox;
+};
+
+struct ReadOnlyCheckboxFieldWidget : public RegCardWidgetBase
+{
+    ReadOnlyCheckboxFieldWidget(QString labelText, const QVariant & value, QWidget * parent = nullptr)
+        : RegCardWidgetBase(parent)
+    {
+        m_layout = new QHBoxLayout(this);
+        m_layout->setMargin(0);
+
+        m_label = new QLabel(std::move(labelText), this);
+        m_layout->addWidget(m_label);
+
+        m_checkbox = new QCheckBox(this);
+        m_checkbox->setChecked(value.toBool());
+        m_checkbox->setEnabled(false);
+        m_layout->addWidget(m_checkbox);
+
+        setMaximumHeight(m_checkbox->sizeHint().height());
+    }
+
+    QVariant getFieldValue() const override
+    {
+        return m_checkbox->isChecked();
+    }
+
+protected:
+    QCheckBox * m_checkbox;
+};
+
 template <typename TAttachments>
 struct AttachmentsManagerWidget : public RegCardWidgetBase
 {
@@ -200,10 +282,7 @@ struct AttachmentsManagerWidget : public RegCardWidgetBase
             m_layout->addLayout(buttonsLayout);
         }
 
-        for (const auto & item : m_attachments)
-        {
-            addToTableWidget(item);
-        }
+        std::for_each(m_attachments.cbegin(), m_attachments.cend(), [this](const auto & item){ this->addToTableWidget(item); });
     }
 
 private:
@@ -294,12 +373,13 @@ private:
 
     QVariant getFieldValue() const override
     {
-        for (auto i = 0; i < m_attachments.size(); i++)
+        auto row = 0;
+        for (auto& attachment : m_attachments)
         {
-            m_attachments[i].fileName = m_tableWidget->item(i, 2)->data(Qt::DisplayRole).toString();
-            m_attachments[i].description= m_tableWidget->item(i, 3)->data(Qt::DisplayRole).toString();
+            attachment.fileName    = m_tableWidget->item(row, 2)->data(Qt::DisplayRole).toString();
+            attachment.description = m_tableWidget->item(row, 3)->data(Qt::DisplayRole).toString();
+            row++;
         }
-
         return QVariant::fromValue(m_attachments);
     }
 

@@ -204,6 +204,28 @@ inline MainWindow<TConfig, TProperties>::~MainWindow()
 }
 
 template<class TConfig, class TProperties>
+template<typename T>
+inline auto & MainWindow<TConfig, TProperties>::getGeomertyRef() &
+{
+    if constexpr (std::is_same_v<T, OwnerRegCard>)
+    {
+        return m_properties.ownerRegCardGeometry;
+    }
+    else if constexpr (std::is_same_v<T, VehicleRegCard>)
+    {
+        return m_properties.vehicleRegCardGeometry;
+    }
+    else if constexpr (std::is_same_v<T, RepairRegCard>)
+    {
+        return m_properties.repairRegCardGeometry;
+    }
+    else
+    {
+        return m_properties.brandRegCardGeometry;
+    }
+}
+
+template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
 {
     //auto ownersServiceList = getTablePtr<VehicleView>()->getColValues(utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("ownerInfo")));
@@ -214,8 +236,7 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
         //TODO: check if owners list is empty
         if (m_ownersTable->currentRow() < 0)
         {
-            //TODO: new owner
-            qDebug() << "New owner";
+            openNewItemDialog<OwnerRegCard>();
             return;
         }
 
@@ -224,14 +245,11 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
 
         if (choice == 0)
         {
-            //TODO: new owner
-            qDebug() << "New owner";
+            openNewItemDialog<OwnerRegCard>();
         }
         else if (choice == 1)
         {
-            const auto ownerId = m_ownersTable->getIdInSelectedRow();
-            //TODO: new vehicle
-            qDebug() << "New vehicle";
+            openNewItemDialog<VehicleRegCard>();
         }
         return;
     }
@@ -241,8 +259,7 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
         //TODO: check if vehicles list is empty
         if (m_vehiclesTable->currentRow() < 0)
         {
-            //TODO: new vehicle
-            qDebug() << "New vehicle";
+            openNewItemDialog<VehicleRegCard>();
             return;
         }
 
@@ -251,22 +268,24 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
 
         if (choice == 0)
         {
-            //TODO: new vehicle
-            qDebug() << "New vehicle";
+            openNewItemDialog<VehicleRegCard>();
         }
         else if (choice == 1)
         {
-            const auto ownerId = m_vehiclesTable->getIdInSelectedRow();
-            //TODO: new repair
-            qDebug() << "New repair";
+            openNewItemDialog<RepairRegCard>();
         }
         return;
     }
 
     if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
     {
-        //TODO: new repair
-        qDebug() << "New repair";
+        openNewItemDialog<RepairRegCard>();
+        return;
+    }
+
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabBrands)
+    {
+        openNewItemDialog<VehicleBrand>();
         return;
     }
 
@@ -294,6 +313,44 @@ inline void MainWindow<TConfig, TProperties>::openRegCardDialog()
 }
 */
 
+
+
+template<class TConfig, class TProperties>
+template<class T>
+inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
+{
+    T regCard{};
+
+    if constexpr (std::is_same_v<T, VehicleRegCard>)
+    {
+        regCard.ownerId.variants = getTablePtr<OwnerView>()->getColValues(utils::getFieldIdx<OwnerView>(BOOST_HANA_STRING("name")),
+                                                                          utils::getFieldIdx<OwnerView>(BOOST_HANA_STRING("phone")));
+        regCard.ownerId.choice = getTablePtr<OwnerView>()->getIdInSelectedRow();
+
+        regCard.brandId.variants = getTablePtr<VehicleBrand>()->getColValues(utils::getFieldIdx<VehicleBrand>(BOOST_HANA_STRING("name")));
+        regCard.brandId.choice = getTablePtr<VehicleBrand>()->getIdInSelectedRow();
+    }
+    else if constexpr (std::is_same_v<T, RepairRegCard>)
+    {
+        regCard.vehicleId.variants = getTablePtr<VehicleView>()->getColValues(utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("brand")),
+                                                                              utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("model")),
+                                                                              utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("color")),
+                                                                              utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("regNumber")));
+        regCard.vehicleId.choice = getTablePtr<VehicleView>()->getIdInSelectedRow();
+    }
+    else if constexpr (std::is_same_v<T, VehicleBrand>)
+    {
+        regCard.userType = true;
+    }
+
+    //if (RegCardDialog dialog(std::move(regCard), m_properties.ownerRegCardGeometry, this); dialog.exec() == QDialog::Accepted)
+    if (RegCardDialog dialog(std::move(regCard), getGeomertyRef<T>(), this); dialog.exec() == QDialog::Accepted)
+    {
+        regCard = dialog.getRegCard();
+        emit this->savingNewItemRequested(std::move(regCard));
+    }
+}
+
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::openEditItemDialog()
 {
@@ -307,15 +364,37 @@ inline void MainWindow<TConfig, TProperties>::openEditItemDialog()
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::deleteItem()
 {
-    //TODO
-    if (const auto id = m_ownersTable->getIdInSelectedRow(); id)
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
     {
-        if (Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(
-                QWidget::tr("Delete item"), QWidget::tr("Are you sure you want to delete the owner's registration card and all cards of his vehicles?"), this) == Modals::AnswerOptions::Yes)
-        {
-            //emit this->deleteOwner(id);
-        }
+
+        return;
     }
+
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+    {
+        return;
+    }
+
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
+    {
+
+        return;
+    }
+
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabBrands)
+    {
+
+        return;
+    }
+    //TODO
+    // if (const auto id = m_ownersTable->getIdInSelectedRow(); id)
+    // {
+    //     if (Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(
+    //             QWidget::tr("Delete item"), QWidget::tr("Are you sure you want to delete the owner's registration card and all cards of his vehicles?"), this) == Modals::AnswerOptions::Yes)
+    //     {
+    //         //emit this->deleteOwner(id);
+    //     }
+    // }
 }
 
 template<class TConfig, class TProperties>

@@ -20,16 +20,74 @@ inline void DatabaseWorker::onInit()
 }
 
 template<class T>
-void DatabaseWorker::onViewContentReq()
+inline void DatabaseWorker::onViewContentReq(quint64 recommendedSelection)
 {
     QVector<T> viewContent;
     if (auto res = getViewContent(viewContent); !res)
     {
-        //TODO: send error
+        emit this->errorOccured(std::move(res.description()));
     }
-    emit viewReadingFinished(std::make_shared<const ViewContent>(std::move(viewContent)));
+    emit viewReadingFinished(std::make_shared<const ViewContent>(std::move(viewContent)), recommendedSelection);
 }
 
+inline void DatabaseWorker::onSaveNewItem(UniversalRegCard universalRegCard)
+{
+    emit this->progressStarted(2);
+    auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
+
+    auto saveRegCardWrapper = [&](auto & regCard)
+    {
+        if (auto res = this->insertNewRow(regCard); !res)
+        {
+            emit this->errorOccured(std::move(res.description()));
+        }
+
+        emit this->progressValueChanged(1);
+        boost::hana::for_each(boost::hana::accessors<std::decay_t<decltype(regCard)>>(), [&](const auto & accessor) {
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(decltype(accessor){}));
+            auto & fieldRef = boost::hana::second(accessor)(regCard);
+            if constexpr (utils::starts_with(fieldName, "_"))
+            {
+                for (auto & derivedRow : fieldRef)
+                {
+                    derivedRow.fkId = regCard.id;
+                    if (auto res = this->insertNewRow(derivedRow); !res)
+                    {
+                        emit this->errorOccured(std::move(res.description()));
+                    }
+                }
+            }
+        });
+    };
+
+    std::visit(saveRegCardWrapper, universalRegCard);
+
+    std::visit([this](const auto & regCard)
+    {
+        using RegCardType = std::decay_t<decltype(regCard)>;
+
+        // redraw only the modified table and its parent tables
+        if constexpr (std::is_same_v<RegCardType, VehicleBrand>)
+        {
+            onViewContentReq<VehicleBrand>(regCard.id);
+        }
+        else if constexpr (std::is_same_v<RegCardType, OwnerRegCard>)
+        {
+            onViewContentReq<OwnerView>(regCard.id);
+        }
+        else if constexpr (std::is_same_v<RegCardType, VehicleRegCard>)
+        {
+            onViewContentReq<OwnerView>();
+            onViewContentReq<VehicleView>(regCard.id);
+        }
+        else if constexpr (std::is_same_v<RegCardType, RepairRegCard>)
+        {
+            onViewContentReq<OwnerView>();
+            onViewContentReq<VehicleView>();
+            onViewContentReq<RepairView>(regCard.id);
+        }
+    }, universalRegCard);
+}
 
 #if 0
 inline void DatabaseWorker::generateErrorReport()

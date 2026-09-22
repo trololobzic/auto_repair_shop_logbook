@@ -127,8 +127,8 @@ public:
         }
 
         nextStep(++step);
-        size_t vehicleTypesCount{};
-        getRowsCount<VehicleBrand, size_t>(vehicleTypesCount);
+        quint64 vehicleTypesCount{};
+        getRowsCount<VehicleBrand, quint64>(vehicleTypesCount);
         if (!vehicleTypesCount)
         {
             if (auto res = fillVehiclesTypes(); !res)
@@ -262,17 +262,17 @@ protected:
         QSqlQuery query(m_db);
         QStringList columnDefinitions;
 
-        size_t fieldIdx{};
+        quint64 fieldIdx{};
         auto columnGenerator = [&](auto accessor)
         {
             constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
-            if constexpr (fieldName != "attachments")
+            if constexpr (!utils::starts_with(fieldName, '_'))
             {
                 using FieldType = std::decay_t<decltype(boost::hana::second(accessor)(std::declval<T>()))>;
 
                 auto columnDefinition = QString("\"%1\" %2").arg(utils::toQString(fieldName), utils::toQString(getSqlType<FieldType>()));
                 const auto & columnsConstraints = T::columnsConstraints();
-                const size_t columnsConstraintsSize = columnsConstraints.size();
+                const quint64 columnsConstraintsSize = columnsConstraints.size();
                 if (fieldIdx < columnsConstraintsSize)
                 {
                     columnDefinition += " " + columnsConstraints.at(fieldIdx++);
@@ -322,7 +322,7 @@ protected:
         QSqlQuery query(m_db);
         QStringList columnDefinitions;
 
-        size_t fieldIdx{};
+        quint64 fieldIdx{};
         const auto & columnsConstraints = T::columnsConstraints();
         auto columnGenerator = [&](auto accessor)
         {
@@ -349,18 +349,18 @@ protected:
     utils::BoolWithDescription insertNewRow(T & row)
     {
         QSqlQuery query(m_db);
-        QStringList fieldNames, fieldPlaceholders;
+        QStringList fieldNames, fieldPlaceholders, boundPlaceholderNames;
 
         auto placeholderGenerator = [&](auto accessor)
         {
             constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
             const auto fieldNameStr = utils::toQString(fieldName);
 
-            if constexpr (fieldName == "id")               { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("null"); }
-            else if constexpr (fieldName == "attachments") { /*do nothing*/ }
-            else if constexpr (fieldName == "dtsCreated")  { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
-            else if constexpr (fieldName == "dtsUpdated")  { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
-            else                                           { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append(":" + fieldNameStr); }
+            if constexpr (fieldName == "id")                        { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("null"); }
+            else if constexpr (utils::starts_with(fieldName, '_'))  { /*do nothing*/ }
+            else if constexpr (fieldName == "dtsCreated")           { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
+            else if constexpr (fieldName == "dtsUpdated")           { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
+            else                                                    { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append(":" + fieldNameStr); }
         };
 
         auto placeholderFiller = [&](auto accessor)
@@ -369,11 +369,25 @@ protected:
             const auto & fieldRef = boost::hana::second(accessor)(row);
             const auto fieldNameStr = utils::toQString(fieldName);
 
-            if constexpr (fieldName == "id")               { /*do nothing*/ }
-            else if constexpr (fieldName == "attachments") { /*do nothing*/ }
-            else if constexpr (fieldName == "dtsCreated")  { /*do nothing*/ }
-            else if constexpr (fieldName == "dtsUpdated")  { /*do nothing*/ }
-            else                                           { query.bindValue(":" + fieldNameStr, fieldRef); }
+            if constexpr (fieldName == "id")                        { /*do nothing*/ }
+            else if constexpr (utils::starts_with(fieldName, '_'))  { /*do nothing*/ }
+            else if constexpr (fieldName == "dtsCreated")           { /*do nothing*/ }
+            else if constexpr (fieldName == "dtsUpdated")           { /*do nothing*/ }
+            else
+            {
+                boundPlaceholderNames.append(":" + fieldNameStr);
+                const auto & placeholderRef = boundPlaceholderNames.last();
+
+                using FieldType = std::decay_t<decltype(fieldRef)>;
+                if constexpr (std::is_convertible_v<FieldType, quint64> && !std::is_arithmetic_v<FieldType>)
+                {
+                    query.bindValue(placeholderRef, static_cast<quint64>(fieldRef));
+                }
+                else
+                {
+                    query.bindValue(placeholderRef, fieldRef);
+                }
+            }
         };
 
         // Example
@@ -384,6 +398,7 @@ protected:
         query.prepare(queryString);
         boost::hana::for_each(boost::hana::accessors<T>(), placeholderFiller);
 
+        //qDebug() << query.boundValues();
         if (!query.exec())
         {
             return generateQueryErrorReport(query);
@@ -398,18 +413,18 @@ protected:
     utils::BoolWithDescription updateRow(const T & row)
     {
         QSqlQuery query(m_db);
-        QStringList fieldNames;
+        QStringList fieldNames, boundPlaceholderNames;
 
         auto placeholderGenerator = [&](auto accessor)
         {
             constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
             const auto fieldNameStr = utils::toQString(fieldName);
 
-            if constexpr (fieldName == "id")               { /*do nothing*/ }
-            else if constexpr (fieldName == "attachments") { /*do nothing*/ }
-            else if constexpr (fieldName == "dtsCreated")  { /*do nothing*/ }
-            else if constexpr (fieldName == "dtsUpdated")  { fieldNames.append(QString("\"%1\"=datetime('now', 'localtime')").arg(fieldNameStr)); }
-            else                                           { fieldNames.append(QString("\"%1\"=:%1").arg(fieldNameStr)); }
+            if constexpr (fieldName == "id")                        { /*do nothing*/ }
+            else if constexpr (utils::starts_with(fieldName, '_'))  { /*do nothing*/ }
+            else if constexpr (fieldName == "dtsCreated")           { /*do nothing*/ }
+            else if constexpr (fieldName == "dtsUpdated")           { fieldNames.append(QString("\"%1\"=datetime('now', 'localtime')").arg(fieldNameStr)); }
+            else                                                    { fieldNames.append(QString("\"%1\"=:%1").arg(fieldNameStr)); }
         };
 
         auto placeholderFiller = [&](auto accessor)
@@ -418,11 +433,14 @@ protected:
             const auto & fieldRef = boost::hana::second(accessor)(row);
             const auto fieldNameStr = utils::toQString(fieldName);
 
-            if constexpr (fieldName == "id")               { query.bindValue(":" + fieldNameStr, fieldRef); }
-            else if constexpr (fieldName == "attachments") { /*do nothing*/ }
-            else if constexpr (fieldName == "dtsCreated")  { /*do nothing*/ }
-            else if constexpr (fieldName == "dtsUpdated")  { /*do nothing*/ }
-            else                                           { query.bindValue(":" + fieldNameStr, fieldRef); }
+            boundPlaceholderNames.append(":" + fieldNameStr);
+            const auto & placeholderRef = boundPlaceholderNames.last();
+
+            if constexpr (fieldName == "id")                        { query.bindValue(placeholderRef, fieldRef); }
+            else if constexpr (utils::starts_with(fieldName, '_'))  { /*do nothing*/ }
+            else if constexpr (fieldName == "dtsCreated")           { /*do nothing*/ }
+            else if constexpr (fieldName == "dtsUpdated")           { /*do nothing*/ }
+            else                                                    { query.bindValue(placeholderRef, fieldRef); }
         };
         // Example
         // UPDATE %1 SET name=:name, phone=:phone, address=:address, description=:description, dts_update=datetime('now', 'localtime') WHERE id=:id;
@@ -724,13 +742,13 @@ private:
         {
             return "REAL";
         }
-        else if constexpr (std::is_integral_v<T> || std::is_same_v<T, bool>)
-        {
-            return "INTEGER";
-        }
         else if constexpr (std::is_same_v<T, QString> || std::is_same_v<T, std::string>)
         {
             return "TEXT";
+        }
+        else if constexpr (std::is_integral_v<T> || std::is_same_v<T, bool> || std::is_convertible_v<T, quint64>)
+        {
+            return "INTEGER";
         }
         else
         {

@@ -95,6 +95,9 @@ class MainWindow :  public MainWindowImpl,
     void setLightColorTheme() override;
     void setDarkColorTheme() override;
 
+    template<class T>
+    void openNewItemDialog();
+
     void registerUiElement(QWidget * widget);
     void disableUi() override;
     void enableUi() override;
@@ -105,6 +108,9 @@ class MainWindow :  public MainWindowImpl,
     TConfig & m_cfg;
     TProperties & m_properties;
     std::vector<std::pair<QWidget*, bool>> m_uiRegisterElements;
+
+    template<typename T>
+    auto & getGeomertyRef() &;
 
 public:
     MainWindow(TConfig & cfg, TProperties & details);

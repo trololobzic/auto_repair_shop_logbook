@@ -44,6 +44,9 @@ struct Properties : public PropertiesBase<Properties>
     BOOST_HANA_DEFINE_STRUCT(Properties
         ,(QRect,       mainWindowGeometry)
         ,(QRect,       ownerRegCardGeometry)
+        ,(QRect,       vehicleRegCardGeometry)
+        ,(QRect,       repairRegCardGeometry)
+        ,(QRect,       brandRegCardGeometry)
         ,(QPoint,      searchDialogPosition)
         ,(QStringList, lastSearches)
     );

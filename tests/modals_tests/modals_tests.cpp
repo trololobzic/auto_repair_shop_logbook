@@ -62,7 +62,7 @@ private slots:
                 {
                     // if button was not been found, try to find by text "Cancel"
                     QList<QPushButton*> buttons = msgBox->findChildren<QPushButton*>();
-                    for(QPushButton* btn : buttons)
+                    for (QPushButton * btn : buttons)
                     {
                         if (btn->text() == "Cancel")
                         {

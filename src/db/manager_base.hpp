@@ -31,6 +31,7 @@ signals:
 
     void initFinished(utils::BoolWithDescription result);
     void viewReadingFinished(ViewContentPtr view, quint64 recommendedSelection = 0);
+    void savingNewItemRequested(UniversalRegCard regCardPtr);
 
     // void getOwnersList();
     // void ownersListReady(QVector<OwnerView> owners, qint64 recommendedSelection = 0);
@@ -57,6 +58,8 @@ inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
     QObject::connect(m_worker.get(), &DatabaseWorker::initFinished, this, &DatabaseManagerBase::initFinished);
 
     QObject::connect(m_worker.get(), &DatabaseWorker::viewReadingFinished, this, &DatabaseManagerBase::viewReadingFinished);
+
+    QObject::connect(this, &DatabaseManagerBase::savingNewItemRequested, m_worker.get(), &DatabaseWorker::onSaveNewItem);
 
     //owners
     // {

@@ -53,11 +53,12 @@ private:
     // void deleteRowFromTable(quint64 id);
 
     template<class T>
-    void onViewContentReq();
+    void onViewContentReq(quint64 recommendedSelection = 0);
 
 
 public slots:
     void onInit();
+    void onSaveNewItem(UniversalRegCard regCard);
     //void onGetOwnersList();
     // void onSaveNewOwner(OwnerRegCard owner);
     // void onSaveEditedOwner(OwnerRegCard owner);
@@ -72,6 +73,7 @@ signals:
     void initFinished(utils::BoolWithDescription result);
     void viewReadingFinished(ViewContentPtr view, quint64 recommendedSelection = 0);
 
+    void errorOccured(QString report);
 
 
     // void dbError(QString report);

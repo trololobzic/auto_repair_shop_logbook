@@ -12,6 +12,25 @@
 namespace arsl
 {
 
+struct ChoiceItem
+{
+    using Variants = QVector<QPair<quint64, QString>>;
+
+    ChoiceItem() = default;
+    ChoiceItem(quint64 choice) :
+        choice(choice)
+    {}
+
+    operator quint64() const
+    {
+        return choice;
+    }
+
+    quint64 choice{};
+    Variants variants;
+};
+
+
 struct AttachmentItem
 {
     BOOST_HANA_DEFINE_STRUCT(AttachmentItem,
@@ -101,6 +120,8 @@ public:
         SimpleInput,
         MultilineInput,
         ReadOnlySimpleView,
+        ReadOnlyCheckbox,
+        Choice,
         PhotoAttachments
     };
     Q_ENUM(UserInputTypes)
@@ -120,7 +141,7 @@ public:
         (QString,      description),
         (QString,      dtsCreated),
         (QString,      dtsUpdated),
-        (OwnerAttachments,  attachments)
+        (OwnerAttachments,  _attachments)
     );
 
     OwnerRegCard() :
@@ -184,8 +205,8 @@ struct VehicleRegCard : public RegCardBase
 public:
     BOOST_HANA_DEFINE_STRUCT(VehicleRegCard,
         (quint64,      id),
-        (quint64,      ownerId),
-        (quint64,      brandId),
+        (ChoiceItem,   ownerId),
+        (ChoiceItem,   brandId),
         (QString,      model),
         (QString,      color),
         (QString,      regNumber),
@@ -193,7 +214,7 @@ public:
         (QString,      description),
         (QString,      dtsCreated),
         (QString,      dtsUpdated),
-        (VehicleAttachments,  attachments)
+        (VehicleAttachments,  _attachments)
     );
 
     VehicleRegCard() :
@@ -241,8 +262,8 @@ public:
         static const std::array displayOptions
         {
             DisplayOption{tr("Id"),                 UserInputTypes::ReadOnlySimpleView},
-            DisplayOption{tr("Owner"),              UserInputTypes::SimpleInput}, //TODO
-            DisplayOption{tr("Brand"),              UserInputTypes::SimpleInput}, //TODO
+            DisplayOption{tr("Owner"),              UserInputTypes::Choice},
+            DisplayOption{tr("Brand"),              UserInputTypes::Choice},
             DisplayOption{tr("Model"),              UserInputTypes::SimpleInput},
             DisplayOption{tr("Color"),              UserInputTypes::SimpleInput},
             DisplayOption{tr("Registration number"),UserInputTypes::SimpleInput},
@@ -266,13 +287,13 @@ struct RepairRegCard : public RegCardBase
 public:
     BOOST_HANA_DEFINE_STRUCT(RepairRegCard,
         (quint64,      id),
-        (quint64,      vehicleId),
+        (ChoiceItem,   vehicleId),
         (quint64,      mileage),
         (QString,      shortDescription),
         (QString,      fullDescription),
         (QString,      dtsCreated),
         (QString,      dtsUpdated),
-        (VehicleAttachments,  attachments)
+        (VehicleAttachments,  _attachments)
     );
 
     RepairRegCard() :
@@ -319,7 +340,7 @@ public:
         static const std::array displayOptions
         {
             DisplayOption{tr("Id"),                 UserInputTypes::ReadOnlySimpleView},
-            DisplayOption{tr("Vehicle"),            UserInputTypes::SimpleInput}, //TODO
+            DisplayOption{tr("Vehicle"),            UserInputTypes::Choice},
             DisplayOption{tr("Mileage"),            UserInputTypes::SimpleInput},
             DisplayOption{tr("Short description"),  UserInputTypes::SimpleInput},
             DisplayOption{tr("Full description"),   UserInputTypes::MultilineInput},
@@ -334,7 +355,7 @@ public:
 };
 
 
-struct VehicleBrand
+struct VehicleBrand : public RegCardBase
 {
     Q_DECLARE_TR_FUNCTIONS(VehicleBrand)
 
@@ -367,6 +388,28 @@ public:
             "CHECK(userType = 0 OR userType = 1)"
         };
         return tableConstraints;
+    }
+
+    static auto title()
+    {
+        return tr("Vehicle brand registration card");
+    }
+
+    static const auto & displayOptions()
+    {
+        //TODO: may be should return array by coping to make possible dynamic translate
+        //using UserInputTypes = RegCardDialogImpl::UserInputTypes;
+        using DisplayOption = QPair<QString, UserInputTypes>;
+
+        static const std::array displayOptions
+        {
+            DisplayOption{tr("Id"),                 UserInputTypes::ReadOnlySimpleView},
+            DisplayOption{tr("Name"),               UserInputTypes::SimpleInput},
+            DisplayOption{tr("User type"),          UserInputTypes::ReadOnlyCheckbox}
+        };
+
+        static_assert(displayOptions.size() == utils::getStructFiledsCount<VehicleBrand>());
+        return displayOptions;
     }
 
     static auto columnsNames()
@@ -636,19 +679,25 @@ public:
     }
 };
 
+using UniversalRegCard = std::variant<OwnerRegCard, VehicleRegCard, RepairRegCard, VehicleBrand>;
+//using UniversalRegCardPtr = std::shared_ptr<const UniversalRegCard>;
 using ViewContent = std::variant<QVector<OwnerView>, QVector<VehicleView>, QVector<RepairView>, QVector<VehicleBrandView>>;
 using ViewContentPtr = std::shared_ptr<const ViewContent>;
 
 }
 
 // Declaration of custom types for using its in qt signal-slots system
+Q_DECLARE_METATYPE(arsl::ChoiceItem);
 Q_DECLARE_METATYPE(arsl::OwnerRegCard);
 Q_DECLARE_METATYPE(arsl::VehicleRegCard);
 Q_DECLARE_METATYPE(arsl::RepairRegCard);
 Q_DECLARE_METATYPE(arsl::VehicleBrand);
+Q_DECLARE_METATYPE(arsl::UniversalRegCard);
 //Q_DECLARE_METATYPE(arsl::OwnerView);
 //Q_DECLARE_METATYPE(arsl::VehicleView);
 //Q_DECLARE_METATYPE(arsl::RepairView);
 Q_DECLARE_METATYPE(arsl::AttachmentItem)
 Q_DECLARE_METATYPE(arsl::OwnerAttachments)
+Q_DECLARE_METATYPE(arsl::VehicleAttachments)
+Q_DECLARE_METATYPE(arsl::RepairAttachments)
 Q_DECLARE_METATYPE(arsl::ViewContentPtr)

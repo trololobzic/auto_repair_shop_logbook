@@ -15,6 +15,20 @@
 namespace arsl
 {
 
+struct ServiceDataEmpty
+{};
+
+struct ServiceDataVehicle
+{
+    QStringList owners;
+    QStringList brands;
+};
+
+struct ServiceDataRepair
+{
+    QStringList vehicles;
+};
+
 class RegCardDialogImpl : public QDialog
 {
     Q_OBJECT
@@ -28,12 +42,13 @@ public:
 template <typename TRegCard, typename TGeometry>
 class RegCardDialog : public RegCardDialogImpl
 {
+    using Geometry = TGeometry;
     using RegCard = TRegCard;
     using Base = RegCardDialogImpl;
     using Base::Base;
 
 public:
-    explicit RegCardDialog(RegCard regCard, TGeometry & geometry, QWidget * parent = nullptr);
+    explicit RegCardDialog(RegCard regCard, Geometry & geometry, QWidget * parent = nullptr);
     ~RegCardDialog();
 
     RegCard getRegCard() const { return m_regCard; }
@@ -48,7 +63,7 @@ private:
     void saveAndAccept();
 
     RegCard m_regCard;
-    TGeometry & m_geometry;
+    Geometry & m_geometry;
 
     //QFormLayout * m_formLayout = nullptr;
     QSplitter * m_splitter = nullptr;
