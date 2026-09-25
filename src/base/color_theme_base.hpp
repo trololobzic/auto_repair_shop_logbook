@@ -36,6 +36,14 @@ public:
         palette.setColor(QPalette::Link, QColor(42, 130, 218));
         palette.setColor(QPalette::Highlight, QColor(42, 130, 218));
         palette.setColor(QPalette::HighlightedText, Qt::black);
+
+        palette.setColor(QPalette::Disabled, QPalette::WindowText, QColor(120, 120, 120));
+        palette.setColor(QPalette::Disabled, QPalette::Text, QColor(120, 120, 120));
+        palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(120, 120, 120));
+        palette.setColor(QPalette::Disabled, QPalette::Base, QColor(40, 40, 40));
+        palette.setColor(QPalette::Disabled, QPalette::Button, QColor(53, 53, 53));
+        palette.setColor(QPalette::Disabled, QPalette::Highlight, QColor(80, 80, 80));
+
         qApp->setPalette(palette);
     }
 
@@ -54,6 +62,14 @@ public:
         palette.setColor(QPalette::Text, Qt::black);
         palette.setColor(QPalette::Highlight, QColor(0, 120, 215));
         palette.setColor(QPalette::HighlightedText, Qt::white);
+
+        palette.setColor(QPalette::Disabled, QPalette::WindowText, Qt::darkGray);
+        palette.setColor(QPalette::Disabled, QPalette::Text, Qt::darkGray);
+        palette.setColor(QPalette::Disabled, QPalette::ButtonText, Qt::darkGray);
+        palette.setColor(QPalette::Disabled, QPalette::Base, QColor(240, 240, 240));
+        palette.setColor(QPalette::Disabled, QPalette::Button, QColor(245, 245, 245));
+        palette.setColor(QPalette::Disabled, QPalette::Highlight, Qt::lightGray);
+
         qApp->setPalette(palette);
     }
 
