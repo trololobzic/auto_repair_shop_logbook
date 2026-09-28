@@ -9,7 +9,7 @@ class ParentDialogBase
 protected:
 
     template<typename TTabWidget, typename TInheritedDialog, typename... TParams>
-    bool openDialogOnce(const TTabWidget & parentWidget, TInheritedDialog* & inheritedDialog, TParams&... params)
+    bool openDialogOnce(const TTabWidget & parentWidget, TInheritedDialog *& inheritedDialog, TParams &... params)
     {
         if (inheritedDialog)
         {

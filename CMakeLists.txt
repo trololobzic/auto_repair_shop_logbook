@@ -56,6 +56,7 @@ set(PROJECT_SOURCES
                        src/widgets/modals.hpp
 
                        src/utils/utils.hpp
+                       src/utils/traits.hpp
 
 
 

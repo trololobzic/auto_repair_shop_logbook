@@ -74,7 +74,7 @@ public:
         }
     }
 
-    void selectRowById(quint64 id)
+    void selectRowById(Id id)
     {
         const auto foundItems = this->findItems(QString::number(id), Qt::MatchExactly);
 
@@ -93,7 +93,7 @@ public:
 
     auto getIdInSelectedRow()
     {
-        quint64 id{};
+        auto id = Id{};
         if (auto * itemPtr = this->item(currentRow(), 0); itemPtr)
         {
             id = itemPtr->data(Qt::DisplayRole).value<decltype(id)>();

@@ -32,7 +32,8 @@ public:
     virtual ~RegCardWidgetBase() = default;
     virtual QVariant getFieldValue() const = 0;
 
-    void setLabelWidth(quint64 width)
+    template<typename T>
+    void setLabelWidth(T width)
     {
         if (m_label)
         {
@@ -158,7 +159,7 @@ public:
         m_comboBox->view()->setUpdatesEnabled(false);
         m_comboBox->addItem(tr("Not selected"), 0);
 
-        quint64 choice{};
+        auto choice = 0;
         if (value.canConvert<ChoiceItem>())
         {
             const auto & data = *reinterpret_cast<const ChoiceItem*>(value.constData());

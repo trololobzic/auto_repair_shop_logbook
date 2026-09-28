@@ -23,16 +23,15 @@ int main(int argc, char *argv[])
 
     //use such names with such namespaces as in signals
     qRegisterMetaType<arsl::utils::BoolWithDescription>("utils::BoolWithDescription");
+    qRegisterMetaType<arsl::Id>("Id");
     qRegisterMetaType<arsl::ChoiceItem>("ChoiceItem");
     qRegisterMetaType<arsl::OwnerAttachments>("OwnerAttachments");
     qRegisterMetaType<arsl::VehicleAttachments>("VehicleAttachments");
     qRegisterMetaType<arsl::RepairAttachments>("RepairAttachments");
     qRegisterMetaType<arsl::ViewContentPtr>("ViewContentPtr");
-    qRegisterMetaType<arsl::OwnerRegCard>("OwnerRegCard");
-    qRegisterMetaType<arsl::VehicleRegCard>("VehicleRegCard");
-    qRegisterMetaType<arsl::RepairRegCard>("RepairRegCard");
-    qRegisterMetaType<arsl::VehicleBrand>("VehicleBrand");
     qRegisterMetaType<arsl::UniversalRegCard>("UniversalRegCard");
+    qRegisterMetaType<arsl::RegCardUpdateReq>("RegCardUpdateReq");
+    qRegisterMetaType<arsl::RegCardDeleteReq>("RegCardDeleteReq");
 
     QApplication a(argc, argv);
 

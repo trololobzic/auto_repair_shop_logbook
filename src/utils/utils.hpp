@@ -1,8 +1,8 @@
 #pragma once
 #include <QtSql/QtSql>
 #include <QString>
-#include <type_traits>
 #include <boost/hana.hpp>
+#include "traits.hpp"
 
 namespace arsl::utils
 {
@@ -20,12 +20,12 @@ constexpr void compileError()
 template<typename T>
 constexpr auto getStructFiledsCount()
 {
-    quint64 count = 0;
+    auto count = 0u;
     boost::hana::for_each(boost::hana::accessors<T>(), [&](auto){ count++; });
     return count;
 }
 
-template<typename T, quint64 index>
+template<typename T, auto index>
 constexpr const char * getStructFieldName()
 {
     static_assert(index < getStructFiledsCount<T>());
@@ -100,16 +100,6 @@ struct BoolWithDescription : public QPair<bool, QString>
         return this->second;
     }
 };
-
-
-template <typename T, typename = std::void_t<>>
-struct has_size : std::false_type {};
-
-template <typename T>
-struct has_size<T, std::void_t<decltype(std::declval<T>().size())>> : std::true_type {};
-
-template <typename T>
-inline constexpr bool has_size_v = has_size<T>::value;
 
 template<class TStrings>
 QStringList toQStringList(TStrings && strings)

@@ -20,7 +20,7 @@ inline void DatabaseWorker::onInit()
 }
 
 template<class T>
-inline void DatabaseWorker::onViewContentReq(quint64 recommendedSelection)
+inline void DatabaseWorker::onViewContentReq(Id recommendedSelection)
 {
     QVector<T> viewContent;
     if (auto res = getViewContent(viewContent); !res)
@@ -88,6 +88,42 @@ inline void DatabaseWorker::onSaveNewItem(UniversalRegCard universalRegCard)
         }
     }, universalRegCard);
 }
+
+inline void DatabaseWorker::onDeleteItem(RegCardDeleteReq deleteReq)
+{
+    emit this->progressStarted(1);
+    auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
+
+    std::visit([this](const auto & request)
+    {
+        using ReqType = std::decay_t<decltype(request)>;
+        using RegCardType = typename ReqType::RegCard;
+        this->deleteRow<RegCardType>(request.id);
+
+        if constexpr (std::is_same_v<ReqType, VehicleBrandDeleteReq>)
+        {
+            onViewContentReq<VehicleBrandView>();
+        }
+    }, deleteReq);
+
+    onViewContentReq<OwnerView>();
+    onViewContentReq<VehicleView>();
+    onViewContentReq<RepairView>();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #if 0
 inline void DatabaseWorker::generateErrorReport()

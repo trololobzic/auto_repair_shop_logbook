@@ -127,8 +127,8 @@ public:
         }
 
         nextStep(++step);
-        quint64 vehicleTypesCount{};
-        getRowsCount<VehicleBrand, quint64>(vehicleTypesCount);
+        auto vehicleTypesCount = 0;
+        getRowsCount<VehicleBrand>(vehicleTypesCount);
         if (!vehicleTypesCount)
         {
             if (auto res = fillVehiclesTypes(); !res)
@@ -262,7 +262,7 @@ protected:
         QSqlQuery query(m_db);
         QStringList columnDefinitions;
 
-        quint64 fieldIdx{};
+        auto fieldIdx = 0;
         auto columnGenerator = [&](auto accessor)
         {
             constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
@@ -272,7 +272,7 @@ protected:
 
                 auto columnDefinition = QString("\"%1\" %2").arg(utils::toQString(fieldName), utils::toQString(getSqlType<FieldType>()));
                 const auto & columnsConstraints = T::columnsConstraints();
-                const quint64 columnsConstraintsSize = columnsConstraints.size();
+                const auto columnsConstraintsSize = columnsConstraints.size();
                 if (fieldIdx < columnsConstraintsSize)
                 {
                     columnDefinition += " " + columnsConstraints.at(fieldIdx++);
@@ -376,17 +376,7 @@ protected:
             else
             {
                 boundPlaceholderNames.append(":" + fieldNameStr);
-                const auto & placeholderRef = boundPlaceholderNames.last();
-
-                using FieldType = std::decay_t<decltype(fieldRef)>;
-                if constexpr (std::is_convertible_v<FieldType, quint64> && !std::is_arithmetic_v<FieldType>)
-                {
-                    query.bindValue(placeholderRef, static_cast<quint64>(fieldRef));
-                }
-                else
-                {
-                    query.bindValue(placeholderRef, fieldRef);
-                }
+                query.bindValue(boundPlaceholderNames.last(), makeQVariant(fieldRef));
             }
         };
 
@@ -436,11 +426,10 @@ protected:
             boundPlaceholderNames.append(":" + fieldNameStr);
             const auto & placeholderRef = boundPlaceholderNames.last();
 
-            if constexpr (fieldName == "id")                        { query.bindValue(placeholderRef, fieldRef); }
-            else if constexpr (utils::starts_with(fieldName, '_'))  { /*do nothing*/ }
+            if constexpr (utils::starts_with(fieldName, '_'))       { /*do nothing*/ }
             else if constexpr (fieldName == "dtsCreated")           { /*do nothing*/ }
             else if constexpr (fieldName == "dtsUpdated")           { /*do nothing*/ }
-            else                                                    { query.bindValue(placeholderRef, fieldRef); }
+            else                                                    { query.bindValue(placeholderRef, makeQVariant(fieldRef)); }
         };
         // Example
         // UPDATE %1 SET name=:name, phone=:phone, address=:address, description=:description, dts_update=datetime('now', 'localtime') WHERE id=:id;
@@ -479,26 +468,25 @@ protected:
         {
             const auto record = query.record();
 
-            boost::hana::for_each(boost::hana::accessors<decltype(row)>(), [&](auto accessor)
+            boost::hana::for_each(boost::hana::accessors<decltype(row)>(), [&](auto accessor){
+                constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+                auto & fieldRef = boost::hana::second(accessor)(row);
+                const auto nameIdx = record.indexOf(utils::toQString(fieldName));
+                if (nameIdx >= 0)
                 {
-                    constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
-                    auto & fieldRef = boost::hana::second(accessor)(row);
-                    const auto nameIdx = record.indexOf(utils::toQString(fieldName));
-                    if (nameIdx >= 0)
-                    {
-                        using FieldType = std::decay_t<decltype(fieldRef)>;
-                        fieldRef = query.value(nameIdx).template value<FieldType>();
-                    }
-                });
+                    using FieldType = std::decay_t<decltype(fieldRef)>;
+                    fieldRef = query.value(nameIdx).template value<FieldType>();
+                }
+            });
 
             return true;
         }
 
-        return {false, "Record not found"};
+        return {false, tr("Record not found")};
     }
 
     template<typename T>
-    utils::BoolWithDescription getRowsByFkId(quint64 fkId, QVector<T> & rows)
+    utils::BoolWithDescription getRowsByFkId(Id fkId, QVector<T> & rows)
     {
         QSqlQuery query(m_db);
         rows.clear();
@@ -524,17 +512,16 @@ protected:
         do
         {
             T row;
-            boost::hana::for_each(boost::hana::accessors<decltype(row)>(), [&](auto accessor)
+            boost::hana::for_each(boost::hana::accessors<decltype(row)>(), [&](auto accessor){
+                constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+                auto & fieldRef = boost::hana::second(accessor)(row);
+                const auto nameIdx = record.indexOf(utils::toQString(fieldName));
+                if (nameIdx >= 0)
                 {
-                    constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
-                    auto & fieldRef = boost::hana::second(accessor)(row);
-                    const auto nameIdx = record.indexOf(utils::toQString(fieldName));
-                    if (nameIdx >= 0)
-                    {
-                        using FieldType = std::decay_t<decltype(fieldRef)>;
-                        fieldRef = query.value(nameIdx).template value<FieldType>();
-                    }
-                });
+                    using FieldType = std::decay_t<decltype(fieldRef)>;
+                    fieldRef = query.value(nameIdx).template value<FieldType>();
+                }
+            });
 
             rows.push_back(std::move(row));
         }
@@ -544,7 +531,7 @@ protected:
     }
 
     template<typename T>
-    utils::BoolWithDescription deleteRow(quint64 id)
+    utils::BoolWithDescription deleteRow(Id id)
     {
         QSqlQuery query(m_db);
         const auto tableName = QVariant::fromValue(T::table()).toString();
@@ -754,6 +741,19 @@ private:
         {
             utils::compileError();
             return "";
+        }
+    }
+
+    template<typename T>
+    static auto makeQVariant(const T & value)
+    {
+        if constexpr (!std::is_arithmetic_v<T> && std::is_convertible_v<T, quint64>)
+        {
+            return QVariant::fromValue(static_cast<quint64>(value));
+        }
+        else
+        {
+            return QVariant::fromValue(value);
         }
     }
 

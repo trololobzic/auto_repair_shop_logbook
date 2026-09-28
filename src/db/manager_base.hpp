@@ -30,17 +30,9 @@ signals:
     //void dbError(QString report);
 
     void initFinished(utils::BoolWithDescription result);
-    void viewReadingFinished(ViewContentPtr view, quint64 recommendedSelection = 0);
+    void viewReadingFinished(ViewContentPtr view, Id recommendedSelection = 0);
     void savingNewItemRequested(UniversalRegCard regCardPtr);
-
-    // void getOwnersList();
-    // void ownersListReady(QVector<OwnerView> owners, qint64 recommendedSelection = 0);
-
-    // void saveNewOwner(OwnerRegCard owner);
-    // void saveEditedOwner(OwnerRegCard owner);
-    // void deleteOwner(quint64 id);
-    // void getOwnerRegCard(quint64 id);
-    // void ownerRegCardReady(OwnerRegCard owner);
+    void deleteItemRequested(RegCardDeleteReq regCardPtr);
 };
 
 inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
@@ -60,6 +52,7 @@ inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
     QObject::connect(m_worker.get(), &DatabaseWorker::viewReadingFinished, this, &DatabaseManagerBase::viewReadingFinished);
 
     QObject::connect(this, &DatabaseManagerBase::savingNewItemRequested, m_worker.get(), &DatabaseWorker::onSaveNewItem);
+    QObject::connect(this, &DatabaseManagerBase::deleteItemRequested, m_worker.get(), &DatabaseWorker::onDeleteItem);
 
     //owners
     // {

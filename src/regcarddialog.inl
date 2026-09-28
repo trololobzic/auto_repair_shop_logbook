@@ -141,7 +141,7 @@ void RegCardDialog<TRegCard, TGeometry>::saveAndAccept()
     using UserInputTypes = typename TRegCard::UserInputTypes;
     decltype(auto) displayOptions = m_regCard.displayOptions();
 
-    quint64 fieldIdx{};
+    auto fieldIdx = 0;
     boost::hana::for_each(boost::hana::accessors<RegCard>(), [&](const auto & accessor) {
         auto & fieldRef = boost::hana::second(accessor)(m_regCard);
         using FieldType = std::decay_t<decltype(fieldRef)>;
@@ -153,10 +153,6 @@ void RegCardDialog<TRegCard, TGeometry>::saveAndAccept()
         {
             QVariant widgetValue = widget->getFieldValue();
 
-            //if constexpr (std::is_same_v<FieldType, ChoiceItem>)
-            //{
-            //    fieldRef = arsl::ChoiceItem(widgetValue.value<quint64>());
-            //}
             if constexpr (std::is_convertible_v<FieldType, quint64> && !std::is_arithmetic_v<FieldType>)
             {
                 fieldRef = FieldType(widgetValue.value<quint64>());

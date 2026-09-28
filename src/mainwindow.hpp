@@ -41,10 +41,6 @@ protected:
     ReadOnlyTableWidget * m_repairsTable = nullptr;
     ReadOnlyTableWidget * m_brandsTable = nullptr;
 
-    //QMenu * m_newItemMenu = nullptr;
-
-
-
 public:
     MainWindowImpl(QWidget * parent = nullptr);
     virtual ~MainWindowImpl();
@@ -87,6 +83,18 @@ class MainWindow :  public MainWindowImpl,
     using ProgressBar = ProgressBarBase;
     using ColorTheme = ColorThemeBase;
 
+    template<typename TView, typename TReq>
+    struct TabConfig
+    {
+        using ViewType = TView;
+        using ReqType = TReq;
+
+        QWidget * tabWidget;
+        QString title;
+        QString questionText;
+        QString warningText;
+    };
+
     void openSearchDialog() override;
     void openNewItemDialog() override;
     void openEditItemDialog() override;
@@ -102,7 +110,7 @@ class MainWindow :  public MainWindowImpl,
     void disableUi() override;
     void enableUi() override;
 
-    void fillView(ViewContentPtr viewPtr, quint64 recommendedSelection = 0);
+    void fillView(ViewContentPtr viewPtr, Id recommendedSelection = 0);
 
     SearchDialog<TConfig, TProperties> * m_searchDialog = nullptr;
     TConfig & m_cfg;

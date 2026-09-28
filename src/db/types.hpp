@@ -12,21 +12,24 @@
 namespace arsl
 {
 
+using Size = quint64;
+using Id = Size;
+
 struct ChoiceItem
 {
-    using Variants = QVector<QPair<quint64, QString>>;
+    using Variants = QVector<QPair<Size, QString>>;
 
     ChoiceItem() = default;
-    ChoiceItem(quint64 choice) :
+    ChoiceItem(Size choice) :
         choice(choice)
     {}
 
-    operator quint64() const
+    operator Size() const
     {
         return choice;
     }
 
-    quint64 choice{};
+    Size choice{};
     Variants variants;
 };
 
@@ -34,8 +37,8 @@ struct ChoiceItem
 struct AttachmentItem
 {
     BOOST_HANA_DEFINE_STRUCT(AttachmentItem,
-        (quint64,      id),
-        (quint64,      fkId),
+        (Id,           id),
+        (Id,           fkId),
         (QString,      fileName),
         (QString,      description),
         (QByteArray,   data)
@@ -134,7 +137,7 @@ struct OwnerRegCard : public RegCardBase
 
 public:
     BOOST_HANA_DEFINE_STRUCT(OwnerRegCard,
-        (quint64,      id),
+        (Id,           id),
         (QString,      name),
         (QString,      phone),
         (QString,      address),
@@ -204,7 +207,7 @@ struct VehicleRegCard : public RegCardBase
 
 public:
     BOOST_HANA_DEFINE_STRUCT(VehicleRegCard,
-        (quint64,      id),
+        (Id,           id),
         (ChoiceItem,   ownerId),
         (ChoiceItem,   brandId),
         (QString,      model),
@@ -286,9 +289,9 @@ struct RepairRegCard : public RegCardBase
 
 public:
     BOOST_HANA_DEFINE_STRUCT(RepairRegCard,
-        (quint64,      id),
+        (Id,           id),
         (ChoiceItem,   vehicleId),
-        (quint64,      mileage),
+        (Size,         mileage),
         (QString,      shortDescription),
         (QString,      fullDescription),
         (QString,      dtsCreated),
@@ -361,7 +364,7 @@ struct VehicleBrand : public RegCardBase
 
 public:
     BOOST_HANA_DEFINE_STRUCT(VehicleBrand,
-        (quint64,      id),
+        (Id,           id),
         (QString,      name),
         (bool,         userType)
     );
@@ -432,13 +435,13 @@ struct OwnerView
 
 public:
     BOOST_HANA_DEFINE_STRUCT(OwnerView,
-        (quint64,      id),
+        (Id,           id),
         (QString,      name),
         (QString,      phone),
         (QString,      address),
-        (quint64,      attachmentsCount),
-        (quint64,      vehiclesCount),
-        (quint64,      repairsCount),
+        (Size,         attachmentsCount),
+        (Size,         vehiclesCount),
+        (Size,         repairsCount),
         (QString,      dtsCreated),
         (QString,      dtsUpdated)
     );
@@ -513,14 +516,14 @@ struct VehicleView
 
 public:
     BOOST_HANA_DEFINE_STRUCT(VehicleView,
-        (quint64,      id),
+        (Id,           id),
         (QString,      brand),
         (QString,      model),
         (QString,      color),
         (QString,      regNumber),
         (QString,      ownerInfo),
-        (quint64,      attachmentsCount),
-        (quint64,      repairsCount),
+        (Size,         attachmentsCount),
+        (Size,         repairsCount),
         (QString,      dtsCreated),
         (QString,      dtsUpdated)
     );
@@ -601,12 +604,12 @@ struct RepairView
 
 public:
     BOOST_HANA_DEFINE_STRUCT(RepairView,
-        (quint64,      id),
+        (Id,           id),
         (QString,      vehicleInfo),
         (QString,      ownerInfo),
         (QString,      mileage),
         (QString,      shortDescription),
-        (quint64,      attachmentsCount),
+        (Size,         attachmentsCount),
         (QString,      dtsCreated),
         (QString,      dtsUpdated)
     );
@@ -679,24 +682,42 @@ public:
     }
 };
 
+template<typename TRegCard>
+struct RegCardUpdateReqBase
+{
+    using RegCard = TRegCard;
+    Id id;
+};
+using OwnerRegCardUpdateReq = RegCardUpdateReqBase<OwnerRegCard>;
+using VehicleRegCardUpdateReq = RegCardUpdateReqBase<VehicleRegCard>;
+using RepairRegCardUpdateReq = RegCardUpdateReqBase<RepairRegCard>;
+using VehicleBrandUpdateReq = RegCardUpdateReqBase<VehicleBrand>;
+
+template<typename TRegCard>
+struct RegCardDeleteReqBase
+{
+    using RegCard = TRegCard;
+    Id id;
+};
+using OwnerRegCardDeleteReq = RegCardDeleteReqBase<OwnerRegCard>;
+using VehicleRegCardDeleteReq = RegCardDeleteReqBase<VehicleRegCard>;
+using RepairRegCardDeleteReq = RegCardDeleteReqBase<RepairRegCard>;
+using VehicleBrandDeleteReq = RegCardDeleteReqBase<VehicleBrand>;
+
+
 using UniversalRegCard = std::variant<OwnerRegCard, VehicleRegCard, RepairRegCard, VehicleBrand>;
-//using UniversalRegCardPtr = std::shared_ptr<const UniversalRegCard>;
+using RegCardUpdateReq = std::variant<OwnerRegCardUpdateReq, VehicleRegCardUpdateReq, RepairRegCardUpdateReq, VehicleBrandUpdateReq>;
+using RegCardDeleteReq = std::variant<OwnerRegCardDeleteReq, VehicleRegCardDeleteReq, RepairRegCardDeleteReq, VehicleBrandDeleteReq>;
 using ViewContent = std::variant<QVector<OwnerView>, QVector<VehicleView>, QVector<RepairView>, QVector<VehicleBrandView>>;
 using ViewContentPtr = std::shared_ptr<const ViewContent>;
 
 }
 
 // Declaration of custom types for using its in qt signal-slots system
-Q_DECLARE_METATYPE(arsl::ChoiceItem);
-Q_DECLARE_METATYPE(arsl::OwnerRegCard);
-Q_DECLARE_METATYPE(arsl::VehicleRegCard);
-Q_DECLARE_METATYPE(arsl::RepairRegCard);
-Q_DECLARE_METATYPE(arsl::VehicleBrand);
-Q_DECLARE_METATYPE(arsl::UniversalRegCard);
-//Q_DECLARE_METATYPE(arsl::OwnerView);
-//Q_DECLARE_METATYPE(arsl::VehicleView);
-//Q_DECLARE_METATYPE(arsl::RepairView);
-Q_DECLARE_METATYPE(arsl::AttachmentItem)
+Q_DECLARE_METATYPE(arsl::ChoiceItem)
+Q_DECLARE_METATYPE(arsl::UniversalRegCard)
+Q_DECLARE_METATYPE(arsl::RegCardUpdateReq)
+Q_DECLARE_METATYPE(arsl::RegCardDeleteReq)
 Q_DECLARE_METATYPE(arsl::OwnerAttachments)
 Q_DECLARE_METATYPE(arsl::VehicleAttachments)
 Q_DECLARE_METATYPE(arsl::RepairAttachments)
