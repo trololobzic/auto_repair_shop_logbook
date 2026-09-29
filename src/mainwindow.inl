@@ -114,17 +114,6 @@ inline void MainWindowImpl::onTabChanged(int tab)
     //TODO
     qDebug() << "Tab changed to " << tab;
 }
-/*
-inline void MainWindowImpl::on_pushButtonFind_clicked()
-{
-    openSearchDialog();
-}
-
-inline void MainWindowImpl::on_pushButtonFilter_clicked()
-{
-    //TODO
-}
-*/
 
 template<class TConfig, class TProperties>
 inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties & details) :

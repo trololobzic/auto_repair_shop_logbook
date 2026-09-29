@@ -296,7 +296,7 @@ public:
         (QString,      fullDescription),
         (QString,      dtsCreated),
         (QString,      dtsUpdated),
-        (VehicleAttachments,  _attachments)
+        (RepairAttachments,  _attachments)
     );
 
     RepairRegCard() :

@@ -223,39 +223,6 @@ protected:
         return true;
     }
 
-    //TODO : refactoring
-    /*
-    template<typename T>
-    auto getViewContent()
-    {
-        QSqlQuery query(m_db);
-        constexpr Views view = getViewType<T>();
-        QVector<T> content;
-        if (query.exec(QString("SELECT * from %1;").arg(QVariant::fromValue(view).toString())))
-        {
-            while(query.next())
-            {
-                const auto record = query.record();
-                T item;
-                boost::hana::for_each(boost::hana::accessors<decltype(item)>(),
-                                        [&](auto accessor){
-                                            constexpr auto fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
-                                            const auto queryResponse = query.value(record.indexOf(fieldName));
-                                            auto & fieldRef = boost::hana::second(accessor)(item);
-                                            fieldRef =  queryResponse.template value<std::decay_t<decltype(fieldRef)>>();
-                                        });
-
-                content.push_back(std::move(item));
-            }
-        }
-        else
-        {
-            //qDebug() << utils::getLastExecutedQuery(query) << " " << query.lastError().text();
-        }
-        return content;
-    }
-    */
-
     template<typename T>
     utils::BoolWithDescription createTable()
     {
@@ -590,29 +557,27 @@ private:
 
     static QString getLastExecutedQuery(const QSqlQuery & query)
     {
-        QString sql = query.executedQuery();
-        int nbBindValues = query.boundValues().size();
-
-        for(int i = 0, j = 0; j < nbBindValues;)
+        auto lastRequest = query.executedQuery();
+        const auto * driver = query.driver();
+        if (!driver)
         {
-            int s = sql.indexOf(QLatin1Char('\''), i);
-            i = sql.indexOf(QLatin1Char('?'), i);
-            if (i < 1)
-            {
-                break;
-            }
+            return lastRequest;
+        }
 
-            if(s < i && s > 0)
+        const QVariantList bindValues = query.boundValues().values();
+
+        // if request uses named placeholders (:name, :id)
+        if (lastRequest.contains(QLatin1Char(':')))
+        {
+            const QVariantMap bindingMap = query.boundValues();
+            QStringList keys = bindingMap.keys();
+
+            // sort keys by length because key ":id_long" can brake key ":id"
+            std::sort(keys.begin(), keys.end(), [](const auto & a, const auto & b){ return a.length() > b.length(); });
+
+            for (const auto & key : keys)
             {
-                i = sql.indexOf(QLatin1Char('\''), s + 1) + 1;
-                if(i < 2)
-                {
-                    break;
-                }
-            }
-            else
-            {
-                const QVariant &var = query.boundValue(j);
+                QVariant var = bindingMap.value(key);
                 QSqlField field(QLatin1String(""), var.type());
                 if (var.isNull())
                 {
@@ -622,14 +587,36 @@ private:
                 {
                     field.setValue(var);
                 }
-                QString formatV = query.driver()->formatValue(field);
-                sql.replace(i, 1, formatV);
-                i += formatV.length();
-                ++j;
+
+                lastRequest.replace(key, driver->formatValue(field));
+            }
+        }
+        // if request uses position placeholders (?)
+        else if (lastRequest.contains(QLatin1Char('?')))
+        {
+            for (const auto & var : bindValues)
+            {
+                const auto placeholderPos = lastRequest.indexOf(QLatin1Char('?'));
+                if (placeholderPos == -1)
+                {
+                    break;
+                }
+
+                QSqlField field(QLatin1String(""), var.type());
+                if (var.isNull())
+                {
+                    field.clear();
+                }
+                else
+                {
+                    field.setValue(var);
+                }
+
+                lastRequest.replace(placeholderPos, 1, driver->formatValue(field));
             }
         }
 
-        return sql;
+        return lastRequest;
     }
 
     inline utils::BoolWithDescription checkDbVersion()
