@@ -46,7 +46,7 @@ inline void DatabaseWorker::onSaveNewItem(UniversalRegCard universalRegCard)
         boost::hana::for_each(boost::hana::accessors<std::decay_t<decltype(regCard)>>(), [&](const auto & accessor) {
             constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(decltype(accessor){}));
             auto & fieldRef = boost::hana::second(accessor)(regCard);
-            if constexpr (utils::starts_with(fieldName, "_"))
+            if constexpr (utils::startsWith(fieldName, "_"))
             {
                 for (auto & derivedRow : fieldRef)
                 {
@@ -87,6 +87,48 @@ inline void DatabaseWorker::onSaveNewItem(UniversalRegCard universalRegCard)
             onViewContentReq<RepairView>(regCard.id);
         }
     }, universalRegCard);
+}
+
+inline void DatabaseWorker::onEditItem(RegCardEditReq editReq)
+try
+{
+    emit this->progressStarted(2);
+    auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
+
+    std::visit([this](const auto & request)
+    {
+        using ReqType = std::decay_t<decltype(request)>;
+        using RegCardType = typename ReqType::RegCard;
+
+        RegCardType regCard{};
+        regCard.id = request.id;
+
+        if (const auto res = this->getRowById(regCard); !res)
+        {
+            throw res;
+        }
+
+        emit this->progressValueChanged(1);
+
+        boost::hana::for_each(boost::hana::accessors<RegCardType>(), [&](auto accessor){
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+            auto & fieldRef = boost::hana::second(accessor)(regCard);
+            if constexpr (utils::startsWith(fieldName, '_'))
+            {
+                if (const auto res = this->getRowsByFkId(regCard.id, fieldRef); !res)
+                {
+                    throw res;
+                }
+            }
+        });
+
+        //TODO: send signal
+
+    }, editReq);
+}
+catch (const utils::BoolWithDescription & res)
+{
+    emit this->errorOccured(std::move(res.description()));
 }
 
 inline void DatabaseWorker::onDeleteItem(RegCardDeleteReq deleteReq)

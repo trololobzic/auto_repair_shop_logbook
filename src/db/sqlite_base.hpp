@@ -266,7 +266,7 @@ protected:
         auto columnGenerator = [&](auto accessor)
         {
             constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
-            if constexpr (!utils::starts_with(fieldName, '_'))
+            if constexpr (!utils::startsWith(fieldName, '_'))
             {
                 using FieldType = std::decay_t<decltype(boost::hana::second(accessor)(std::declval<T>()))>;
 
@@ -357,7 +357,7 @@ protected:
             const auto fieldNameStr = utils::toQString(fieldName);
 
             if constexpr (fieldName == "id")                        { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("null"); }
-            else if constexpr (utils::starts_with(fieldName, '_'))  { /*do nothing*/ }
+            else if constexpr (utils::startsWith(fieldName, '_'))   { /*do nothing*/ }
             else if constexpr (fieldName == "dtsCreated")           { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
             else if constexpr (fieldName == "dtsUpdated")           { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append("datetime('now', 'localtime')"); }
             else                                                    { fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append(":" + fieldNameStr); }
@@ -370,7 +370,7 @@ protected:
             const auto fieldNameStr = utils::toQString(fieldName);
 
             if constexpr (fieldName == "id")                        { /*do nothing*/ }
-            else if constexpr (utils::starts_with(fieldName, '_'))  { /*do nothing*/ }
+            else if constexpr (utils::startsWith(fieldName, '_'))   { /*do nothing*/ }
             else if constexpr (fieldName == "dtsCreated")           { /*do nothing*/ }
             else if constexpr (fieldName == "dtsUpdated")           { /*do nothing*/ }
             else
@@ -411,7 +411,7 @@ protected:
             const auto fieldNameStr = utils::toQString(fieldName);
 
             if constexpr (fieldName == "id")                        { /*do nothing*/ }
-            else if constexpr (utils::starts_with(fieldName, '_'))  { /*do nothing*/ }
+            else if constexpr (utils::startsWith(fieldName, '_'))   { /*do nothing*/ }
             else if constexpr (fieldName == "dtsCreated")           { /*do nothing*/ }
             else if constexpr (fieldName == "dtsUpdated")           { fieldNames.append(QString("\"%1\"=datetime('now', 'localtime')").arg(fieldNameStr)); }
             else                                                    { fieldNames.append(QString("\"%1\"=:%1").arg(fieldNameStr)); }
@@ -426,7 +426,7 @@ protected:
             boundPlaceholderNames.append(":" + fieldNameStr);
             const auto & placeholderRef = boundPlaceholderNames.last();
 
-            if constexpr (utils::starts_with(fieldName, '_'))       { /*do nothing*/ }
+            if constexpr (utils::startsWith(fieldName, '_'))        { /*do nothing*/ }
             else if constexpr (fieldName == "dtsCreated")           { /*do nothing*/ }
             else if constexpr (fieldName == "dtsUpdated")           { /*do nothing*/ }
             else                                                    { query.bindValue(placeholderRef, makeQVariant(fieldRef)); }
@@ -468,13 +468,13 @@ protected:
         {
             const auto record = query.record();
 
-            boost::hana::for_each(boost::hana::accessors<decltype(row)>(), [&](auto accessor){
+            boost::hana::for_each(boost::hana::accessors<T>(), [&](auto accessor){
                 constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
                 auto & fieldRef = boost::hana::second(accessor)(row);
                 const auto nameIdx = record.indexOf(utils::toQString(fieldName));
+                using FieldType = std::decay_t<decltype(fieldRef)>;
                 if (nameIdx >= 0)
                 {
-                    using FieldType = std::decay_t<decltype(fieldRef)>;
                     fieldRef = query.value(nameIdx).template value<FieldType>();
                 }
             });

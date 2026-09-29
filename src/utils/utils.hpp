@@ -131,12 +131,12 @@ inline QString toQString(std::string_view view)
     return QString::fromUtf8(view.data(), view.size());
 }
 
-constexpr bool starts_with(std::string_view sv, std::string_view prefix) noexcept
+constexpr bool startsWith(std::string_view sv, std::string_view prefix) noexcept
 {
     return sv.rfind(prefix, 0) == 0;
 }
 
-constexpr bool starts_with(std::string_view sv, char ch) noexcept
+constexpr bool startsWith(std::string_view sv, char ch) noexcept
 {
     return !sv.empty() && sv[0] == ch;
 }

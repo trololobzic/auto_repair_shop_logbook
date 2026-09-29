@@ -27,12 +27,13 @@ signals:
     void progressValueChanged(int);
     void progressFinished();
 
-    //void dbError(QString report);
+    void errorOccured(QString report);
 
     void initFinished(utils::BoolWithDescription result);
     void viewReadingFinished(ViewContentPtr view, Id recommendedSelection = 0);
     void savingNewItemRequested(UniversalRegCard regCardPtr);
     void deleteItemRequested(RegCardDeleteReq regCardPtr);
+    void editItemRequested(RegCardEditReq regCardPtr);
 };
 
 inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
@@ -44,7 +45,7 @@ inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
     QObject::connect(m_worker.get(), &DatabaseWorker::progressValueChanged, this, &DatabaseManagerBase::progressValueChanged);
     QObject::connect(m_worker.get(), &DatabaseWorker::progressFinished, this, &DatabaseManagerBase::progressFinished);
 
-    //QObject::connect(m_worker.get(), &DatabaseWorker::dbError, this, &DatabaseManagerBase::dbError);
+    QObject::connect(m_worker.get(), &DatabaseWorker::errorOccured, this, &DatabaseManagerBase::errorOccured);
 
     QObject::connect(m_thread, &QThread::started, m_worker.get(), &DatabaseWorker::onInit);
     QObject::connect(m_worker.get(), &DatabaseWorker::initFinished, this, &DatabaseManagerBase::initFinished);
@@ -53,6 +54,7 @@ inline DatabaseManagerBase::DatabaseManagerBase(const QString & dbPath)
 
     QObject::connect(this, &DatabaseManagerBase::savingNewItemRequested, m_worker.get(), &DatabaseWorker::onSaveNewItem);
     QObject::connect(this, &DatabaseManagerBase::deleteItemRequested, m_worker.get(), &DatabaseWorker::onDeleteItem);
+    QObject::connect(this, &DatabaseManagerBase::editItemRequested, m_worker.get(), &DatabaseWorker::onEditItem);
 
     //owners
     // {

@@ -16,19 +16,17 @@ inline MainWindowImpl::MainWindowImpl(QWidget *parent)
     putTableOnTab<VehicleBrandView>(m_ui->tabBrands);
 
 
-    connect(m_ui->tabWidget, &QTabWidget::currentChanged, this, &MainWindowImpl::onTabChanged );
-    //connect(m_ui->pushButtonNew, &QPushButton::clicked, [this]{ this->openNewItemDialog(); });
-    connect(m_ui->pushButtonNew, &QPushButton::clicked, this, &MainWindowImpl::openNewItemDialog);
-    connect(m_ui->pushButtonOpen, &QPushButton::clicked, [this]{ this->openEditItemDialog(); });
-    connect(m_ui->pushButtonRemove, &QPushButton::clicked, [this]{ this->deleteItem(); });
-    connect(m_ui->pushButtonFind, &QPushButton::clicked, [this]{ this->openSearchDialog(); });
-    connect(m_ui->pushButtonParent, &QPushButton::clicked, [this]{ /*TODO*/});
+    connect(m_ui->tabWidget,        &QTabWidget::currentChanged,    this, &MainWindowImpl::onTabChanged );
+    connect(m_ui->pushButtonNew,    &QPushButton::clicked,          this, &MainWindowImpl::openNewItemDialog);
+    connect(m_ui->pushButtonOpen,   &QPushButton::clicked,          this, &MainWindowImpl::openEditItemDialog);
+    connect(m_ui->pushButtonRemove, &QPushButton::clicked,          this, &MainWindowImpl::deleteItem);
+    connect(m_ui->pushButtonFind,   &QPushButton::clicked,          this, &MainWindowImpl::openSearchDialog);
+    connect(m_ui->pushButtonParent, &QPushButton::clicked,          [this]{ /*TODO*/});
 
-
-    connect(m_ownersTable, &QTableWidget::doubleClicked, [this]{ this->openEditItemDialog(); });
-
-    //m_newItemMenu = new QMenu(m_ui->pushButtonNew);
-    //m_ui->pushButtonNew->setMenu(m_newItemMenu);
+    connect(this->m_ownersTable,    &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
+    connect(this->m_vehiclesTable,  &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
+    connect(this->m_repairsTable,   &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
+    connect(this->m_brandsTable,    &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
 }
 
 inline MainWindowImpl::~MainWindowImpl()
@@ -163,10 +161,10 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
     QObject::connect(this, &DatabaseManagerBase::progressValueChanged, [this](int currentStep){ ProgressBarBase::progress(currentStep); });
     QObject::connect(this, &DatabaseManagerBase::progressFinished, [this]{ ProgressBarBase::finish(); });
 
-    // QObject::connect(this, &DatabaseManagerBase::dbError, [this](auto report)
-    //                                                             {
-    //                                                                 Modals::critical(QWidget::tr("Database query error"), report, this);
-    //                                                             });
+    QObject::connect(this, &DatabaseManagerBase::errorOccured, [this](auto report)
+                                                                {
+                                                                    Modals::critical(QWidget::tr("Database query error"), report, this);
+                                                                });
 
     // QObject::connect(this, &DatabaseManagerBase::initFinished, [this](auto res)
     //                                                             {
@@ -194,6 +192,7 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
     registerUiElement(m_ui->pushButtonOpen);
     registerUiElement(m_ui->pushButtonFind);
     registerUiElement(m_ui->pushButtonFilter);
+    registerUiElement(m_ui->pushButtonParent);
     registerUiElement(m_ui->pushButtonRemove);
 }
 
@@ -336,83 +335,40 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::openEditItemDialog()
 {
-    //TODO
-    if (const auto id = m_ownersTable->getIdInSelectedRow(); id)
-    {
-        //emit this->getOwnerRegCard(id);
-    }
-}
+    RegCardEditReq editRequest;
+    Id id{};
 
-#if 0
-template<class TConfig, class TProperties>
-inline void MainWindow<TConfig, TProperties>::deleteItem()
-{
     if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
     {
-        if (const auto id = getTablePtr<OwnerView>()->getIdInSelectedRow(); id)
-        {
-            if (Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(
-                QObject::tr("Delete owner's registration card"), QObject::tr("Are you sure you want to delete this vehicle registration card? All associated vehicle cards will also be deleted."), this) == Modals::AnswerOptions::Yes)
-            {
-                emit this->deleteItemRequested(OwnerRegCardDeleteReq{id});
-            }
-
-            return;
-        }
-
-        Modals::warning(QObject::tr("Delete owner's registration card"), QObject::tr("No selected owner registration card found"), this);
+        id = getTablePtr<OwnerView>()->getIdInSelectedRow();
+        editRequest = OwnerRegCardEditReq{id};
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+    {
+        id = getTablePtr<VehicleView>()->getIdInSelectedRow();
+        editRequest = VehicleRegCardEditReq{id};
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
+    {
+        id = getTablePtr<RepairView>()->getIdInSelectedRow();
+        editRequest = RepairRegCardEditReq{id};
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabBrands)
+    {
+        //TODO: check if brand is usertype
+        id = getTablePtr<VehicleBrandView>()->getIdInSelectedRow();
+        editRequest = VehicleBrandEditReq{id};
+    }
+    else
+    {
         return;
     }
 
-    if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+    if (id)
     {
-        if (const auto id = getTablePtr<VehicleView>()->getIdInSelectedRow(); id)
-        {
-            if (Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(
-                QObject::tr("Delete vehicle registration card"), QObject::tr("Are you sure you want to delete this vehicle registration card? All associated repair cards will also be deleted."), this) == Modals::AnswerOptions::Yes)
-            {
-                emit this->deleteItemRequested(VehicleRegCardDeleteReq{id});
-            }
-            return;
-        }
-
-        Modals::warning(QObject::tr("Delete vehicle registration card"), QObject::tr("No selected vehicle registration card found"), this);
-        return;
-    }
-
-    if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
-    {
-        if (const auto id = getTablePtr<RepairView>()->getIdInSelectedRow(); id)
-        {
-            if (Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(
-                QObject::tr("Delete repair registration card"), QObject::tr("Are you sure you want to delete this repair registration card?"), this) == Modals::AnswerOptions::Yes)
-            {
-                emit this->deleteItemRequested(RepairRegCardDeleteReq{id});
-            }
-            return;
-        }
-
-        Modals::warning(QObject::tr("Delete repair registration card"), QObject::tr("No selected repair registration card found"), this);
-        return;
-    }
-
-    if (m_ui->tabWidget->currentWidget() == m_ui->tabBrands)
-    {
-        if (const auto id = getTablePtr<VehicleBrandView>()->getIdInSelectedRow(); id)
-        {
-            if (Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(
-                QObject::tr("Delete vehicle brand registration card"), QObject::tr("Are you sure you want to delete this vehicle brand registration card?"), this) == Modals::AnswerOptions::Yes)
-            {
-                emit this->deleteItemRequested(VehicleBrandDeleteReq{id});
-            }
-            return;
-        }
-
-        Modals::warning(QObject::tr("Delete vehicle brand registration card"), QObject::tr("No selected vehicle brand registration card found"), this);
-        return;
+        emit this->editItemRequested(editRequest);
     }
 }
-#endif
 
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::deleteItem()
@@ -445,9 +401,10 @@ inline void MainWindow<TConfig, TProperties>::deleteItem()
     );
 
     const auto * currentTab = m_ui->tabWidget->currentWidget();
-    std::apply([&](const auto &... item) {
-        auto tryProcess = [&](const auto& tab){
-            if (currentTab != tab.tabWidget) {
+    std::apply([&](const auto &... item){
+        auto tryProcess = [&](const auto & tab){
+            if (currentTab != tab.tabWidget)
+            {
                 return false;
             }
             using ConfigType = std::decay_t<decltype(tab)>;

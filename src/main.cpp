@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
     qRegisterMetaType<arsl::RepairAttachments>("RepairAttachments");
     qRegisterMetaType<arsl::ViewContentPtr>("ViewContentPtr");
     qRegisterMetaType<arsl::UniversalRegCard>("UniversalRegCard");
-    qRegisterMetaType<arsl::RegCardUpdateReq>("RegCardUpdateReq");
+    qRegisterMetaType<arsl::RegCardEditReq>("RegCardEditReq");
     qRegisterMetaType<arsl::RegCardDeleteReq>("RegCardDeleteReq");
 
     QApplication a(argc, argv);

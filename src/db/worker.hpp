@@ -41,6 +41,7 @@ private:
 public slots:
     void onInit();
     void onSaveNewItem(UniversalRegCard regCard);
+    void onEditItem(RegCardEditReq editReq);
     void onDeleteItem(RegCardDeleteReq deleteReq);
 
 signals:
@@ -50,6 +51,7 @@ signals:
 
     void initFinished(utils::BoolWithDescription result);
     void viewReadingFinished(ViewContentPtr view, Id recommendedSelection = 0);
+    void regCardReadingFinished(); //TODO
 
     void errorOccured(QString report);
 };

@@ -683,15 +683,15 @@ public:
 };
 
 template<typename TRegCard>
-struct RegCardUpdateReqBase
+struct RegCardEditReqBase
 {
     using RegCard = TRegCard;
     Id id;
 };
-using OwnerRegCardUpdateReq = RegCardUpdateReqBase<OwnerRegCard>;
-using VehicleRegCardUpdateReq = RegCardUpdateReqBase<VehicleRegCard>;
-using RepairRegCardUpdateReq = RegCardUpdateReqBase<RepairRegCard>;
-using VehicleBrandUpdateReq = RegCardUpdateReqBase<VehicleBrand>;
+using OwnerRegCardEditReq = RegCardEditReqBase<OwnerRegCard>;
+using VehicleRegCardEditReq = RegCardEditReqBase<VehicleRegCard>;
+using RepairRegCardEditReq = RegCardEditReqBase<RepairRegCard>;
+using VehicleBrandEditReq = RegCardEditReqBase<VehicleBrand>;
 
 template<typename TRegCard>
 struct RegCardDeleteReqBase
@@ -706,7 +706,7 @@ using VehicleBrandDeleteReq = RegCardDeleteReqBase<VehicleBrand>;
 
 
 using UniversalRegCard = std::variant<OwnerRegCard, VehicleRegCard, RepairRegCard, VehicleBrand>;
-using RegCardUpdateReq = std::variant<OwnerRegCardUpdateReq, VehicleRegCardUpdateReq, RepairRegCardUpdateReq, VehicleBrandUpdateReq>;
+using RegCardEditReq = std::variant<OwnerRegCardEditReq, VehicleRegCardEditReq, RepairRegCardEditReq, VehicleBrandEditReq>;
 using RegCardDeleteReq = std::variant<OwnerRegCardDeleteReq, VehicleRegCardDeleteReq, RepairRegCardDeleteReq, VehicleBrandDeleteReq>;
 using ViewContent = std::variant<QVector<OwnerView>, QVector<VehicleView>, QVector<RepairView>, QVector<VehicleBrandView>>;
 using ViewContentPtr = std::shared_ptr<const ViewContent>;
@@ -716,7 +716,7 @@ using ViewContentPtr = std::shared_ptr<const ViewContent>;
 // Declaration of custom types for using its in qt signal-slots system
 Q_DECLARE_METATYPE(arsl::ChoiceItem)
 Q_DECLARE_METATYPE(arsl::UniversalRegCard)
-Q_DECLARE_METATYPE(arsl::RegCardUpdateReq)
+Q_DECLARE_METATYPE(arsl::RegCardEditReq)
 Q_DECLARE_METATYPE(arsl::RegCardDeleteReq)
 Q_DECLARE_METATYPE(arsl::OwnerAttachments)
 Q_DECLARE_METATYPE(arsl::VehicleAttachments)

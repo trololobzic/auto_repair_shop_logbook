@@ -59,7 +59,6 @@ private:
     template<typename ViewType>
     void putTableOnTab(QWidget *& tab);
 
-
 private slots:
     //void on_pushButtonFind_clicked();
     //void on_pushButtonFilter_clicked();
