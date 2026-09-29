@@ -5,7 +5,7 @@
 #include <QPalette>
 #include <QColor>
 #include <iostream>
-#include "base/color_theme_base.hpp"
+#include "common/color_theme.hpp"
 
 class ColorThemeTests : public QObject
 {
@@ -14,7 +14,7 @@ class ColorThemeTests : public QObject
 private slots:
     void initTestCase()
     {
-        m_themeBase = new arsl::ColorThemeBase();
+        m_themeBase = new arsl::ColorTheme();
 
         QVERIFY(qApp != nullptr);
         qApp->setStyle(QStyleFactory::create("Fusion"));
@@ -67,7 +67,7 @@ private slots:
     }
 
 private:
-    arsl::ColorThemeBase* m_themeBase;
+    arsl::ColorTheme* m_themeBase;
 };
 
 QTEST_MAIN(ColorThemeTests)

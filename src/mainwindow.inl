@@ -34,9 +34,9 @@ inline MainWindowImpl::~MainWindowImpl()
     delete m_ui;
 }
 
-inline void MainWindowImpl::closeEvent(QCloseEvent *event)
+inline void MainWindowImpl::closeEvent(QCloseEvent * event)
 {
-    if (Modals::question<Modals::AnswerOptions::Yes, Modals::AnswerOptions::No>(tr("Closing logbook"), tr("Are you sure you want to close the application?"), this) ==
+    if (Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(tr("Closing logbook"), tr("Are you sure you want to close the application?"), this) ==
             Modals::AnswerOptions::Yes)
     {
         event->accept();
@@ -128,9 +128,11 @@ inline void MainWindowImpl::on_pushButtonFilter_clicked()
 
 template<class TConfig, class TProperties>
 inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties & details) :
-    DatabaseManagerBase(cfg.dbPath),
     m_cfg(cfg),
-    m_properties(details)
+    m_properties(details),
+    m_progressBar(this),
+    m_db(cfg.dbPath)
+
 {
     const QRect & geometry = m_properties.mainWindowGeometry;
     if (geometry != QRect())
@@ -156,17 +158,21 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
             break;
     }
 
-    ProgressBar::init(this);
-    QObject::connect(this, &DatabaseManagerBase::progressStarted, [this](int totalSteps){ ProgressBarBase::start(totalSteps); });
-    QObject::connect(this, &DatabaseManagerBase::progressValueChanged, [this](int currentStep){ ProgressBarBase::progress(currentStep); });
-    QObject::connect(this, &DatabaseManagerBase::progressFinished, [this]{ ProgressBarBase::finish(); });
+    //ProgressBar::init(this);
+    QObject::connect(&m_db, &DatabaseManager::progressStarted, &m_progressBar, &ProgressBar::start);
+    QObject::connect(&m_db, &DatabaseManager::progressValueChanged, &m_progressBar, &ProgressBar::progress);
+    QObject::connect(&m_db, &DatabaseManager::progressFinished, &m_progressBar, &ProgressBar::finish);
 
-    QObject::connect(this, &DatabaseManagerBase::errorOccured, [this](auto report)
+    QObject::connect(&m_progressBar, &ProgressBar::disableUi, this,  &MainWindow::disableUi);
+    QObject::connect(&m_progressBar, &ProgressBar::enableUi, this, &MainWindow::enableUi);
+
+    QObject::connect(&m_db, &DatabaseManager::errorOccured, [this](auto report)
                                                                 {
+                                                                    //TODO
                                                                     Modals::critical(QWidget::tr("Database query error"), report, this);
                                                                 });
 
-    // QObject::connect(this, &DatabaseManagerBase::initFinished, [this](auto res)
+    // QObject::connect(this, &DatabaseManager::initFinished, [this](auto res)
     //                                                             {
     //                                                                 //TODO: set init flag and close logo
     //                                                                 if (!res)
@@ -176,9 +182,9 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
     //                                                                 }
     //                                                             });
 
-    // QObject::connect(this, &DatabaseManagerBase::ownersListReady, [this](auto ownersList, auto recommendedSelection){ this->m_ownersTable->fill(std::move(ownersList), recommendedSelection); });
+    // QObject::connect(this, &DatabaseManager::ownersListReady, [this](auto ownersList, auto recommendedSelection){ this->m_ownersTable->fill(std::move(ownersList), recommendedSelection); });
 
-    // QObject::connect(this, &DatabaseManagerBase::ownerRegCardReady,[this](auto ownerRegCard){
+    // QObject::connect(this, &DatabaseManager::ownerRegCardReady,[this](auto ownerRegCard){
     //                                                                     RegCardDialog dialog(std::move(ownerRegCard), m_properties.ownerRegCardGeometry, this);
     //                                                                     if (dialog.exec() == QDialog::Accepted)
     //                                                                     {
@@ -186,7 +192,9 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
     //                                                                         emit this->saveEditedOwner(owner);
     //                                                                     } });
 
-    QObject::connect(this, &DatabaseManagerBase::viewReadingFinished, [this](auto viewPtr, auto recommendedSelection){ this->fillView(viewPtr, recommendedSelection); });
+    //QObject::connect(&m_db, &DatabaseManager::viewReadingFinished, [this](auto viewPtr, auto recommendedSelection){ this->fillView(viewPtr, recommendedSelection); });
+    QObject::connect(&m_db, &DatabaseManager::viewReadingFinished, this, &MainWindow::fillView);
+    QObject::connect(&m_db, &DatabaseManager::regCardReadingFinished, this, &MainWindow::openEditRegCardDialog);
 
     registerUiElement(m_ui->pushButtonNew);
     registerUiElement(m_ui->pushButtonOpen);
@@ -301,22 +309,15 @@ template<class T>
 inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
 {
     T regCard{};
+    fillRegCardServiceData(regCard);
 
     if constexpr (std::is_same_v<T, VehicleRegCard>)
     {
-        regCard.ownerId.variants = getTablePtr<OwnerView>()->getColValues(utils::getFieldIdx<OwnerView>(BOOST_HANA_STRING("name")),
-                                                                          utils::getFieldIdx<OwnerView>(BOOST_HANA_STRING("phone")));
         regCard.ownerId.choice = getTablePtr<OwnerView>()->getIdInSelectedRow();
-
-        regCard.brandId.variants = getTablePtr<VehicleBrand>()->getColValues(utils::getFieldIdx<VehicleBrand>(BOOST_HANA_STRING("name")));
         regCard.brandId.choice = getTablePtr<VehicleBrand>()->getIdInSelectedRow();
     }
     else if constexpr (std::is_same_v<T, RepairRegCard>)
     {
-        regCard.vehicleId.variants = getTablePtr<VehicleView>()->getColValues(utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("brand")),
-                                                                              utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("model")),
-                                                                              utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("color")),
-                                                                              utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("regNumber")));
         regCard.vehicleId.choice = getTablePtr<VehicleView>()->getIdInSelectedRow();
     }
     else if constexpr (std::is_same_v<T, VehicleBrand>)
@@ -324,11 +325,10 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
         regCard.userType = true;
     }
 
-    //if (RegCardDialog dialog(std::move(regCard), m_properties.ownerRegCardGeometry, this); dialog.exec() == QDialog::Accepted)
     if (RegCardDialog dialog(std::move(regCard), getGeomertyRef<T>(), this); dialog.exec() == QDialog::Accepted)
     {
         regCard = dialog.getRegCard();
-        emit this->savingNewItemRequested(std::move(regCard));
+        emit m_db.savingNewItemRequested(std::make_shared<RegCardWrapper>(std::move(regCard)));
     }
 }
 
@@ -366,7 +366,45 @@ inline void MainWindow<TConfig, TProperties>::openEditItemDialog()
 
     if (id)
     {
-        emit this->editItemRequested(editRequest);
+        emit m_db.editItemRequested(editRequest);
+    }
+}
+
+template<class TConfig, class TProperties>
+inline void MainWindow<TConfig, TProperties>::openEditRegCardDialog(RegCardWrapperPtr regCardWrapper)
+{
+    if (!regCardWrapper)
+    {
+        return;
+    }
+
+    std::visit([this, &regCardWrapper](auto & regCard)
+        {
+            fillRegCardServiceData(regCard);
+            using RegCardType = std::decay_t<decltype(regCard)>;
+            if (RegCardDialog dialog(regCard, getGeomertyRef<RegCardType>(), this); dialog.exec() == QDialog::Accepted)
+            {
+                m_db.savingEditedItemRequested(std::make_shared<RegCardWrapper>(std::move(*regCardWrapper)));
+            }
+        }, *regCardWrapper);
+}
+
+template<class TConfig, class TProperties>
+template<class T>
+inline void MainWindow<TConfig, TProperties>::fillRegCardServiceData(T & regCard)
+{
+    if constexpr (std::is_same_v<T, VehicleRegCard>)
+    {
+        regCard.ownerId.variants = getTablePtr<OwnerView>()->getColValues(utils::getFieldIdx<OwnerView>(BOOST_HANA_STRING("name")),
+                                                                        utils::getFieldIdx<OwnerView>(BOOST_HANA_STRING("phone")));
+        regCard.brandId.variants = getTablePtr<VehicleBrand>()->getColValues(utils::getFieldIdx<VehicleBrand>(BOOST_HANA_STRING("name")));
+    }
+    else if constexpr (std::is_same_v<T, RepairRegCard>)
+    {
+        regCard.vehicleId.variants = getTablePtr<VehicleView>()->getColValues(utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("brand")),
+                                                                            utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("model")),
+                                                                            utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("color")),
+                                                                            utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("regNumber")));
     }
 }
 
@@ -416,7 +454,7 @@ inline void MainWindow<TConfig, TProperties>::deleteItem()
                 if (auto answer = Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(tab.title, tab.questionText, this);
                     answer == Modals::AnswerOptions::Yes)
                 {
-                    emit this->deleteItemRequested(ReqType{id});
+                    emit m_db.deleteItemRequested(ReqType{id});
                 }
             }
             else
@@ -445,27 +483,27 @@ inline void MainWindow<TConfig, TProperties>::openSearchDialog()
     //                    [](int & res){ qDebug() << res; });
 
 
-    this->openDialogOnce(m_ui->tabWidget, m_searchDialog, m_cfg, m_properties);
+    DialogCaller::openDialogOnce(m_ui->tabWidget, m_searchDialog, m_cfg, m_properties);
 }
 
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::setSystemColorTheme()
 {
-    ColorTheme::setSystem();
+    m_color.setSystem();
     m_cfg.colorTheme = TConfig::ColorTheme::System;
 }
 
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::setLightColorTheme()
 {
-    ColorTheme::setLight();
+    m_color.setLight();
     m_cfg.colorTheme = TConfig::ColorTheme::Light;
 }
 
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::setDarkColorTheme()
 {
-    ColorTheme::setDark();
+    m_color.setDark();
     m_cfg.colorTheme = TConfig::ColorTheme::Dark;
 }
 

@@ -705,7 +705,8 @@ using RepairRegCardDeleteReq = RegCardDeleteReqBase<RepairRegCard>;
 using VehicleBrandDeleteReq = RegCardDeleteReqBase<VehicleBrand>;
 
 
-using UniversalRegCard = std::variant<OwnerRegCard, VehicleRegCard, RepairRegCard, VehicleBrand>;
+using RegCardWrapper = std::variant<OwnerRegCard, VehicleRegCard, RepairRegCard, VehicleBrand>;
+using RegCardWrapperPtr = std::shared_ptr<RegCardWrapper>;
 using RegCardEditReq = std::variant<OwnerRegCardEditReq, VehicleRegCardEditReq, RepairRegCardEditReq, VehicleBrandEditReq>;
 using RegCardDeleteReq = std::variant<OwnerRegCardDeleteReq, VehicleRegCardDeleteReq, RepairRegCardDeleteReq, VehicleBrandDeleteReq>;
 using ViewContent = std::variant<QVector<OwnerView>, QVector<VehicleView>, QVector<RepairView>, QVector<VehicleBrandView>>;
@@ -715,7 +716,7 @@ using ViewContentPtr = std::shared_ptr<const ViewContent>;
 
 // Declaration of custom types for using its in qt signal-slots system
 Q_DECLARE_METATYPE(arsl::ChoiceItem)
-Q_DECLARE_METATYPE(arsl::UniversalRegCard)
+Q_DECLARE_METATYPE(arsl::RegCardWrapperPtr)
 Q_DECLARE_METATYPE(arsl::RegCardEditReq)
 Q_DECLARE_METATYPE(arsl::RegCardDeleteReq)
 Q_DECLARE_METATYPE(arsl::OwnerAttachments)

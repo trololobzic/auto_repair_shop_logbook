@@ -8,16 +8,16 @@
 namespace arsl
 {
 
-class ColorThemeBase
+class ColorTheme
 {
 public:
-    ColorThemeBase()
+    ColorTheme()
     {
         std::call_once(m_initPaletteFlag, []{ m_palette = QPalette(); });
         setSystem();
     }
 
-    virtual ~ColorThemeBase() = default;
+    virtual ~ColorTheme() = default;
 
     void setDark() const
     {

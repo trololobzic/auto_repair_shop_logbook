@@ -7,9 +7,9 @@
 #include <QTimer>
 
 #include "mainwindow.hpp"
-#include "properties.hpp"
+#include "properties/properties.hpp"
 //#include "helpers/modals.hpp"
-#include "db/manager_base.hpp"
+//#include "db/manager_base.hpp"
 #include "wizard.hpp"
 
 
@@ -29,7 +29,7 @@ int main(int argc, char *argv[])
     qRegisterMetaType<arsl::VehicleAttachments>("VehicleAttachments");
     qRegisterMetaType<arsl::RepairAttachments>("RepairAttachments");
     qRegisterMetaType<arsl::ViewContentPtr>("ViewContentPtr");
-    qRegisterMetaType<arsl::UniversalRegCard>("UniversalRegCard");
+    qRegisterMetaType<arsl::RegCardWrapperPtr>("RegCardWrapperPtr");
     qRegisterMetaType<arsl::RegCardEditReq>("RegCardEditReq");
     qRegisterMetaType<arsl::RegCardDeleteReq>("RegCardDeleteReq");
 

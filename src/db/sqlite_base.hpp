@@ -472,10 +472,10 @@ protected:
                 constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
                 auto & fieldRef = boost::hana::second(accessor)(row);
                 const auto nameIdx = record.indexOf(utils::toQString(fieldName));
-                using FieldType = std::decay_t<decltype(fieldRef)>;
                 if (nameIdx >= 0)
                 {
-                    fieldRef = query.value(nameIdx).template value<FieldType>();
+                    using FieldType = std::decay_t<decltype(fieldRef)>;
+                    fieldRef = fromQVariant<FieldType>(query.value(nameIdx));
                 }
             });
 
@@ -519,7 +519,7 @@ protected:
                 if (nameIdx >= 0)
                 {
                     using FieldType = std::decay_t<decltype(fieldRef)>;
-                    fieldRef = query.value(nameIdx).template value<FieldType>();
+                    fieldRef = fromQVariant<FieldType>(query.value(nameIdx));
                 }
             });
 
@@ -754,6 +754,19 @@ private:
         else
         {
             return QVariant::fromValue(value);
+        }
+    }
+
+    template<typename T>
+    static T fromQVariant(const QVariant & value)
+    {
+        if constexpr (!std::is_arithmetic_v<T> && std::is_convertible_v<T, quint64>)
+        {
+            return value.template value<quint64>();
+        }
+        else
+        {
+            return value.template value<T>();
         }
     }
 

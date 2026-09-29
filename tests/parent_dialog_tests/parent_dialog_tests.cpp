@@ -2,7 +2,7 @@
 #include <QtTestGui>
 #include <QDialog>
 #include <QKeyEvent>
-#include "base/parent_dialog_base.hpp"
+#include "utils/dialog_caller.hpp"
 
 namespace arsl::tests
 {
@@ -30,11 +30,11 @@ private:
     static inline int instancesCounter = 0;
 };
 
-struct TestParentDialog : public ParentDialogBase, public QDialog
+struct TestParentDialog : public QDialog
 {
     bool openInheritedDialogOnce()
     {
-        return this->openDialogOnce(this, m_dlgPtr);
+        return DialogCaller::openDialogOnce(this, m_dlgPtr);
     }
 
     void closeInheritedDialog()

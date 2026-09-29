@@ -34,22 +34,24 @@ set(PROJECT_SOURCES
 
 
 
-                       src/properties.hpp
+                       src/properties/properties_base.hpp
+                       src/properties/properties.hpp
 
                        src/db/tables_base.hpp
                        src/db/types.hpp
-                       src/db/manager_base.hpp
+                       src/db/manager.hpp
                        src/db/worker.hpp                     src/db/worker.inl
 
 
 
                        src/wizard.hpp
 
-                       src/base/properties_base.hpp
-                       src/base/color_theme_base.hpp
-                       src/base/progress_bar_base.hpp
-                       src/base/parent_dialog_base.hpp
 
+                       src/common/color_theme.hpp
+
+                       src/utils/dialog_caller.hpp
+
+                       src/widgets/progress_bar.hpp
                        src/widgets/regcardwidgets.hpp
                        src/widgets/readonly_table_widget.hpp
                        src/widgets/graphics_view_zoom.hpp

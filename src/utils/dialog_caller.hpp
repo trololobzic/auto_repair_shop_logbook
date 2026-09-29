@@ -4,12 +4,11 @@
 namespace arsl
 {
 
-class ParentDialogBase
+class DialogCaller
 {
-protected:
-
+public:
     template<typename TTabWidget, typename TInheritedDialog, typename... TParams>
-    bool openDialogOnce(const TTabWidget & parentWidget, TInheritedDialog *& inheritedDialog, TParams &... params)
+    static bool openDialogOnce(const TTabWidget & parentWidget, TInheritedDialog *& inheritedDialog, TParams &... params)
     {
         if (inheritedDialog)
         {

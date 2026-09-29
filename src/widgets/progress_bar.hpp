@@ -8,28 +8,30 @@
 namespace arsl
 {
 
-class ProgressBarBase : public QObject
+class ProgressBar : public QObject
 {
     Q_OBJECT
 
     QProgressBar * m_progressBar = nullptr;
 
-protected:
-    explicit ProgressBarBase() = default;
-    virtual ~ProgressBarBase() = default;
-
+public:
     template<class TMainWindow>
-    void init(TMainWindow * windowPtr)
+    explicit ProgressBar(TMainWindow * windowPtr)
     {
         m_progressBar = new QProgressBar(windowPtr);
         m_progressBar->setTextVisible(false);
         m_progressBar->hide();
         m_progressBar->setMaximumWidth(100);
-
         windowPtr->statusBar()->addPermanentWidget(m_progressBar);
     }
 
-protected slots:
+    virtual ~ProgressBar() = default;
+
+signals:
+    void disableUi();
+    void enableUi();
+
+public slots:
     void start(int totalSteps)
     {
         disableUi();
@@ -49,11 +51,7 @@ protected slots:
         enableUi();
     }
 
-protected:
-    virtual void disableUi() = 0;
-    virtual void enableUi() = 0;
-
-    public:
+public:
     const QProgressBar * getProgressBarPtr() const
     {
         return m_progressBar;
@@ -62,15 +60,15 @@ protected:
 
 }
 #if 0
-class ProgressBarBase : public QObject
+class ProgressBar : public QObject
 {
     Q_OBJECT
 
     QProgressBar * m_progressBar;
 
 protected:
-    explicit ProgressBarBase() = default;
-    virtual ~ProgressBarBase() = default;
+    explicit ProgressBar() = default;
+    virtual ~ProgressBar() = default;
 
     template<class TMainWindow>
     void init(TMainWindow * windowPtr)
@@ -186,13 +184,13 @@ public slots:
 
 
 template<class TMainWindow>
-class ProgressBarBase
+class ProgressBar
 {
     std::unique_ptr<QProgressBar> m_progressBar = std::make_unique<QProgressBar>();
 
 public:
-    explicit ProgressBarBase() = default;
-    virtual ~ProgressBarBase() = default;
+    explicit ProgressBar() = default;
+    virtual ~ProgressBar() = default;
 
     void init(TMainWindow * windowPtr)
     {

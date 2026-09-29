@@ -30,12 +30,17 @@ inline void DatabaseWorker::onViewContentReq(Id recommendedSelection)
     emit viewReadingFinished(std::make_shared<const ViewContent>(std::move(viewContent)), recommendedSelection);
 }
 
-inline void DatabaseWorker::onSaveNewItem(UniversalRegCard universalRegCard)
+inline void DatabaseWorker::onSaveNewItem(RegCardWrapperPtr regCardWrapper)
 {
+    if (!regCardWrapper)
+    {
+        return;
+    }
+
     emit this->progressStarted(2);
     auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
 
-    auto saveRegCardWrapper = [&](auto & regCard)
+    auto saveRegCard = [&](auto & regCard)
     {
         if (auto res = this->insertNewRow(regCard); !res)
         {
@@ -60,7 +65,7 @@ inline void DatabaseWorker::onSaveNewItem(UniversalRegCard universalRegCard)
         });
     };
 
-    std::visit(saveRegCardWrapper, universalRegCard);
+    std::visit(saveRegCard, *regCardWrapper);
 
     std::visit([this](const auto & regCard)
     {
@@ -86,7 +91,11 @@ inline void DatabaseWorker::onSaveNewItem(UniversalRegCard universalRegCard)
             onViewContentReq<VehicleView>();
             onViewContentReq<RepairView>(regCard.id);
         }
-    }, universalRegCard);
+    }, *regCardWrapper);
+}
+
+inline void DatabaseWorker::onSaveEditedItem(RegCardWrapperPtr regCardWrapper)
+{
 }
 
 inline void DatabaseWorker::onEditItem(RegCardEditReq editReq)
@@ -122,8 +131,7 @@ try
             }
         });
 
-        //TODO: send signal
-
+        emit regCardReadingFinished(std::make_shared<RegCardWrapper>(std::move(regCard)));
     }, editReq);
 }
 catch (const utils::BoolWithDescription & res)

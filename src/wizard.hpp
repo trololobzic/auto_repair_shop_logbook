@@ -14,7 +14,7 @@
 #include <QDir>
 #include <QSpacerItem>
 
-#include "base/color_theme_base.hpp"
+#include "common/color_theme.hpp"
 
 namespace arsl
 {
@@ -68,11 +68,11 @@ private:
     QComboBox * m_lang;
 };
 
-class ColorThemePage : public QWizardPage, public arsl::ColorThemeBase
+class ColorThemePage : public QWizardPage, public arsl::ColorTheme
 {
     Q_OBJECT
 
-    using ColorTheme = ColorThemeBase;
+    using ColorTheme = ColorTheme;
     using ColorTheme::ColorTheme;
 
 public:
