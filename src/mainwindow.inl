@@ -384,6 +384,7 @@ inline void MainWindow<TConfig, TProperties>::openEditRegCardDialog(RegCardWrapp
             using RegCardType = std::decay_t<decltype(regCard)>;
             if (RegCardDialog dialog(regCard, getGeomertyRef<RegCardType>(), this); dialog.exec() == QDialog::Accepted)
             {
+                regCard = dialog.getRegCard();
                 m_db.savingEditedItemRequested(std::make_shared<RegCardWrapper>(std::move(*regCardWrapper)));
             }
         }, *regCardWrapper);

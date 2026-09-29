@@ -37,6 +37,8 @@ private:
     template<class T>
     void onViewContentReq(Id recommendedSelection = 0);
 
+    template<class T>
+    void onRegCardUpdated(const T & regCard);
 
 public slots:
     void onInit();
@@ -51,6 +53,7 @@ signals:
     void progressFinished();
 
     void initFinished(utils::BoolWithDescription result);
+
     void viewReadingFinished(ViewContentPtr view, Id recommendedSelection = 0);
     void regCardReadingFinished(RegCardWrapperPtr regCardWrapper);
 
