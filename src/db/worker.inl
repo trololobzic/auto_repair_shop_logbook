@@ -102,9 +102,9 @@ try
                 }
                 emit this->progressValueChanged(2);
 
-                utils::ContainerComparator comparator(oldAttachments,
-                    fieldRef,
-                    [](const auto & a) { return a.id; },
+                utils::ContainerComparator comparator(std::move(oldAttachments),
+                    std::move(fieldRef),
+                    [](const auto & a){ return a.id; },
                     [](const auto & a1, const auto & a2){ return utils::compareExceptId(a1, a2); });
 
                 for (auto & newAttachment : comparator.toInsert())
@@ -217,16 +217,21 @@ void DatabaseWorker::onRegCardUpdated(const T & regCard)
     // redraw only the modified table and its parent tables
     if constexpr (std::is_same_v<T, VehicleBrand>)
     {
+        onViewContentReq<VehicleView>();
+        onViewContentReq<RepairView>();
         onViewContentReq<VehicleBrand>(regCard.id);
     }
     else if constexpr (std::is_same_v<T, OwnerRegCard>)
     {
         onViewContentReq<OwnerView>(regCard.id);
+        onViewContentReq<VehicleView>();
+        onViewContentReq<RepairView>();
     }
     else if constexpr (std::is_same_v<T, VehicleRegCard>)
     {
         onViewContentReq<OwnerView>();
         onViewContentReq<VehicleView>(regCard.id);
+        onViewContentReq<RepairView>();
     }
     else if constexpr (std::is_same_v<T, RepairRegCard>)
     {

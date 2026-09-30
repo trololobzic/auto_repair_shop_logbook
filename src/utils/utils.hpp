@@ -146,25 +146,25 @@ class ContainerComparator
 {
 public:
     template <class TMethGetId, class TMethCompare>
-    ContainerComparator(TContainer<TValue> oldContainer, TContainer<TValue> newContainer, TMethGetId methGetId, TMethCompare methGetCompare) :
-        m_oldContainer(std::move(oldContainer)),
-        m_newContainer(std::move(newContainer))
+    ContainerComparator(TContainer<TValue> oldContainer, TContainer<TValue> newContainer, TMethGetId methGetId, TMethCompare methGetCompare)
     {
+        m_toInsert.reserve(newContainer.size());
+        m_toUpdate.reserve(newContainer.size());
+        m_toDeleteIds.reserve(oldContainer.size());
+
         std::unordered_map<IdType, TValue> oldContainerHash;
-        for (const auto& item : m_oldContainer)
+        oldContainerHash.reserve(oldContainer.size());
+
+        for (auto & item : oldContainer)
         {
-            oldContainerHash.emplace(methGetId(item), item);
+            const auto id = methGetId(item);
+            oldContainerHash.emplace(id, std::move(item));
         }
 
-        for (auto & newContainerItem : m_newContainer)
+        for (auto & newContainerItem : newContainer)
         {
             const auto id = methGetId(newContainerItem);
-
-            if (id == 0)
-            {
-                m_toInsert.push_back(std::move(newContainerItem));
-            }
-            else if (auto it = oldContainerHash.find(id); it != oldContainerHash.end())
+            if (auto it = oldContainerHash.find(id); it != oldContainerHash.end())
             {
                 if (!methGetCompare(newContainerItem, it->second))
                 {
@@ -178,20 +178,22 @@ public:
             }
         }
 
-        for (const auto & [id, value] : oldContainerHash)
-        {
-            m_toDeleteIds.push_back(id);
-        }
+        std::transform(oldContainerHash.begin(), oldContainerHash.end(), std::back_inserter(m_toDeleteIds), [](const auto& pair){ return pair.first; });
+
+        m_toInsert.shrink_to_fit();
+        m_toUpdate.shrink_to_fit();
+        m_toDeleteIds.shrink_to_fit();
     }
 
     auto & toInsert() & { return m_toInsert; }
     auto & toUpdate() & { return m_toUpdate; }
     auto & toDeleteIds() & { return m_toDeleteIds; }
 
-private:
-    TContainer<TValue> m_oldContainer;
-    TContainer<TValue> m_newContainer;
+    auto && toInsert() && { return std::move(m_toInsert); }
+    auto && toUpdate() && { return std::move(m_toUpdate); }
+    auto && toDeleteIds() && { return std::move(m_toDeleteIds); }
 
+private:
     TContainer<TValue> m_toInsert;
     TContainer<TValue> m_toUpdate;
     TContainer<IdType> m_toDeleteIds;
