@@ -15,20 +15,6 @@
 namespace arsl
 {
 
-struct ServiceDataEmpty
-{};
-
-struct ServiceDataVehicle
-{
-    QStringList owners;
-    QStringList brands;
-};
-
-struct ServiceDataRepair
-{
-    QStringList vehicles;
-};
-
 class RegCardDialogImpl : public QDialog
 {
     Q_OBJECT
@@ -54,22 +40,19 @@ public:
     RegCard getRegCard() const { return m_regCard; }
 
 private:
+    void closeEvent(QCloseEvent * event) override;
+    void reject() override;
 
+    void makeResult();
     void alignWidgetsToLabelWidth();
 
     template<typename TField, typename TDisplayOption>
     void addInputWidget(const TField & fieldRef, const TDisplayOption & displayOption);
 
-    void saveAndAccept();
-
     RegCard m_regCard;
     Geometry & m_geometry;
 
-    //QFormLayout * m_formLayout = nullptr;
     QSplitter * m_splitter = nullptr;
-
-
-    //std::array<QWidget *, utils::getStructFiledsCount<TRegCard>()> m_widgets;
     std::vector<RegCardWidgetBase *> m_widgets;
 };
 

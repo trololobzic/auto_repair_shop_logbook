@@ -28,6 +28,8 @@ private slots:
 
     void compareExceptId_TestEqual();
     void compareExceptId_TestNoEqual();
+
+    void compare_Test();
 };
 
 void TestUtils::initTestCase() {}
@@ -175,6 +177,33 @@ void TestUtils::compareExceptId_TestNoEqual()
     TestAttachment g{.id = 1, .fk_id = 3, .description = "My description", .data = QByteArray("12345678")};
     TestAttachment h{.id = 2, .fk_id = 2, .description = "Some description", .data = QByteArray("123456")};
     QCOMPARE(arsl::utils::compareExceptId(g,h), false);
+}
+
+void TestUtils::compare_Test()
+{
+    TestAttachment a{.id = 1, .fk_id = 2, .description = "Some description", .data = QByteArray("123456")};
+    TestAttachment b{.id = 1, .fk_id = 2, .description = "Some description", .data = QByteArray("123456")};
+    QCOMPARE(arsl::utils::compare(a,b), true);
+
+    TestAttachment c{.id = 2, .fk_id = 2, .description = "abracadabra", .data = QByteArray("123456")};
+    TestAttachment d{.id = 2, .fk_id = 2, .description = "abracadabra", .data = QByteArray("123456")};
+    QCOMPARE(arsl::utils::compareExceptId(c,d), true);
+
+    TestAttachment e{.id = 1, .fk_id = 2, .description = "Some description", .data = QByteArray("1234567")};
+    TestAttachment f{.id = 1, .fk_id = 2, .description = "Some description", .data = QByteArray("123456")};
+    QCOMPARE(arsl::utils::compareExceptId(e,f), false);
+
+    TestAttachment g{.id = 2, .fk_id = 2, .description = "My description", .data = QByteArray("123456")};
+    TestAttachment h{.id = 2, .fk_id = 2, .description = "Some description", .data = QByteArray("123456")};
+    QCOMPARE(arsl::utils::compareExceptId(g,h), false);
+
+    TestAttachment i{.id = 2, .fk_id = 3, .description = "Some description", .data = QByteArray("123456")};
+    TestAttachment j{.id = 2, .fk_id = 2, .description = "Some description", .data = QByteArray("123456")};
+    QCOMPARE(arsl::utils::compareExceptId(i,j), false);
+
+    TestAttachment k{.id = 2, .fk_id = 3, .description = "My description", .data = QByteArray("12345678")};
+    TestAttachment l{.id = 2, .fk_id = 2, .description = "Some description", .data = QByteArray("123456")};
+    QCOMPARE(arsl::utils::compareExceptId(k,l), false);
 }
 
 QTEST_MAIN(TestUtils)

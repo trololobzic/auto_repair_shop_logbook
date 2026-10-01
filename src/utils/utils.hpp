@@ -49,11 +49,11 @@ constexpr const char * getStructFieldName()
  *
  * \code
  * // Usage example:
- * auto field = utils::ensureFieldName<AttachmentItem>(BOOST_HANA_STRING("fkId"));
+ * auto field = utils::ensureFieldName<AttachmentItemBase>(BOOST_HANA_STRING("fkId"));
  * std::cout << field; // Outputs: fkId
  *
  * // Compilation error example (typo in field name):
- * // auto wrong = utils::ensureFieldName<AttachmentItem>(BOOST_HANA_STRING("fk_Id_typo"));
+ * // auto wrong = utils::ensureFieldName<AttachmentItemBase>(BOOST_HANA_STRING("fk_Id_typo"));
  * \endcode
  */
 template <typename Struct, typename StringC>
@@ -212,20 +212,26 @@ inline bool compareExceptId(const T & lhs, const T & rhs)
     auto accessors = boost::hana::accessors<T>();
 
     boost::hana::for_each(accessors, [&](auto accessor){
-        if (!result) return;
-
         std::string_view currentFieldName{boost::hana::to<const char *>(boost::hana::first(accessor))};
-
         if (currentFieldName != "id")
         {
             auto getField = boost::hana::second(accessor);
-            if (getField(lhs) != getField(rhs))
-            {
-                result = false;
-            }
+            result = result && (getField(lhs) == getField(rhs));
         }
     });
 
+    return result;
+}
+
+template<typename T>
+inline bool compare(const T & lhs, const T & rhs)
+{
+    bool result = true;
+    auto accessors = boost::hana::accessors<T>();
+    boost::hana::for_each(accessors, [&](auto accessor){
+        auto getField = boost::hana::second(accessor);
+        result = result && (getField(lhs) == getField(rhs));
+    });
     return result;
 }
 

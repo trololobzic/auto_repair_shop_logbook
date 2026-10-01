@@ -60,7 +60,7 @@ public:
         auto * layout = new QVBoxLayout(container);
         auto * buttonGroup = new QButtonGroup(container);
 
-        int buttonId{};
+        auto buttonId = 0;
         for (const auto & option : qAsConst(options))
         {
             auto * radioButton = new QRadioButton(option, container);
@@ -138,7 +138,7 @@ private:
     template<typename First, typename... Rest>
     constexpr static auto getFirstOption(First firstArg, Rest... restArgs)
     {
-        (void(restArgs...));
+        (void(restArgs), ...);
         return firstArg;
     }
 

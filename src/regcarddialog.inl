@@ -15,8 +15,6 @@ RegCardDialog<TRegCard, TGeometry>::RegCardDialog(RegCard regCard, TGeometry & g
     setWindowTitle(m_regCard.title());
 
     auto * mainLayout = new QVBoxLayout(this);
-    //m_formLayout = new QFormLayout();
-    //mainLayout->addLayout(m_formLayout);
     m_splitter = new QSplitter(Qt::Orientation::Vertical, this);
     mainLayout->addWidget(m_splitter);
 
@@ -31,11 +29,10 @@ RegCardDialog<TRegCard, TGeometry>::RegCardDialog(RegCard regCard, TGeometry & g
 
     alignWidgetsToLabelWidth();
 
-    auto *buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    auto * buttonBox = new QDialogButtonBox(QDialogButtonBox::Close, this);
     mainLayout->addWidget(buttonBox);
 
-    connect(buttonBox, &QDialogButtonBox::accepted, this, &RegCardDialog::saveAndAccept);
-    connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    connect(buttonBox, &QDialogButtonBox::rejected, this, &RegCardDialog::makeResult);
 
     if (m_geometry != QRect())
     {
@@ -135,25 +132,32 @@ void RegCardDialog<TRegCard, TGeometry>::alignWidgetsToLabelWidth()
 }
 
 template <typename TRegCard, typename TGeometry>
-void RegCardDialog<TRegCard, TGeometry>::saveAndAccept()
+void RegCardDialog<TRegCard, TGeometry>::closeEvent(QCloseEvent * event)
 {
-    //TODO: check if need to save
-    using UserInputTypes = typename TRegCard::UserInputTypes;
-    decltype(auto) displayOptions = m_regCard.displayOptions();
+    event->ignore();
+    makeResult();
+}
+
+template <typename TRegCard, typename TGeometry>
+void RegCardDialog<TRegCard, TGeometry>::reject()
+{
+    makeResult();
+}
+
+template <typename TRegCard, typename TGeometry>
+void RegCardDialog<TRegCard, TGeometry>::makeResult()
+{
+    RegCard tmpRegCard;
 
     auto fieldIdx = 0;
     boost::hana::for_each(boost::hana::accessors<RegCard>(), [&](const auto & accessor) {
-        auto & fieldRef = boost::hana::second(accessor)(m_regCard);
+        auto & fieldRef = boost::hana::second(accessor)(tmpRegCard);
         using FieldType = std::decay_t<decltype(fieldRef)>;
 
-        RegCardWidgetBase * widget = m_widgets[fieldIdx];
-        UserInputTypes inputType = displayOptions[fieldIdx].second;
-
-        if (widget && inputType != UserInputTypes::ReadOnlySimpleView)
+        if (auto * widget = m_widgets[fieldIdx]; widget)
         {
             QVariant widgetValue = widget->getFieldValue();
-
-            if constexpr (std::is_convertible_v<FieldType, quint64> && !std::is_arithmetic_v<FieldType>)
+            if constexpr (!std::is_arithmetic_v<FieldType> && std::is_convertible_v<FieldType, quint64>)
             {
                 fieldRef = FieldType(widgetValue.value<quint64>());
             }
@@ -166,7 +170,28 @@ void RegCardDialog<TRegCard, TGeometry>::saveAndAccept()
         fieldIdx++;
     });
 
-    this->accept();
+    if (tmpRegCard != m_regCard)
+    {
+        auto quitChoice = Modals::question<Modals::AnswerOptions::Cancel, Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(tr("Closing registration card"), tr("Save changes?"), this);
+        switch (quitChoice)
+        {
+            case Modals::AnswerOptions::Yes:
+                m_regCard = std::move(tmpRegCard);
+                this->QDialog::accept();
+                return;
+
+            case Modals::AnswerOptions::No:
+                this->QDialog::reject();
+                return;
+
+            default:
+                return;
+        }
+    }
+    else
+    {
+        this->QDialog::reject();
+    }
 }
 
 

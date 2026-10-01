@@ -14,5 +14,7 @@ add_test(NAME utils::container_comparator_test_complex_scenario  COMMAND ${TEST_
 add_test(NAME utils::compare_except_id_test_equal  COMMAND ${TEST_NAME} compareExceptId_TestEqual)
 add_test(NAME utils::compare_except_id_test_no_equal  COMMAND ${TEST_NAME} compareExceptId_TestNoEqual)
 
+add_test(NAME utils::compare_test  COMMAND ${TEST_NAME} compare_Test)
+
 
 

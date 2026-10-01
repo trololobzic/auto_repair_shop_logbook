@@ -287,7 +287,7 @@ struct AttachmentsManagerWidget : public RegCardWidgetBase
     }
 
 private:
-    void addToTableWidget(const AttachmentItem & item)
+    void addToTableWidget(const AttachmentItemBase & item)
     {
         const auto row = m_tableWidget->rowCount();
         m_tableWidget->insertRow(row);

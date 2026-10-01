@@ -34,15 +34,34 @@ struct ChoiceItem
 };
 
 
-struct AttachmentItem
+struct AttachmentItemBase
 {
-    BOOST_HANA_DEFINE_STRUCT(AttachmentItem,
+    BOOST_HANA_DEFINE_STRUCT(AttachmentItemBase,
         (Id,           id),
         (Id,           fkId),
         (QString,      fileName),
         (QString,      description),
         (QByteArray,   data)
     );
+
+    friend bool operator==(const AttachmentItemBase & lhs, const AttachmentItemBase & rhs)
+    {
+        return boost::hana::members(lhs) == boost::hana::members(rhs);
+    }
+
+    friend bool operator!=(const AttachmentItemBase & lhs, const AttachmentItemBase & rhs)
+    {
+        return !(lhs == rhs);
+    }
+};
+
+template <TablesBase::Tables TableType, TablesBase::Tables ForeignTableType>
+struct AttachmentItem : public AttachmentItemBase
+{
+    static auto table()
+    {
+        return TableType;
+    }
 
     static const auto & columnsConstraints()
     {
@@ -53,63 +72,19 @@ struct AttachmentItem
         };
         return columnsConstraints;
     }
-};
-
-
-struct OwnerAttachmentItem : public AttachmentItem
-{
-    static auto table()
-    {
-        return TablesBase::Tables::OwnersAttachments;
-    }
 
     static const auto & tableConstraints()
     {
-        static const QStringList tableConstraints
-        {
-            QString("FOREIGN KEY(fkId) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::Owners))
-        };
-        return tableConstraints;
+        static const auto constraints = QString("FOREIGN KEY(fkId) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(ForeignTableType));
+        return constraints;
     }
 };
+
+using OwnerAttachmentItem   = AttachmentItem<TablesBase::Tables::OwnersAttachments, TablesBase::Tables::Owners>;
+using VehicleAttachmentItem = AttachmentItem<TablesBase::Tables::VehiclesAttachments, TablesBase::Tables::Vehicles>;
+using RepairAttachmentItem  = AttachmentItem<TablesBase::Tables::RepairsAttachments, TablesBase::Tables::Repairs>;
 using OwnerAttachments = QVector<OwnerAttachmentItem>;
-
-
-struct VehicleAttachmentItem : public AttachmentItem
-{
-    static auto table()
-    {
-        return TablesBase::Tables::VehiclesAttachments;
-    }
-
-    static const auto & tableConstraints()
-    {
-        static const QStringList tableConstraints
-        {
-            QString("FOREIGN KEY(fkId) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::Vehicles))
-        };
-        return tableConstraints;
-    }
-};
 using VehicleAttachments = QVector<VehicleAttachmentItem>;
-
-
-struct RepairAttachmentItem : public AttachmentItem
-{
-    static auto table()
-    {
-        return TablesBase::Tables::RepairsAttachments;
-    }
-
-    static const auto & tableConstraints()
-    {
-        static const QStringList tableConstraints
-        {
-            QString("FOREIGN KEY(fkId) REFERENCES %2(id) ON DELETE CASCADE").arg(TablesBase::tableName(TablesBase::Tables::Repairs))
-        };
-        return tableConstraints;
-    }
-};
 using RepairAttachments = QVector<RepairAttachmentItem>;
 
 
@@ -198,6 +173,17 @@ public:
         static_assert(displayOptions.size() == utils::getStructFiledsCount<OwnerRegCard>());
         return displayOptions;
     }
+
+    friend bool operator==(const OwnerRegCard & lhs, const OwnerRegCard & rhs)
+    {
+        // impossible compare this struct by boost::hana::members due containing boost::hana::Structs as members
+        return utils::compare(lhs, rhs);
+    }
+
+    friend bool operator!=(const OwnerRegCard & lhs, const OwnerRegCard & rhs)
+    {
+        return !(lhs == rhs);
+    }
 };
 
 
@@ -280,6 +266,17 @@ public:
         static_assert(displayOptions.size() == utils::getStructFiledsCount<VehicleRegCard>());
         return displayOptions;
     }
+
+    friend bool operator==(const VehicleRegCard & lhs, const VehicleRegCard & rhs)
+    {
+        // impossible compare this struct by boost::hana::members due containing boost::hana::Structs as members
+        return utils::compare(lhs, rhs);
+    }
+
+    friend bool operator!=(const VehicleRegCard & lhs, const VehicleRegCard & rhs)
+    {
+        return !(lhs == rhs);
+    }
 };
 
 
@@ -355,6 +352,17 @@ public:
         static_assert(displayOptions.size() == utils::getStructFiledsCount<RepairRegCard>());
         return displayOptions;
     }
+
+    friend bool operator==(const RepairRegCard & lhs, const RepairRegCard & rhs)
+    {
+        // impossible compare this struct by boost::hana::members due containing boost::hana::Structs as members
+        return utils::compare(lhs, rhs);
+    }
+
+    friend bool operator!=(const RepairRegCard & lhs, const RepairRegCard & rhs)
+    {
+        return !(lhs == rhs);
+    }
 };
 
 
@@ -425,6 +433,16 @@ public:
         };
         static_assert(columnsNames.size() == utils::getStructFiledsCount<VehicleBrand>());
         return columnsNames;
+    }
+
+    friend bool operator==(const VehicleBrand & lhs, const VehicleBrand & rhs)
+    {
+        return boost::hana::members(lhs) == boost::hana::members(rhs);
+    }
+
+    friend bool operator!=(const VehicleBrand & lhs, const VehicleBrand & rhs)
+    {
+        return !(lhs == rhs);
     }
 };
 using VehicleBrandView = VehicleBrand;
