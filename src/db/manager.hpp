@@ -60,33 +60,12 @@ inline DatabaseManager::DatabaseManager(const QString & dbPath)
     QObject::connect(this, &DatabaseManager::deleteItemRequested, m_worker.get(), &DatabaseWorker::onDeleteItem);
     QObject::connect(this, &DatabaseManager::editItemRequested, m_worker.get(), &DatabaseWorker::onEditItem);
 
-    //owners
-    // {
-    //     QObject::connect(this, &DatabaseManager::getOwnersList, m_worker.get(), &DatabaseWorker::onGetOwnersList);
-    //     QObject::connect(m_worker.get(), &DatabaseWorker::ownersListReady, this, &DatabaseManager::ownersListReady);
-
-    //     QObject::connect(this, &DatabaseManager::saveNewOwner, m_worker.get(), &DatabaseWorker::onSaveNewOwner);
-
-    //     QObject::connect(this, &DatabaseManager::saveEditedOwner, m_worker.get(), &DatabaseWorker::onSaveEditedOwner);
-
-    //     QObject::connect(this, &DatabaseManager::deleteOwner, m_worker.get(), &DatabaseWorker::onDeleteOwner);
-
-    //     QObject::connect(this, &DatabaseManager::getOwnerRegCard, m_worker.get(), &DatabaseWorker::onGetOwner);
-    //     QObject::connect(m_worker.get(), &DatabaseWorker::ownerRegCardReady, this, &DatabaseManager::ownerRegCardReady);
-    // }
-
-
-
     m_worker->moveToThread(m_thread);
     m_thread->start();
-
-    //QTimer::singleShot(0, [=]{ m_thread->start(); });
-
 }
 
 inline DatabaseManager::~DatabaseManager()
 {
-    //QMetaObject::invokeMethod(m_worker, "deleteLater", Qt::QueuedConnection);
     m_thread->quit();
     m_thread->wait();
 }

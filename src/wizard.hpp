@@ -113,7 +113,8 @@ class DatabasePage : public QWizardPage
     Q_OBJECT
 
 public:
-    DatabasePage(QWidget *parent = nullptr) :  QWizardPage(parent)
+    DatabasePage(QWidget * parent = nullptr) :
+        QWizardPage(parent)
     {
         setTitle(tr("Database"));
         setSubTitle(tr("Choose database action"));

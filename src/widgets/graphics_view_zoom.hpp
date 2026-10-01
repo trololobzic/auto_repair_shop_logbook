@@ -34,7 +34,6 @@ signals:
     void zoomed();
 };
 
-
 inline GraphicsViewZoom::GraphicsViewZoom(QGraphicsView* view) :
     QObject(view),
     m_view(view)
@@ -45,7 +44,7 @@ inline GraphicsViewZoom::GraphicsViewZoom(QGraphicsView* view) :
     m_zoomFactorBase = 1.0005;
 }
 
-inline void GraphicsViewZoom::gentleZoom(double factor)
+inline void GraphicsViewZoom::gentleZoom(qreal factor)
 {
     m_view->scale(factor, factor);
     m_view->centerOn(m_targetScenePos);
@@ -60,17 +59,17 @@ inline void GraphicsViewZoom::setModifiers(Qt::KeyboardModifiers modifiers)
     m_modifiers = modifiers;
 }
 
-inline void GraphicsViewZoom::setZoomFactorBase(double value)
+inline void GraphicsViewZoom::setZoomFactorBase(qreal value)
 {
     m_zoomFactorBase = value;
 }
 
-inline bool GraphicsViewZoom::eventFilter(QObject* object, QEvent* event)
+inline bool GraphicsViewZoom::eventFilter(QObject * object, QEvent * event)
 {
     if (event->type() == QEvent::MouseMove)
     {
-        QMouseEvent* mouse_event = static_cast<QMouseEvent*>(event);
-        QPointF delta = m_targetViewportPos - mouse_event->pos();
+        const auto * mouse_event = static_cast<QMouseEvent*>(event);
+        const auto delta = m_targetViewportPos - mouse_event->pos();
         if (qAbs(delta.x()) > 5 || qAbs(delta.y()) > 5)
         {
             m_targetViewportPos = mouse_event->pos();
@@ -79,13 +78,13 @@ inline bool GraphicsViewZoom::eventFilter(QObject* object, QEvent* event)
     }
     else if (event->type() == QEvent::Wheel)
     {
-        QWheelEvent* wheel_event = static_cast<QWheelEvent*>(event);
+        const auto * wheel_event = static_cast<QWheelEvent*>(event);
         if (QApplication::keyboardModifiers() == m_modifiers)
         {
             if (wheel_event->orientation() == Qt::Vertical)
             {
-                double angle = wheel_event->angleDelta().y();
-                double factor = qPow(m_zoomFactorBase, angle);
+                qreal angle = wheel_event->angleDelta().y();
+                qreal factor = qPow(m_zoomFactorBase, angle);
                 gentleZoom(factor);
                 return true;
             }

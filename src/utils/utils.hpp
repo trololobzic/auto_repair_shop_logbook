@@ -199,7 +199,7 @@ private:
     TContainer<IdType> m_toDeleteIds;
 };
 
-//Deduction guide for ContainerComparator
+/// \brief Deduction guide for ContainerComparator
 template <template <typename...> class TContainer, class TValue, class TMethGetId, class TMethCompare>
 ContainerComparator(TContainer<TValue>, TContainer<TValue>, TMethGetId, TMethCompare)
     -> ContainerComparator<TContainer, TValue, std::invoke_result_t<TMethGetId, TValue>>;

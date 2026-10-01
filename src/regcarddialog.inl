@@ -172,7 +172,7 @@ void RegCardDialog<TRegCard, TGeometry>::makeResult()
 
     if (tmpRegCard != m_regCard)
     {
-        auto quitChoice = Modals::question<Modals::AnswerOptions::Cancel, Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(tr("Closing registration card"), tr("Save changes?"), this);
+        auto quitChoice = Modals::question<Modals::AnswerOptions::Cancel, Modals::AnswerOptions::No , Modals::AnswerOptions::Yes>(tr("Closing registration card"), tr("Save changes?"), this);
         switch (quitChoice)
         {
             case Modals::AnswerOptions::Yes:

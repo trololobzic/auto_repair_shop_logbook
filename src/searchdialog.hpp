@@ -29,7 +29,7 @@ public:
     ~SearchDialogImpl();
 
 protected:
-    void changeEvent(QEvent *event) override;
+    void changeEvent(QEvent * event) override;
 
 private:
     virtual void fillLastSearches() = 0;

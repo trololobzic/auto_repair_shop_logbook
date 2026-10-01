@@ -44,8 +44,8 @@ PhotoViewDialog::PhotoViewDialog(const QByteArray & imageData, const QString & d
 
     auto * buttonsLayout = new QHBoxLayout();
     buttonsLayout->addSpacerItem(horizontalSpacer1);
-    buttonsLayout->addWidget(buttonRotateLeft); //TODO
-    buttonsLayout->addWidget(buttonRotateRight); //TODO
+    buttonsLayout->addWidget(buttonRotateLeft);
+    buttonsLayout->addWidget(buttonRotateRight);
     buttonsLayout->addSpacerItem(horizontalSpacer2);
 
     auto * bottomLayout = new QHBoxLayout();

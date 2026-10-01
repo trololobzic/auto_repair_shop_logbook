@@ -44,11 +44,6 @@ protected:
     template<class T>
     void saveValue(const QString & section, const QString & name, const T & value)
     {
-       /* if constexpr (std::is_same_v<T, std::string>)
-        {
-            m_settings.setValue(makeFullName(section, name), QString::fromStdString(value));
-        }
-        else */
         if constexpr (std::is_enum_v<T>)
         {
             m_settings.setValue(makeFullName(section, name), QVariant(static_cast<std::underlying_type_t<T>>(value)));

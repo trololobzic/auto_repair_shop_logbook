@@ -57,7 +57,6 @@ inline void MainWindowImpl::on_actionRussian_triggered()
 
 inline void MainWindowImpl::on_actionSystemTheme_triggered(bool)
 {
-    //m_ui->actionSystemTheme->setChecked(false);
     m_ui->actionLightTheme->setChecked(false);
     m_ui->actionDarkTheme->setChecked(false);
     setSystemColorTheme();
@@ -66,7 +65,6 @@ inline void MainWindowImpl::on_actionSystemTheme_triggered(bool)
 inline void MainWindowImpl::on_actionLightTheme_triggered(bool)
 {
     m_ui->actionSystemTheme->setChecked(false);
-    //m_ui->actionLightTheme->setChecked(false);
     m_ui->actionDarkTheme->setChecked(false);
     setLightColorTheme();
 }
@@ -75,7 +73,6 @@ inline void MainWindowImpl::on_actionDarkTheme_triggered(bool)
 {
     m_ui->actionSystemTheme->setChecked(false);
     m_ui->actionLightTheme->setChecked(false);
-    //m_ui->actionDarkTheme->setChecked(false);
     setDarkColorTheme();
 }
 
@@ -147,7 +144,6 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
             break;
     }
 
-    //ProgressBar::init(this);
     QObject::connect(&m_db, &DatabaseManager::progressStarted, &m_progressBar, &ProgressBar::start);
     QObject::connect(&m_db, &DatabaseManager::progressValueChanged, &m_progressBar, &ProgressBar::progress);
     QObject::connect(&m_db, &DatabaseManager::progressFinished, &m_progressBar, &ProgressBar::finish);
@@ -161,27 +157,6 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
                                                                     Modals::critical(QWidget::tr("Database query error"), report, this);
                                                                 });
 
-    // QObject::connect(this, &DatabaseManager::initFinished, [this](auto res)
-    //                                                             {
-    //                                                                 //TODO: set init flag and close logo
-    //                                                                 if (!res)
-    //                                                                 {
-    //                                                                     Modals::critical(QWidget::tr("Database init"), res.description(), this);
-    //                                                                     QCoreApplication::quit();
-    //                                                                 }
-    //                                                             });
-
-    // QObject::connect(this, &DatabaseManager::ownersListReady, [this](auto ownersList, auto recommendedSelection){ this->m_ownersTable->fill(std::move(ownersList), recommendedSelection); });
-
-    // QObject::connect(this, &DatabaseManager::ownerRegCardReady,[this](auto ownerRegCard){
-    //                                                                     RegCardDialog dialog(std::move(ownerRegCard), m_properties.ownerRegCardGeometry, this);
-    //                                                                     if (dialog.exec() == QDialog::Accepted)
-    //                                                                     {
-    //                                                                         auto owner = dialog.getRegCard();
-    //                                                                         emit this->saveEditedOwner(owner);
-    //                                                                     } });
-
-    //QObject::connect(&m_db, &DatabaseManager::viewReadingFinished, [this](auto viewPtr, auto recommendedSelection){ this->fillView(viewPtr, recommendedSelection); });
     QObject::connect(&m_db, &DatabaseManager::viewReadingFinished, this, &MainWindow::fillView);
     QObject::connect(&m_db, &DatabaseManager::regCardReadingFinished, this, &MainWindow::openEditRegCardDialog);
 
@@ -462,17 +437,6 @@ inline void MainWindow<TConfig, TProperties>::deleteItem()
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::openSearchDialog()
 {
-    //Modals::progress("AAAA", "BBBB", []{ std::this_thread::sleep_for(std::chrono::milliseconds(5000)); }, this);
-    //ProgressBar::run([]{ std::this_thread::sleep_for(std::chrono::milliseconds(5000)); });
-
-    //ProgressBar::run([]{ qDebug() << "1"; std::this_thread::sleep_for(std::chrono::milliseconds(1000));},
-    //                            []{qDebug() << "2"; std::this_thread::sleep_for(std::chrono::milliseconds(1000));},
-    //                           []{qDebug() << "3"; std::this_thread::sleep_for(std::chrono::milliseconds(1000));});
-
-    //ProgressBar::run<int>([]{ std::this_thread::sleep_for(std::chrono::milliseconds(1000)); return 10; },
-    //                    [](int & res){ qDebug() << res; });
-
-
     DialogCaller::openDialogOnce(m_ui->tabWidget, m_searchDialog, m_cfg, m_properties);
 }
 

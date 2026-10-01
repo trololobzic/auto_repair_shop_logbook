@@ -87,7 +87,6 @@ using OwnerAttachments = QVector<OwnerAttachmentItem>;
 using VehicleAttachments = QVector<VehicleAttachmentItem>;
 using RepairAttachments = QVector<RepairAttachmentItem>;
 
-
 struct RegCardBase
 {
     Q_GADGET
@@ -104,7 +103,6 @@ public:
     };
     Q_ENUM(UserInputTypes)
 };
-
 
 struct OwnerRegCard : public RegCardBase
 {
@@ -185,7 +183,6 @@ public:
         return !(lhs == rhs);
     }
 };
-
 
 struct VehicleRegCard : public RegCardBase
 {
@@ -279,7 +276,6 @@ public:
     }
 };
 
-
 struct RepairRegCard : public RegCardBase
 {
     Q_DECLARE_TR_FUNCTIONS(RepairRegCard)
@@ -364,7 +360,6 @@ public:
         return !(lhs == rhs);
     }
 };
-
 
 struct VehicleBrand : public RegCardBase
 {
@@ -527,7 +522,6 @@ public:
     }
 };
 
-
 struct VehicleView
 {
     Q_DECLARE_TR_FUNCTIONS(VehicleView)
@@ -614,7 +608,6 @@ public:
         return columnsNames;
     }
 };
-
 
 struct RepairView
 {

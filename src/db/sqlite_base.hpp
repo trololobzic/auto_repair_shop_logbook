@@ -45,15 +45,6 @@ public:
         }
     }
 
-    // template<typename T>
-    // constexpr static auto getViewType()
-    // {
-    //     if constexpr(std::is_same_v<T, OwnerView>)          { return Views::OwnersView; }
-    //     else if constexpr(std::is_same_v<T, VehicleView>)   { return Views::VehiclesView; }
-    //     else if constexpr(std::is_same_v<T, RepairView>)    { return Views::RepairsView; }
-    //     else                                                { utils::compileError(); }
-    // }
-
     template<typename TSetTotalSteps, typename TNextStep>
     utils::BoolWithDescription init(TSetTotalSteps setTotalSteps, TNextStep nextStep)
     {
@@ -98,7 +89,6 @@ public:
         nextStep(++step);
         if (auto res = createTable<OwnerRegCard>(); !res)
         {
-
             return res;
         }
 

@@ -49,8 +49,6 @@ private:
     void putTableOnTab(QWidget *& tab);
 
 private slots:
-    //void on_pushButtonFind_clicked();
-    //void on_pushButtonFilter_clicked();
     void on_actionRussian_triggered();
 
     void on_actionSystemTheme_triggered(bool);

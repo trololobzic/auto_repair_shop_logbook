@@ -5,7 +5,7 @@
 namespace arsl
 {
 
-inline SearchDialogImpl::SearchDialogImpl(QWidget *parent) :
+inline SearchDialogImpl::SearchDialogImpl(QWidget * parent) :
     QDialog(parent),
     m_ui(new Ui::SearchDialog),
     m_parent(dynamic_cast<QTabWidget*>(parent))
@@ -25,7 +25,7 @@ inline SearchDialogImpl::~SearchDialogImpl()
     delete m_ui;
 }
 
-inline void SearchDialogImpl::changeEvent(QEvent *event)
+inline void SearchDialogImpl::changeEvent(QEvent * event)
 {
    if (event->type() == QEvent::ActivationChange)
    {
@@ -35,7 +35,7 @@ inline void SearchDialogImpl::changeEvent(QEvent *event)
        }
        else
        {
-           setWindowOpacity(0.5);
+           setWindowOpacity(0.7);
        }
    }
    QDialog::changeEvent(event);

@@ -30,7 +30,6 @@ public:
 
     ~DatabaseWorker() = default;
 
-
 private:
     void generateErrorReport();
 
