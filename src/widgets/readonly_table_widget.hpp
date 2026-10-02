@@ -15,7 +15,6 @@ namespace arsl
 
 class ReadOnlyTableWidget : public QTableWidget
 {
-//Q_OBJECT
     using Base = QTableWidget;
     using Base::Base;
 
@@ -148,66 +147,15 @@ public:
     }
 
 public slots:
+
     bool searchUp(const QString & str)
     {
-        if (str.isEmpty() || !rowCount())
-        {
-            return false;
-        }
-
-        const auto * selectionModel = this->selectionModel();
-        const auto selectedRow = selectionModel->hasSelection() ? selectionModel->selectedRows().first().row() : rowCount();
-
-        for (auto row = selectedRow - 1; row >= 0; row--)
-        {
-            if (isRowContains(row, str))
-            {
-                selectRow(row);
-                return true;
-            }
-        }
-
-        for (auto row = rowCount() - 1; row > selectedRow - 1; row--)
-        {
-            if (isRowContains(row, str))
-            {
-                selectRow(row);
-                return true;
-            }
-        }
-
-        return false;
+        return search(str, false);
     }
 
     bool searchDown(const QString & str)
     {
-        if (str.isEmpty() || !rowCount())
-        {
-            return false;
-        }
-
-        const auto * selectionModel = this->selectionModel();
-        const auto selectedRow = selectionModel->hasSelection() ? selectionModel->selectedRows().first().row() : -1;
-
-        for (auto row = selectedRow + 1; row < rowCount() ; row++)
-        {
-            if (isRowContains(row, str))
-            {
-                selectRow(row);
-                return true;
-            }
-        }
-
-        for (auto row = 0; row > selectedRow + 1; row++)
-        {
-            if (isRowContains(row, str))
-            {
-                selectRow(row);
-                return true;
-            }
-        }
-
-        return false;
+        return search(str, true);
     }
 
 protected:
@@ -260,8 +208,32 @@ private:
         QTableWidget::setItem(row, col, item);
     }
 
+    bool search(const QString & str, bool forward)
+    {
+        if (str.isEmpty() || !rowCount())
+        {
+            return false;
+        }
+
+        const auto * selectionModel = this->selectionModel();
+        const auto selectedRow = selectionModel->hasSelection() ? selectionModel->selectedRows().first().row() : rowCount();
+        const auto rowIndices = utils::makeCircularIndices(rowCount(), selectedRow, forward);
+
+        for (const auto & row : rowIndices)
+        {
+            if (isRowContains(row, str))
+            {
+                selectRow(row);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     bool isRowContains(int row, const QString & str) const
     {
+        //TODO: skip hided rows and columns
         if (row >= rowCount() || row < 0)
         {
             return false;

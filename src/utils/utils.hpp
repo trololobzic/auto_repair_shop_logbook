@@ -1,6 +1,8 @@
 #pragma once
 #include <QtSql/QtSql>
 #include <QString>
+#include <numeric>
+#include <algorithm>
 #include <boost/hana.hpp>
 #include "traits.hpp"
 
@@ -233,6 +235,27 @@ inline bool compare(const T & lhs, const T & rhs)
         result = result && (getField(lhs) == getField(rhs));
     });
     return result;
+}
+
+inline auto makeCircularIndices(size_t size, size_t selectedRow, bool forward)
+{
+    std::vector<size_t> res(size);
+    std::iota(res.begin(), res.end(), 0);
+
+    if (size < 2)
+    {
+        return res;
+    }
+
+    selectedRow %= size;
+    std::rotate(res.begin(), res.begin() + selectedRow, res.end());
+
+    if (!forward)
+    {
+        std::reverse(res.begin() + 1, res.end());
+    }
+
+    return res;
 }
 
 }
