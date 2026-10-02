@@ -8,7 +8,7 @@ class DialogCaller
 {
 public:
     template<typename TTabWidget, typename TInheritedDialog, typename... TParams>
-    static bool openDialogOnce(const TTabWidget & parentWidget, TInheritedDialog *& inheritedDialog, TParams &... params)
+    static bool openDialogOnce(const TTabWidget & parentWidget, TInheritedDialog *& inheritedDialog, TParams &&... params)
     {
         if (inheritedDialog)
         {
@@ -17,11 +17,12 @@ public:
             return false;
         }
 
-        inheritedDialog = new TInheritedDialog(parentWidget, params... );
-        QObject::connect(inheritedDialog, &QDialog::finished, [&]{ inheritedDialog->close(); inheritedDialog = nullptr; });
-
-        //connect(tabWidget, &QTabWidget::currentChanged, [&]{ if (dialogPtr){ dialogPtr->close(); } });
+        inheritedDialog = new TInheritedDialog(parentWidget, std::forward<TParams>(params)...);
         inheritedDialog->setAttribute(Qt::WA_DeleteOnClose);
+
+        TInheritedDialog ** pDialogRef = &inheritedDialog;
+        QObject::connect(inheritedDialog, &QDialog::finished, [pDialogRef]{ *pDialogRef = nullptr; });
+
         inheritedDialog->show();
         return true;
     }

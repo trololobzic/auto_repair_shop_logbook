@@ -11,17 +11,10 @@ inline SearchDialogImpl::SearchDialogImpl(QWidget * parent) :
     m_parent(dynamic_cast<QTabWidget*>(parent))
 {
     m_ui->setupUi(this);
-
-
-    connect(m_parent , &QTabWidget::currentChanged, this, [&]{ m_ui->comboBoxSearchStr->setEditText(QString::number(m_parent->currentIndex())); qDebug() << m_parent->currentIndex();});
-
-    //setWindowModality(Qt::ApplicationModal); // Окно всегда поверх
-    //setAttribute(Qt::WA_TranslucentBackground); // Полупрозрачный фон
 }
 
 inline SearchDialogImpl::~SearchDialogImpl()
 {
-    disconnect(m_parent , &QTabWidget::currentChanged, this, 0);
     delete m_ui;
 }
 
@@ -41,38 +34,50 @@ inline void SearchDialogImpl::changeEvent(QEvent * event)
    QDialog::changeEvent(event);
 }
 
+inline void arsl::SearchDialogImpl::keyPressEvent(QKeyEvent * event)
+{
+    if (event->key() == Qt::Key_Enter || event->key() == Qt::Key_Return)
+    {
+        if (event->modifiers() & Qt::ShiftModifier)
+        {
+            on_pushButtonPrev_clicked();
+        }
+        else
+        {
+            on_pushButtonNext_clicked();
+        }
+        event->accept();
+        return;
+    }
+    QDialog::keyPressEvent(event);
+}
 
 inline void SearchDialogImpl::on_pushButtonNext_clicked()
 {
     fillLastSearches();
-
-    //TODO
+    emit searchRequested(m_ui->comboBoxSearchStr->currentText(), true);
 }
-
 
 inline void SearchDialogImpl::on_pushButtonPrev_clicked()
 {
     fillLastSearches();
-
-    //TODO
+    emit searchRequested(m_ui->comboBoxSearchStr->currentText(), false);
 }
 
-
-
 template<class TConfig, class TProperties>
-inline SearchDialog<TConfig, TProperties>::SearchDialog(QWidget *parent, TConfig & cfg, TProperties & properties)
+inline SearchDialog<TConfig, TProperties>::SearchDialog(QWidget * parent, TConfig & cfg, TProperties & properties)
     :SearchDialogImpl(parent)
     ,m_cfg(cfg)
     ,m_properties(properties)
 {
     if (m_properties.searchDialogPosition != QPoint())
     {
-        setGeometry(m_properties.searchDialogPosition.x(), m_properties.searchDialogPosition.y(), this->width(), this->height());
+        this->setGeometry(m_properties.searchDialogPosition.x(), m_properties.searchDialogPosition.y(), this->width(), this->height());
     }
-    setFixedSize(this->width(),this->height());
+    this->setFixedSize(this->width(),this->height());
 
-    m_ui->comboBoxSearchStr->addItems(m_properties.lastSearches);
-    m_ui->comboBoxSearchStr->clearEditText();
+    this->m_ui->comboBoxSearchStr->addItems(m_properties.lastSearches);
+    this->m_ui->comboBoxSearchStr->clearEditText();
 }
 
 template<class TConfig, class TProperties>
@@ -86,22 +91,26 @@ template<class TConfig, class TProperties>
 inline void SearchDialog<TConfig, TProperties>::fillLastSearches()
 {
     constexpr static auto maxItemsNum = 10;
-    const auto currentSearchText = m_ui->comboBoxSearchStr->currentText();
+    const auto currentSearchText = this->m_ui->comboBoxSearchStr->currentText();
+    if (currentSearchText.isEmpty())
+    {
+        return;
+    }
 
     auto index = 0;
     QStringList itemsInComboBox;
 
-    for (; index < m_ui->comboBoxSearchStr->count(); index++)
+    for (; index < this->m_ui->comboBoxSearchStr->count(); index++)
     {
         if (index < maxItemsNum)
         {
-            itemsInComboBox << m_ui->comboBoxSearchStr->itemText(index);
+            itemsInComboBox << this->m_ui->comboBoxSearchStr->itemText(index);
         }
     }
 
-    while (m_ui->comboBoxSearchStr->count())
+    while (this->m_ui->comboBoxSearchStr->count())
     {
-        m_ui->comboBoxSearchStr->removeItem(0);
+        this->m_ui->comboBoxSearchStr->removeItem(0);
     }
 
     index = 0;

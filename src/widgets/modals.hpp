@@ -28,6 +28,13 @@ public:
         simpleMessageBox(QMessageBox::Icon::Critical, title, text, parent);
     }
 
+    static void critical(const QString & title, const QString & text, const QString & details, QWidget * parent = nullptr)
+    {
+        auto messageBox = QMessageBox(QMessageBox::Icon::Critical, title, text, QMessageBox::Ok, parent);
+        messageBox.setDetailedText(details);
+        messageBox.exec();
+    }
+
     static void information(const QString & title, const QString & text, QWidget * parent = nullptr)
     {
         simpleMessageBox(QMessageBox::Icon::Information, title, text, parent);

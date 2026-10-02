@@ -56,6 +56,7 @@ private slots:
     void on_actionDarkTheme_triggered(bool);
 
     void onTabChanged(int tab);
+    virtual void onSearchReq(const QString & str, bool forward) = 0;
 
 protected:
     Ui::MainWindow * m_ui;
@@ -102,6 +103,8 @@ private:
 
     template<typename T>
     auto & getGeomertyRef() &;
+
+    void onSearchReq(const QString & str, bool forward) override;
 
 private:
     SearchDialog<TConfig, TProperties> * m_searchDialog = nullptr;

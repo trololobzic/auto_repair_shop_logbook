@@ -248,11 +248,12 @@ inline auto makeCircularIndices(size_t size, size_t selectedRow, bool forward)
     }
 
     selectedRow %= size;
-    std::rotate(res.begin(), res.begin() + selectedRow, res.end());
+    std::rotate(res.begin(), res.begin() + selectedRow + 1, res.end());
 
     if (!forward)
     {
-        std::reverse(res.begin() + 1, res.end());
+        std::reverse(res.begin(), res.end());
+        std::rotate(res.begin(), res.begin() + 1, res.end());
     }
 
     return res;

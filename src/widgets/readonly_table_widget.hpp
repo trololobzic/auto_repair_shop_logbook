@@ -147,15 +147,27 @@ public:
     }
 
 public slots:
-
-    bool searchUp(const QString & str)
+    bool search(const QString & str, bool forward)
     {
-        return search(str, false);
-    }
+        if (str.isEmpty() || !rowCount())
+        {
+            return false;
+        }
 
-    bool searchDown(const QString & str)
-    {
-        return search(str, true);
+        const auto rows = selectedItems();
+        const auto selectedRow = !rows.isEmpty() ? rows.first()->row() : (forward ? rowCount() - 1 : 0);
+        const auto rowIndices = utils::makeCircularIndices(rowCount(), selectedRow, forward);
+
+        for (const auto & row : rowIndices)
+        {
+            if (isRowContains(row, str))
+            {
+                selectRow(row);
+                return true;
+            }
+        }
+
+        return false;
     }
 
 protected:
@@ -206,29 +218,6 @@ private:
             item->setForeground(color.value());
         }
         QTableWidget::setItem(row, col, item);
-    }
-
-    bool search(const QString & str, bool forward)
-    {
-        if (str.isEmpty() || !rowCount())
-        {
-            return false;
-        }
-
-        const auto * selectionModel = this->selectionModel();
-        const auto selectedRow = selectionModel->hasSelection() ? selectionModel->selectedRows().first().row() : rowCount();
-        const auto rowIndices = utils::makeCircularIndices(rowCount(), selectedRow, forward);
-
-        for (const auto & row : rowIndices)
-        {
-            if (isRowContains(row, str))
-            {
-                selectRow(row);
-                return true;
-            }
-        }
-
-        return false;
     }
 
     bool isRowContains(int row, const QString & str) const

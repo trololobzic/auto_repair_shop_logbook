@@ -95,6 +95,10 @@ ReadOnlyTableWidget *& MainWindowImpl::getTablePtr() &
     {
         return this->m_brandsTable;
     }
+    else
+    {
+        utils::compileError();
+    }
 }
 
 template<typename ViewType>
@@ -151,11 +155,9 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
     QObject::connect(&m_progressBar, &ProgressBar::disableUi, this,  &MainWindow::disableUi);
     QObject::connect(&m_progressBar, &ProgressBar::enableUi, this, &MainWindow::enableUi);
 
-    QObject::connect(&m_db, &DatabaseManager::errorOccured, [this](auto report)
-                                                                {
-                                                                    //TODO
-                                                                    Modals::critical(QWidget::tr("Database query error"), report, this);
-                                                                });
+    QObject::connect(&m_db, &DatabaseManager::errorOccured, [this](auto report){
+        Modals::critical(tr("Database query error"), tr("An unexpected error occurred while executing the database query."), std::move(report), this);
+    });
 
     QObject::connect(&m_db, &DatabaseManager::viewReadingFinished, this, &MainWindow::fillView);
     QObject::connect(&m_db, &DatabaseManager::regCardReadingFinished, this, &MainWindow::openEditRegCardDialog);
@@ -207,8 +209,8 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
             return;
         }
 
-        const auto choice = Modals::radioMessageBox(QObject::tr("Adding a new item"),
-            {QObject::tr("Adding a new owner registration card"), QObject::tr("Adding a new vehicle registration card for selected owner")}, this);
+        const auto choice = Modals::radioMessageBox(tr("Adding a new item"),
+            {tr("Adding a new owner registration card"), tr("Adding a new vehicle registration card for selected owner")}, this);
 
         if (choice == 0)
         {
@@ -225,7 +227,7 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
     {
         if (!m_ownersTable->rowCount())
         {
-            Modals::warning(QObject::tr("Add new item"), QObject::tr("No owner registration cards available. Cannot add a new vehicle registration card."), this);
+            Modals::warning(tr("Add new item"), tr("No owner registration cards available. Cannot add a new vehicle registration card."), this);
             return;
         }
 
@@ -235,8 +237,8 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
             return;
         }
 
-        const auto choice = Modals::radioMessageBox(QObject::tr("Adding a new item"),
-            {QObject::tr("Adding a new vehicle registration card"), QObject::tr("Adding a new repair registration card for selected vehicle")}, this);
+        const auto choice = Modals::radioMessageBox(tr("Adding a new item"),
+            {tr("Adding a new vehicle registration card"), tr("Adding a new repair registration card for selected vehicle")}, this);
 
         if (choice == 0)
         {
@@ -253,7 +255,7 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
     {
         if (!m_vehiclesTable->rowCount())
         {
-            Modals::warning(QObject::tr("Add new item"), QObject::tr("No vehicle registration cards available. Cannot add a new repair registration card."), this);
+            Modals::warning(tr("Add new item"), tr("No vehicle registration cards available. Cannot add a new repair registration card."), this);
             return;
         }
 
@@ -379,27 +381,27 @@ inline void MainWindow<TConfig, TProperties>::deleteItem()
     auto tabs = std::make_tuple(
         TabConfig<OwnerView, OwnerRegCardDeleteReq>{
             m_ui->tabOwners,
-            QObject::tr("Delete owner's registration card"),
-            QObject::tr("Are you sure you want to delete this owner's registration card? All associated vehicle cards will also be deleted."),
-            QObject::tr("No selected owner registration card found")
+            tr("Delete owner's registration card"),
+            tr("Are you sure you want to delete this owner's registration card? All associated vehicle cards will also be deleted."),
+            tr("No selected owner registration card found")
         },
         TabConfig<VehicleView, VehicleRegCardDeleteReq>{
             m_ui->tabVehicles,
-            QObject::tr("Delete vehicle registration card"),
-            QObject::tr("Are you sure you want to delete this vehicle registration card? All associated repair cards will also be deleted."),
-            QObject::tr("No selected vehicle registration card found")
+            tr("Delete vehicle registration card"),
+            tr("Are you sure you want to delete this vehicle registration card? All associated repair cards will also be deleted."),
+            tr("No selected vehicle registration card found")
         },
         TabConfig<RepairView, RepairRegCardDeleteReq>{
             m_ui->tabRepairs,
-            QObject::tr("Delete repair registration card"),
-            QObject::tr("Are you sure you want to delete this repair registration card?"),
-            QObject::tr("No selected repair registration card found")
+            tr("Delete repair registration card"),
+            tr("Are you sure you want to delete this repair registration card?"),
+            tr("No selected repair registration card found")
         },
         TabConfig<VehicleBrandView, VehicleBrandDeleteReq>{
             m_ui->tabBrands,
-            QObject::tr("Delete vehicle brand registration card"),
-            QObject::tr("Are you sure you want to delete this vehicle brand registration card?"),
-            QObject::tr("No selected vehicle brand registration card found")
+            tr("Delete vehicle brand registration card"),
+            tr("Are you sure you want to delete this vehicle brand registration card?"),
+            tr("No selected vehicle brand registration card found")
         }
     );
 
@@ -437,7 +439,10 @@ inline void MainWindow<TConfig, TProperties>::deleteItem()
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::openSearchDialog()
 {
-    DialogCaller::openDialogOnce(m_ui->tabWidget, m_searchDialog, m_cfg, m_properties);
+    if (DialogCaller::openDialogOnce(this, m_searchDialog, m_cfg, m_properties))
+    {
+        connect(m_searchDialog, &SearchDialogImpl::searchRequested, this, &MainWindow::onSearchReq);
+    }
 }
 
 template<class TConfig, class TProperties>
@@ -501,6 +506,29 @@ inline void MainWindow<TConfig, TProperties>::fillView(ViewContentPtr viewPtr, I
     };
 
     std::visit(handler, *viewPtr);
+}
+
+template<class TConfig, class TProperties>
+inline void MainWindow<TConfig, TProperties>::onSearchReq(const QString & str, bool forward)
+{
+    qDebug() << "Search req " << str << " way: " << forward ;
+
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
+    {
+        getTablePtr<OwnerView>()->search(str, forward);
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+    {
+        getTablePtr<VehicleView>()->getIdInSelectedRow();
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
+    {
+        getTablePtr<RepairView>()->getIdInSelectedRow();
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabBrands)
+    {
+        getTablePtr<VehicleBrandView>()->getIdInSelectedRow();
+    }
 }
 
 }
