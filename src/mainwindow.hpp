@@ -95,7 +95,7 @@ private:
     void openEditRegCardDialog(RegCardWrapperPtr regCardWrapper);
 
     template<class T>
-    void fillRegCardServiceData(T & regCard);
+    void makeRegCardChoiceData(T & regCard);
 
     void registerUiElement(QWidget * widget);
     void disableUi();
@@ -108,6 +108,9 @@ private:
 
     void onSearchReq(const QString & str, bool forward) override;
 
+    template <typename CurrentView, typename TargetView, typename StringC>
+    void tryNavigateTo(StringC fieldName, QWidget * targetTab);
+
 private:
     SearchDialog<TConfig, TProperties> * m_searchDialog = nullptr;
     TConfig & m_cfg;
@@ -117,8 +120,6 @@ private:
     ColorTheme m_color;
     ProgressBar m_progressBar;
     DatabaseManager m_db;
-
-
     template<typename TView, typename TReq>
     struct TabConfig
     {

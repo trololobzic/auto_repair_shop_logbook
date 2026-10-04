@@ -160,7 +160,7 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
     QObject::connect(&m_db, &DatabaseManager::progressValueChanged, &m_progressBar, &ProgressBar::progress);
     QObject::connect(&m_db, &DatabaseManager::progressFinished, &m_progressBar, &ProgressBar::finish);
 
-    QObject::connect(&m_progressBar, &ProgressBar::disableUi, this,  &MainWindow::disableUi);
+    QObject::connect(&m_progressBar, &ProgressBar::disableUi, this, &MainWindow::disableUi);
     QObject::connect(&m_progressBar, &ProgressBar::enableUi, this, &MainWindow::enableUi);
 
     QObject::connect(&m_db, &DatabaseManager::errorOccured, [this](auto report){
@@ -283,7 +283,7 @@ template<class T>
 inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
 {
     T regCard{};
-    fillRegCardServiceData(regCard);
+    makeRegCardChoiceData(regCard);
 
     if constexpr (std::is_same_v<T, VehicleRegCard>)
     {
@@ -354,7 +354,7 @@ inline void MainWindow<TConfig, TProperties>::openEditRegCardDialog(RegCardWrapp
 
     std::visit([this, &regCardWrapper](auto & regCard)
         {
-            fillRegCardServiceData(regCard);
+            makeRegCardChoiceData(regCard);
             using RegCardType = std::decay_t<decltype(regCard)>;
             if (RegCardDialog dialog(regCard, getGeomertyRef<RegCardType>(), this); dialog.exec() == QDialog::Accepted)
             {
@@ -366,7 +366,7 @@ inline void MainWindow<TConfig, TProperties>::openEditRegCardDialog(RegCardWrapp
 
 template<class TConfig, class TProperties>
 template<class T>
-inline void MainWindow<TConfig, TProperties>::fillRegCardServiceData(T & regCard)
+inline void MainWindow<TConfig, TProperties>::makeRegCardChoiceData(T & regCard)
 {
     if constexpr (std::is_same_v<T, VehicleRegCard>)
     {
@@ -540,17 +540,35 @@ inline void MainWindow<TConfig, TProperties>::onSearchReq(const QString & str, b
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::findParentItem()
 {
-    if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
-    {
-        m_ui->tabWidget->setCurrentWidget(m_ui->tabVehicles);
+    const auto * currentTab = m_ui->tabWidget->currentWidget();
 
-    }
-    else if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+    if (currentTab == m_ui->tabRepairs)
     {
-        m_ui->tabWidget->setCurrentWidget(m_ui->tabOwners);
-        // TODO m_ui->tabWidget->
+        tryNavigateTo<RepairView, VehicleView>(BOOST_HANA_STRING("vehicleId"), m_ui->tabVehicles);
+    }
+    else if (currentTab == m_ui->tabVehicles)
+    {
+        tryNavigateTo<VehicleView, OwnerView>(BOOST_HANA_STRING("ownerId"), m_ui->tabOwners);
     }
 }
 
+template<class TConfig, class TProperties>
+template <typename CurrentView, typename TargetView, typename StringC>
+inline void MainWindow<TConfig, TProperties>::tryNavigateTo(StringC fieldName, QWidget * targetTab)
+{
+    auto * currentView = getTablePtr<CurrentView>();
+    constexpr auto col = utils::getFieldIdx<CurrentView>(fieldName);
+
+    if (auto * itemPtr = currentView->item(currentView->currentRow(), col); itemPtr)
+    {
+        const auto relatedId = itemPtr->data(Qt::DisplayRole).toULongLong();
+        getTablePtr<TargetView>()->selectRowById(relatedId);
+        m_ui->tabWidget->setCurrentWidget(targetTab);
+    }
+    else
+    {
+        currentView->flash();
+    }
+}
 
 }

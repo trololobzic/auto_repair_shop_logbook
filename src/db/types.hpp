@@ -433,6 +433,11 @@ public:
         return columnsNames;
     }
 
+    constexpr static auto servicesColumns()
+    {
+        return 1;
+    }
+
     friend bool operator==(const VehicleBrand & lhs, const VehicleBrand & rhs)
     {
         return boost::hana::members(lhs) == boost::hana::members(rhs);
@@ -523,6 +528,11 @@ public:
         static_assert(columnsNames.size() == utils::getStructFiledsCount<OwnerView>());
         return columnsNames;
     }
+
+    constexpr static auto servicesColumns()
+    {
+        return 1;
+    }
 };
 
 struct VehicleView
@@ -532,6 +542,7 @@ struct VehicleView
 public:
     BOOST_HANA_DEFINE_STRUCT(VehicleView,
         (Id,           id),
+        (Id,           ownerId),
         (QString,      brand),
         (QString,      model),
         (QString,      color),
@@ -553,6 +564,7 @@ public:
         static const std::array columnsConstraints
         {
             QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id")))),
+            QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("ownerId")))),
             QString("(SELECT vb.%1 FROM %2 AS vb WHERE vb.%3 = v.%4)")
                 .arg(utils::toQString(utils::ensureFieldName<VehicleBrand>(BOOST_HANA_STRING("name"))))         //1
                 .arg(TablesBase::tableName(VehicleBrand::table()))                                              //2
@@ -597,6 +609,7 @@ public:
         static const std::array columnsNames
         {
             tr("Id"),
+            tr("Owner id"),
             tr("Brand"),
             tr("Model"),
             tr("Color"),
@@ -610,6 +623,11 @@ public:
         static_assert(columnsNames.size() == utils::getStructFiledsCount<VehicleView>());
         return columnsNames;
     }
+
+    constexpr static auto servicesColumns()
+    {
+        return 2;
+    }
 };
 
 struct RepairView
@@ -619,6 +637,8 @@ struct RepairView
 public:
     BOOST_HANA_DEFINE_STRUCT(RepairView,
         (Id,           id),
+        (Id,           vehicleId),
+        (Id,           ownerId),
         (QString,      vehicleInfo),
         (QString,      ownerInfo),
         (QString,      mileage),
@@ -638,6 +658,16 @@ public:
         static const std::array columnsConstraints
         {
             QString("r.%1").arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("id")))),
+            QString("r.%1").arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("vehicleId")))),
+            QString("(SELECT o.%1 FROM %2 AS o WHERE o.%3 = (SELECT v2.%4 FROM %5 AS v2 WHERE v2.%6 = r.%7))")
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("id"))))           //1
+                .arg(TablesBase::tableName(OwnerRegCard::table()))                                              //2
+                .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("id"))))           //3
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("ownerId"))))    //4
+                .arg(TablesBase::tableName(VehicleRegCard::table()))                                            //5
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id"))))         //6
+                .arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("vehicleId")))),  //7
+
             QString("(SELECT (SELECT vb.%1 FROM %2 AS vb WHERE vb.id = v.%3) || ' ' || v.%4 || ' [' || v.%5 || ']' FROM %6 AS v WHERE v.%7 = r.%8)")
                 .arg(utils::toQString(utils::ensureFieldName<VehicleBrand>(BOOST_HANA_STRING("name"))))         //1
                 .arg(TablesBase::tableName(VehicleBrand::table()))                                              //2
@@ -683,6 +713,8 @@ public:
         static const std::array columnsNames
         {
             tr("Id"),
+            tr("Vehicle id"),
+            tr("Owner id"),
             tr("Vehicle"),
             tr("Owner"),
             tr("Mileage"),
@@ -693,6 +725,11 @@ public:
         };
         static_assert(columnsNames.size() == utils::getStructFiledsCount<RepairView>());
         return columnsNames;
+    }
+
+    constexpr static auto servicesColumns()
+    {
+        return 3;
     }
 };
 

@@ -32,16 +32,13 @@ public:
         setSelectionMode(QAbstractItemView::SingleSelection);
         setSelectionBehavior(QAbstractItemView::SelectRows);
         setSortingEnabled(true);
-        hideColumn(0);
 
         horizontalHeader()->setHighlightSections(false);
-        //horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+        horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
         //horizontalHeader()->setStretchLastSection(true);
         horizontalHeader()->setSortIndicator(0, Qt::SortOrder::AscendingOrder);
         horizontalHeader()->setSortIndicatorShown(true);
         setHorizontalHeaderLabels(utils::toQStringList(columns));
-
-        //setFocusPolicy(Qt::NoFocus);
     }
 
     template<typename TContainer>
@@ -61,6 +58,14 @@ public:
             row++;
         }
 
+        for (auto col : boost::irange(0, this->columnCount()))
+        {
+            this->showColumn(col);
+            if (col < TContainer::value_type::servicesColumns())
+            {
+                this->hideColumn(col);
+            }
+        }
         this->setSortingEnabled(true);
         this->resizeColumnsToContents();
 
@@ -77,13 +82,17 @@ public:
         }
     }
 
-    void selectRowById(Id id)
+    void selectRowById(Id id, int columnIdx = 0)
     {
-        const auto foundItems = this->findItems(QString::number(id), Qt::MatchExactly);
+        if (columnIdx >= this->columnCount())
+        {
+            return;
+        }
 
+        const auto foundItems = this->findItems(QString::number(id), Qt::MatchExactly);
         for (const auto & item : foundItems)
         {
-            if (item->column() == 0 && item->data(Qt::UserRole).value<decltype(id)>() == id)
+            if (item->column() == columnIdx && item->data(Qt::UserRole).value<decltype(id)>() == id)
             {
                 auto targetRow = item->row();
                 this->clearSelection();
@@ -110,8 +119,8 @@ public:
     {
         ChoiceItem::Variants res;
 
-         bool all_valid = ((static_cast<int>(cols) >= 0 && static_cast<int>(cols) < this->columnCount()) && ...);
-        if (!all_valid)
+        const auto allValid = ((static_cast<int>(cols) >= 0 && static_cast<int>(cols) < this->columnCount()) && ...);
+        if (!allValid)
         {
             return res;
         }
@@ -172,9 +181,16 @@ public slots:
             }
         }
 
+        flash();
         clearSelection();
         setCurrentItem(nullptr);
         return;
+    }
+
+    void flash()
+    {
+        this->setStyleSheet("QTableWidget { border: 1px solid #ff0000; }");
+        QTimer::singleShot(300, this, [this]{ this->setStyleSheet(""); });
     }
 
 protected:
