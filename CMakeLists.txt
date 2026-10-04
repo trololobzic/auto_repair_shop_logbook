@@ -59,6 +59,7 @@ set(PROJECT_SOURCES
 
                        src/utils/utils.hpp
                        src/utils/traits.hpp
+                       src/utils/hana_helpers.hpp
 
 
 

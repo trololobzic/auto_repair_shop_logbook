@@ -97,10 +97,8 @@ inline void SearchDialog<TConfig, TProperties>::fillLastSearches()
         return;
     }
 
-    auto index = 0;
     QStringList itemsInComboBox;
-
-    for (; index < this->m_ui->comboBoxSearchStr->count(); index++)
+    for (auto index : boost::irange(0, this->m_ui->comboBoxSearchStr->count()))
     {
         if (index < maxItemsNum)
         {
@@ -113,18 +111,8 @@ inline void SearchDialog<TConfig, TProperties>::fillLastSearches()
         this->m_ui->comboBoxSearchStr->removeItem(0);
     }
 
-    index = 0;
-    while (index < itemsInComboBox.count())
-    {
-        if (itemsInComboBox[index] == currentSearchText)
-        {
-            itemsInComboBox.removeAt(index);
-            continue;
-        }
-        index++;
-    }
-
-    if (itemsInComboBox.count() == maxItemsNum)
+    itemsInComboBox.removeAll(currentSearchText);
+    while(itemsInComboBox.count() >= maxItemsNum)
     {
         itemsInComboBox.removeLast();
     }

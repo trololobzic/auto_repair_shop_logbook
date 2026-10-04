@@ -2,8 +2,8 @@
 
 #include <QStringList>
 #include <QtSql>
-//#include "type_traits.hpp"
 #include <type_traits>
+#include <boost/range/algorithm/sort.hpp>
 #include "tables_base.hpp"
 #include "utils/utils.hpp"
 
@@ -563,8 +563,7 @@ private:
             QStringList keys = bindingMap.keys();
 
             // sort keys by length because key ":id_long" can brake key ":id"
-            std::sort(keys.begin(), keys.end(), [](const auto & a, const auto & b){ return a.length() > b.length(); });
-
+            boost::sort(keys, [](const auto& a, const auto& b) { return a.length() > b.length(); });
             for (const auto & key : keys)
             {
                 QVariant var = bindingMap.value(key);

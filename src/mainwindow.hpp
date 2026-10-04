@@ -44,6 +44,7 @@ private:
     virtual void openNewItemDialog() = 0;
     virtual void openEditItemDialog() = 0;
     virtual void deleteItem() = 0;
+    virtual void findParentItem() = 0;
 
     template<typename ViewType>
     void putTableOnTab(QWidget *& tab);
@@ -86,6 +87,7 @@ private:
     void setSystemColorTheme() override;
     void setLightColorTheme() override;
     void setDarkColorTheme() override;
+    void findParentItem() override;
 
     template<class T>
     void openNewItemDialog();

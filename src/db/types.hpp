@@ -1,10 +1,13 @@
 #pragma once
 #include <QString>
+#include <QVector>
 #include <QtGlobal>
 #include <QPair>
+#include <QtSql/QtSql>
 #include <variant>
 #include <memory>
 #include <boost/hana.hpp>
+#include "utils/hana_helpers.hpp"
 #include "utils/utils.hpp"
 
 #include "tables_base.hpp"

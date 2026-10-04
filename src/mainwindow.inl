@@ -10,6 +10,9 @@ inline MainWindowImpl::MainWindowImpl(QWidget *parent)
 {
     m_ui->setupUi(this);
 
+    // TODO: should make tabs movable?
+    //m_ui->tabWidget->setMovable(true);
+
     putTableOnTab<OwnerView>(m_ui->tabOwners);
     putTableOnTab<VehicleView>(m_ui->tabVehicles);
     putTableOnTab<RepairView>(m_ui->tabRepairs);
@@ -21,12 +24,17 @@ inline MainWindowImpl::MainWindowImpl(QWidget *parent)
     connect(m_ui->pushButtonOpen,   &QPushButton::clicked,          this, &MainWindowImpl::openEditItemDialog);
     connect(m_ui->pushButtonRemove, &QPushButton::clicked,          this, &MainWindowImpl::deleteItem);
     connect(m_ui->pushButtonFind,   &QPushButton::clicked,          this, &MainWindowImpl::openSearchDialog);
-    connect(m_ui->pushButtonParent, &QPushButton::clicked,          [this]{ /*TODO*/});
+    connect(m_ui->pushButtonParent, &QPushButton::clicked,          this, &MainWindowImpl::findParentItem);
 
     connect(this->m_ownersTable,    &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
     connect(this->m_vehiclesTable,  &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
     connect(this->m_repairsTable,   &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
     connect(this->m_brandsTable,    &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
+
+    connect(this->m_ownersTable,    &ReadOnlyTableWidget::putOnTopRequested, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabOwners); });
+    connect(this->m_vehiclesTable,  &ReadOnlyTableWidget::putOnTopRequested, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabVehicles); });
+    connect(this->m_repairsTable,   &ReadOnlyTableWidget::putOnTopRequested, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabRepairs); });
+    connect(this->m_brandsTable,    &ReadOnlyTableWidget::putOnTopRequested, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabBrands); });
 }
 
 inline MainWindowImpl::~MainWindowImpl()
@@ -511,8 +519,6 @@ inline void MainWindow<TConfig, TProperties>::fillView(ViewContentPtr viewPtr, I
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::onSearchReq(const QString & str, bool forward)
 {
-    qDebug() << "Search req " << str << " way: " << forward ;
-
     if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
     {
         getTablePtr<OwnerView>()->search(str, forward);
@@ -530,5 +536,21 @@ inline void MainWindow<TConfig, TProperties>::onSearchReq(const QString & str, b
         getTablePtr<VehicleBrandView>()->getIdInSelectedRow();
     }
 }
+
+template<class TConfig, class TProperties>
+inline void MainWindow<TConfig, TProperties>::findParentItem()
+{
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
+    {
+        m_ui->tabWidget->setCurrentWidget(m_ui->tabVehicles);
+
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+    {
+        m_ui->tabWidget->setCurrentWidget(m_ui->tabOwners);
+        // TODO m_ui->tabWidget->
+    }
+}
+
 
 }

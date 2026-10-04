@@ -8,6 +8,8 @@
 #include "db/types.hpp"
 #include "utils/utils.hpp"
 
+#include <boost/range/irange.hpp>
+#include <boost/range/algorithm/sort.hpp>
 #include <boost/hana.hpp>
 
 namespace arsl
@@ -15,12 +17,14 @@ namespace arsl
 
 class ReadOnlyTableWidget : public QTableWidget
 {
+    Q_OBJECT
+
     using Base = QTableWidget;
     using Base::Base;
 
 public:
     template<typename TStrings>
-    ReadOnlyTableWidget(const TStrings & columns, QWidget *parent = nullptr) :
+    ReadOnlyTableWidget(const TStrings & columns, QWidget * parent = nullptr) :
         Base(parent)
     {
         setColumnCount(columns.size());
@@ -64,7 +68,7 @@ public:
 
         if (recommendedSelection)
         {
-            //TODO: change tab
+            emit putOnTopRequested();
             this->selectRowById(recommendedSelection);
         }
         else if (currentSelectedId)
@@ -112,10 +116,8 @@ public:
             return res;
         }
 
-        const auto rowCount = this->rowCount();
-        res.reserve(rowCount);
-
-        for (auto row = 0; row < rowCount; row++)
+        res.reserve(this->rowCount());
+        for (auto row : boost::irange(0, this->rowCount()))
         {
             decltype(res)::value_type value;
 
@@ -142,16 +144,19 @@ public:
 
             res.append(std::move(value));
         }
-        std::sort(res.begin(), res.end(), [](const auto & a, const auto & b) { return a.first < b.first; });
+        boost::sort(res, [](const auto & a, const auto & b) { return a.first < b.first; });
         return res;
     }
 
+signals:
+    void putOnTopRequested();
+
 public slots:
-    bool search(const QString & str, bool forward)
+    void search(const QString & str, bool forward)
     {
         if (str.isEmpty() || !rowCount())
         {
-            return false;
+            return;
         }
 
         const auto rows = selectedItems();
@@ -163,11 +168,13 @@ public slots:
             if (isRowContains(row, str))
             {
                 selectRow(row);
-                return true;
+                return;
             }
         }
 
-        return false;
+        clearSelection();
+        setCurrentItem(nullptr);
+        return;
     }
 
 protected:
@@ -222,15 +229,14 @@ private:
 
     bool isRowContains(int row, const QString & str) const
     {
-        //TODO: skip hided rows and columns
-        if (row >= rowCount() || row < 0)
+        if (row < 0 || row >= rowCount() || isRowHidden(row))
         {
             return false;
         }
 
-        for (auto col = 1; col < columnCount(); col++) //searching from 1 index because left coulumn is hide
+        for (auto col : boost::irange(0, columnCount()))
         {
-            if (item(row, col)->text().contains(str, Qt::CaseSensitivity::CaseInsensitive))
+            if (!isColumnHidden(col) && item(row, col)->text().contains(str, Qt::CaseSensitivity::CaseInsensitive))
             {
                 return true;
             }
