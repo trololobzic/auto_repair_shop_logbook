@@ -84,6 +84,7 @@
     "qtglobal": "cpp",
     "qobject": "cpp",
     "qtsql": "cpp",
-    "strstream": "cpp"
+    "strstream": "cpp",
+    "*.ts": "xml"
 }
 }

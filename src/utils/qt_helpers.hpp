@@ -1,5 +1,8 @@
 #pragma once
 #include <QDialog>
+#include <QApplication>
+#include <QTranslator>
+#include <QLibraryInfo>
 
 namespace arsl
 {
@@ -27,5 +30,30 @@ public:
         return true;
     }
 };
+
+static inline void switchLanguage(QTranslator * uiTranslator, QTranslator * appTranslator, const QString & locale)
+{
+    if (!uiTranslator || !appTranslator)
+    {
+        return;
+    }
+
+    qApp->removeTranslator(uiTranslator);
+    uiTranslator->load(nullptr, QString());
+    if (uiTranslator->load(":/lang/arsl_" + locale))
+    {
+        qApp->installTranslator(uiTranslator);
+    }
+
+    qApp->removeTranslator(appTranslator);
+    appTranslator->load(nullptr, QString());
+
+    if (appTranslator->load("qt_" + locale, QLibraryInfo::location(QLibraryInfo::TranslationsPath)))
+    //if (appTranslator->load(":/lang/qt_" + locale))
+    //if (appTranslator->load("qt_" + locale, ":/lang"))
+    {
+        qApp->installTranslator(appTranslator);
+    }
+}
 
 }

@@ -8,9 +8,10 @@
 
 #include <memory>
 #include <array>
+#include <functional>
 #include <boost/scope_exit.hpp>
 
-#include "utils/dialog_caller.hpp"
+#include "utils/qt_helpers.hpp"
 #include "common/color_theme.hpp"
 #include "widgets/progress_bar.hpp"
 #include "widgets/modals.hpp"
@@ -33,7 +34,8 @@ class MainWindowImpl : public QMainWindow
 public:
     MainWindowImpl(QWidget * parent = nullptr);
     virtual ~MainWindowImpl();
-    virtual void closeEvent(QCloseEvent * event) override final;
+    void closeEvent(QCloseEvent * event) override final;
+    void changeEvent(QEvent * event) override final;
 
 private:
     virtual void setSystemColorTheme() = 0;
@@ -46,11 +48,14 @@ private:
     virtual void deleteItem() = 0;
     virtual void findParentItem() = 0;
 
+    virtual void switchLanguage(const QString & locale) = 0;
+
     template<typename ViewType>
     void putTableOnTab(QWidget *& tab);
 
 private slots:
     void on_actionRussian_triggered();
+    void on_actionEnglish_triggered();
 
     void on_actionSystemTheme_triggered(bool);
     void on_actionLightTheme_triggered(bool);
@@ -69,6 +74,8 @@ protected:
     ReadOnlyTableWidget * m_vehiclesTable = nullptr;
     ReadOnlyTableWidget * m_repairsTable = nullptr;
     ReadOnlyTableWidget * m_brandsTable = nullptr;
+
+    std::vector<std::function<void()>> m_tableUpdaters;
 };
 
 
@@ -76,7 +83,7 @@ template<class TConfig, class TProperties>
 class MainWindow :  public MainWindowImpl
 {
 public:
-    MainWindow(TConfig & cfg, TProperties & details);
+    MainWindow(TConfig & cfg, TProperties & details, QTranslator * uiTranslator, QTranslator * appTranslator);
     ~MainWindow() override;
 
 private:
@@ -88,6 +95,7 @@ private:
     void setLightColorTheme() override;
     void setDarkColorTheme() override;
     void findParentItem() override;
+    void switchLanguage(const QString & lang) override;
 
     template<class T>
     void openNewItemDialog();
@@ -120,6 +128,8 @@ private:
     ColorTheme m_color;
     ProgressBar m_progressBar;
     DatabaseManager m_db;
+    QTranslator * m_uiTranslator = nullptr;
+    QTranslator * m_appTranslator = nullptr;
     template<typename TView, typename TReq>
     struct TabConfig
     {

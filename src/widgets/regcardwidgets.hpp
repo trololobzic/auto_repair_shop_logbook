@@ -245,7 +245,10 @@ struct AttachmentsManagerWidget : public RegCardWidgetBase
             m_layout->addLayout(labelLayout);
         }
         {
-            auto headers = QStringList{tr("Id"), tr("Preview"), tr("File name"), tr("Description")};
+            auto headers = QStringList{qApp->translate("RegCardWidgetBase", "Id"),
+                qApp->translate("RegCardWidgetBase", "Preview"),
+                qApp->translate("RegCardWidgetBase", "File name"),
+                qApp->translate("RegCardWidgetBase", "Description")};
             m_tableWidget = new QTableWidget(this);
             m_tableWidget->setColumnCount(headers.size());
             m_tableWidget->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -268,9 +271,9 @@ struct AttachmentsManagerWidget : public RegCardWidgetBase
         }
         {
             auto * buttonsLayout = new QVBoxLayout();
-            auto * buttonAdd = new QPushButton(tr("Add"), this);
-            auto * buttonDel = new QPushButton(tr("Delete"), this);
-            auto * buttonExport = new QPushButton(tr("Export"), this);
+            auto * buttonAdd = new QPushButton(qApp->translate("RegCardWidgetBase", "Add"), this);
+            auto * buttonDel = new QPushButton(qApp->translate("RegCardWidgetBase", "Delete"), this);
+            auto * buttonExport = new QPushButton(qApp->translate("RegCardWidgetBase", "Export"), this);
             buttonsLayout->addWidget(buttonAdd);
             buttonsLayout->addWidget(buttonDel);
             buttonsLayout->addWidget(buttonExport);
@@ -278,7 +281,7 @@ struct AttachmentsManagerWidget : public RegCardWidgetBase
 
             connect(buttonAdd, &QPushButton::clicked, this, &AttachmentsManagerWidget::onAddClicked);
             connect(buttonDel, &QPushButton::clicked, this, &AttachmentsManagerWidget::onDelClicked);
-            connect(buttonExport, &QPushButton::clicked, []{ /*TODO*/});
+            connect(buttonExport, &QPushButton::clicked, this, &AttachmentsManagerWidget::onExportClicked);
 
             m_layout->addLayout(buttonsLayout);
         }
@@ -292,11 +295,12 @@ private:
         const auto row = m_tableWidget->rowCount();
         m_tableWidget->insertRow(row);
 
+        auto column = 0;
         //column 0
         {
             QTableWidgetItem* idItem = new QTableWidgetItem(QString::number(item.id));
             idItem->setTextAlignment(Qt::AlignCenter);
-            m_tableWidget->setItem(row, 0, idItem);
+            m_tableWidget->setItem(row, column++, idItem);
         }
 
         //column 1
@@ -314,36 +318,35 @@ private:
 
             Qt::ItemFlags flags = previewItem->flags();
             previewItem->setFlags(flags & ~Qt::ItemIsEditable);
-            m_tableWidget->setItem(row, 1, previewItem);
+            m_tableWidget->setItem(row, column++, previewItem);
         }
 
         //column 2
         {
             QTableWidgetItem* fileNameItem = new QTableWidgetItem(item.fileName);
-            m_tableWidget->setItem(row, 2, fileNameItem);
+            m_tableWidget->setItem(row, column++, fileNameItem);
         }
 
         //column 3
         {
             QTableWidgetItem* descItem = new QTableWidgetItem(item.description);
-            m_tableWidget->setItem(row, 3, descItem);
+            m_tableWidget->setItem(row, column++, descItem);
         }
 
     }
 
     void onAddClicked()
     {
-        QString filePath = QFileDialog::getOpenFileName(this, tr("Open"), "", tr("All Files (*)"));
+        QString filePath = QFileDialog::getOpenFileName(this, qApp->translate("RegCardWidgetBase", "Open"), QDir::homePath(), qApp->translate("RegCardWidgetBase", "All Files (*)"));
         if (filePath.isEmpty()) return;
 
-        QFile file(filePath);
-        if (file.open(QIODevice::ReadOnly))
+        if (QFile file(filePath); file.open(QIODevice::ReadOnly))
         {
             typename TAttachments::value_type newItem;
             newItem.id = 0;
             newItem.fkId = 0;
             newItem.fileName= QFileInfo(filePath).fileName();
-            newItem.description = tr("Add description");
+            newItem.description = qApp->translate("RegCardWidgetBase", "Add description");
             newItem.data = file.readAll();
 
             m_attachments.append(newItem);
@@ -357,6 +360,23 @@ private:
         {
             m_attachments.removeAt(currentRow);
             m_tableWidget->removeRow(currentRow);
+        }
+    }
+
+    void onExportClicked()
+    {
+        if (const auto currentRow = m_tableWidget->currentRow(); currentRow >= 0)
+        {
+            const auto filePath = QFileDialog::getSaveFileName(this, qApp->translate("RegCardWidgetBase", "Save"),
+                                                                    QDir::homePath() + "/" + m_attachments[currentRow].fileName,
+                                                                    qApp->translate("RegCardWidgetBase", "All Files (*)"));
+            if (!filePath.isEmpty())
+            {
+                if (QFile file(filePath); file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                {
+                    file.write(m_attachments[currentRow].data);
+                }
+            }
         }
     }
 

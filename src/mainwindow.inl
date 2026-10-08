@@ -55,12 +55,37 @@ inline void MainWindowImpl::closeEvent(QCloseEvent * event)
     }
 }
 
+inline void MainWindowImpl::changeEvent(QEvent * event)
+{
+    if (event->type() == QEvent::LanguageChange)
+    {
+        if (m_ui)
+        {
+            m_ui->retranslateUi(this);
+        }
+
+        for (const auto & updateTable : m_tableUpdaters)
+        {
+            updateTable();
+        }
+    }
+    QMainWindow::changeEvent(event);
+}
+
 inline void MainWindowImpl::on_actionRussian_triggered()
 {
-    QTranslator t;
-    //t.load(":/repairs_accounting_ru_RU.qm");
+    switchLanguage("ru");
+    // qApp->removeTranslator(m_currentTranslator);
+    // if (m_currentTranslator->load(":/lang/arsl_ru_RU"))
+    // {
+    //     qApp->installTranslator(m_currentTranslator);
+    // }
+}
 
-    //qApp->installTranslator(&t);
+inline void MainWindowImpl::on_actionEnglish_triggered()
+{
+    switchLanguage("en");
+    //qApp->removeTranslator(m_currentTranslator);
 }
 
 inline void MainWindowImpl::on_actionSystemTheme_triggered(bool)
@@ -116,6 +141,13 @@ inline void MainWindowImpl::putTableOnTab(QWidget *& tab)
     auto * hLayout = new QGridLayout(tab);
     table = new std::remove_pointer_t<std::decay_t<decltype(table)>>(ViewType::columnsNames(), tab);
     hLayout->addWidget(table);
+
+    //dynamic translation trick
+    m_tableUpdaters.push_back([table]{
+        if (table) {
+            table->setHorizontalHeaderLabels(utils::toQStringList(ViewType::columnsNames()));
+        }
+    });
 }
 
 inline void MainWindowImpl::onTabChanged(int tab)
@@ -125,11 +157,13 @@ inline void MainWindowImpl::onTabChanged(int tab)
 }
 
 template<class TConfig, class TProperties>
-inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties & details) :
+inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties & details, QTranslator * uiTranslator, QTranslator * appTranslator) :
     m_cfg(cfg),
     m_properties(details),
     m_progressBar(this),
-    m_db(cfg.dbPath)
+    m_db(cfg.dbPath),
+    m_uiTranslator(uiTranslator),
+    m_appTranslator(appTranslator)
 
 {
     const QRect & geometry = m_properties.mainWindowGeometry;
@@ -217,8 +251,9 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
             return;
         }
 
-        const auto choice = Modals::radioMessageBox(tr("Adding a new item"),
-            {tr("Adding a new owner registration card"), tr("Adding a new vehicle registration card for selected owner")}, this);
+        const auto choice = Modals::radioMessageBox(qApp->translate("MainWindowImpl", "Add new item"),
+            {qApp->translate("MainWindowImpl", "Adding a new owner registration card"),
+            qApp->translate("MainWindowImpl", "Adding a new vehicle registration card for selected owner")}, this);
 
         if (choice == 0)
         {
@@ -235,7 +270,8 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
     {
         if (!m_ownersTable->rowCount())
         {
-            Modals::warning(tr("Add new item"), tr("No owner registration cards available. Cannot add a new vehicle registration card."), this);
+            Modals::warning(qApp->translate("MainWindowImpl", "Add new item"),
+                            qApp->translate("MainWindowImpl", "No owner registration cards available. Cannot add a new vehicle registration card."), this);
             return;
         }
 
@@ -245,8 +281,9 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
             return;
         }
 
-        const auto choice = Modals::radioMessageBox(tr("Adding a new item"),
-            {tr("Adding a new vehicle registration card"), tr("Adding a new repair registration card for selected vehicle")}, this);
+        const auto choice = Modals::radioMessageBox(qApp->translate("MainWindowImpl", "Add new item"),
+                                                    {qApp->translate("MainWindowImpl", "Adding a new vehicle registration card"),
+                                                    qApp->translate("MainWindowImpl", "Adding a new repair registration card for selected vehicle")}, this);
 
         if (choice == 0)
         {
@@ -263,7 +300,8 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
     {
         if (!m_vehiclesTable->rowCount())
         {
-            Modals::warning(tr("Add new item"), tr("No vehicle registration cards available. Cannot add a new repair registration card."), this);
+            Modals::warning(qApp->translate("MainWindowImpl", "Add new item"),
+                            qApp->translate("MainWindowImpl", "No vehicle registration cards available. Cannot add a new repair registration card."), this);
             return;
         }
 
@@ -389,27 +427,27 @@ inline void MainWindow<TConfig, TProperties>::deleteItem()
     auto tabs = std::make_tuple(
         TabConfig<OwnerView, OwnerRegCardDeleteReq>{
             m_ui->tabOwners,
-            tr("Delete owner's registration card"),
-            tr("Are you sure you want to delete this owner's registration card? All associated vehicle cards will also be deleted."),
-            tr("No selected owner registration card found")
+            qApp->translate("MainWindowImpl", "Delete owner's registration card"),
+            qApp->translate("MainWindowImpl", "Are you sure you want to delete this owner's registration card? All associated vehicle cards will also be deleted."),
+            qApp->translate("MainWindowImpl", "No selected owner registration card found")
         },
         TabConfig<VehicleView, VehicleRegCardDeleteReq>{
             m_ui->tabVehicles,
-            tr("Delete vehicle registration card"),
-            tr("Are you sure you want to delete this vehicle registration card? All associated repair cards will also be deleted."),
-            tr("No selected vehicle registration card found")
+            qApp->translate("MainWindowImpl", "Delete vehicle registration card"),
+            qApp->translate("MainWindowImpl", "Are you sure you want to delete this vehicle registration card? All associated repair cards will also be deleted."),
+            qApp->translate("MainWindowImpl", "No selected vehicle registration card found")
         },
         TabConfig<RepairView, RepairRegCardDeleteReq>{
             m_ui->tabRepairs,
-            tr("Delete repair registration card"),
-            tr("Are you sure you want to delete this repair registration card?"),
-            tr("No selected repair registration card found")
+            qApp->translate("MainWindowImpl", "Delete repair registration card"),
+            qApp->translate("MainWindowImpl", "Are you sure you want to delete this repair registration card?"),
+            qApp->translate("MainWindowImpl", "No selected repair registration card found")
         },
         TabConfig<VehicleBrandView, VehicleBrandDeleteReq>{
             m_ui->tabBrands,
-            tr("Delete vehicle brand registration card"),
-            tr("Are you sure you want to delete this vehicle brand registration card?"),
-            tr("No selected vehicle brand registration card found")
+            qApp->translate("MainWindowImpl", "Delete vehicle brand registration card"),
+            qApp->translate("MainWindowImpl", "Are you sure you want to delete this vehicle brand registration card?"),
+            qApp->translate("MainWindowImpl", "No selected vehicle brand registration card found")
         }
     );
 
@@ -550,6 +588,15 @@ inline void MainWindow<TConfig, TProperties>::findParentItem()
     {
         tryNavigateTo<VehicleView, OwnerView>(BOOST_HANA_STRING("ownerId"), m_ui->tabOwners);
     }
+}
+
+template<class TConfig, class TProperties>
+inline void MainWindow<TConfig, TProperties>::switchLanguage(const QString & locale)
+{
+    m_cfg.lang = locale;
+    //auto * appTranslator = qApp->findChild<QTranslator *>();
+    arsl::switchLanguage(m_uiTranslator, m_appTranslator, locale);
+
 }
 
 template<class TConfig, class TProperties>

@@ -4,6 +4,7 @@
 #include <QThread>
 #include <QObject>
 #include <QMessageBox>
+#include <QApplication>
 #include <QProgressDialog>
 #include <QSplashScreen>
 #include <QButtonGroup>
@@ -32,6 +33,11 @@ public:
     {
         auto messageBox = QMessageBox(QMessageBox::Icon::Critical, title, text, QMessageBox::Ok, parent);
         messageBox.setDetailedText(details);
+        if (auto it = buttonsTextMap.find(AnswerOptions::Ok); it != buttonsTextMap.end())
+        {
+            const auto translatedButtonText = qApp->translate("arsl::Modals", it->second);
+            messageBox.setButtonText(AnswerOptions::Ok, translatedButtonText);
+        }
         messageBox.exec();
     }
 
@@ -55,7 +61,11 @@ public:
 
         for(const auto & [button, text] : buttonsTextMap)
         {
-            messageBox.setButtonText(button, text);
+            if (currAnswerOptions & button)
+            {
+                const auto translatedButtonText = qApp->translate("arsl::Modals", text);
+                messageBox.setButtonText(button, translatedButtonText);
+            }
         }
         return static_cast<AnswerOptions>(messageBox.exec());
     }
@@ -124,7 +134,8 @@ private:
 
         if (auto it = buttonsTextMap.find(AnswerOptions::Ok); it != buttonsTextMap.end())
         {
-            messageBox.setButtonText(AnswerOptions::Ok, it->second);
+            const auto translatedButtonText = qApp->translate("arsl::Modals", it->second);
+            messageBox.setButtonText(AnswerOptions::Ok, translatedButtonText);
         }
         messageBox.exec();
     }
@@ -149,26 +160,26 @@ private:
         return firstArg;
     }
 
-    inline const static std::unordered_map<AnswerOptions, QString> buttonsTextMap
+    inline const static std::unordered_map<AnswerOptions, const char*> buttonsTextMap
     {
-        {AnswerOptions::Ok,              QWidget::tr("Ok")},
-        {AnswerOptions::Save,            QWidget::tr("Save")},
-        {AnswerOptions::SaveAll,         QWidget::tr("Save all")},
-        {AnswerOptions::Open,            QWidget::tr("Open")},
-        {AnswerOptions::Yes,             QWidget::tr("Yes")},
-        {AnswerOptions::YesToAll,        QWidget::tr("Yes to all")},
-        {AnswerOptions::No,              QWidget::tr("No")},
-        {AnswerOptions::NoToAll,         QWidget::tr("No to all")},
-        {AnswerOptions::Abort,           QWidget::tr("Abort")},
-        {AnswerOptions::Retry,           QWidget::tr("Retry")},
-        {AnswerOptions::Ignore,          QWidget::tr("Ignore")},
-        {AnswerOptions::Close,           QWidget::tr("Close")},
-        {AnswerOptions::Cancel,          QWidget::tr("Cancel")},
-        {AnswerOptions::Discard,         QWidget::tr("Discard")},
-        {AnswerOptions::Help,            QWidget::tr("Help")},
-        {AnswerOptions::Apply,           QWidget::tr("Apply")},
-        {AnswerOptions::Reset,           QWidget::tr("Reset")},
-        {AnswerOptions::RestoreDefaults, QWidget::tr("RestoreDefaults")},
+        {AnswerOptions::Ok,              QT_TRANSLATE_NOOP("arsl::Modals", "Ok")},
+        {AnswerOptions::Save,            QT_TRANSLATE_NOOP("arsl::Modals", "Save")},
+        {AnswerOptions::SaveAll,         QT_TRANSLATE_NOOP("arsl::Modals", "Save all")},
+        {AnswerOptions::Open,            QT_TRANSLATE_NOOP("arsl::Modals", "Open")},
+        {AnswerOptions::Yes,             QT_TRANSLATE_NOOP("arsl::Modals", "Yes")},
+        {AnswerOptions::YesToAll,        QT_TRANSLATE_NOOP("arsl::Modals", "Yes to all")},
+        {AnswerOptions::No,              QT_TRANSLATE_NOOP("arsl::Modals", "No")},
+        {AnswerOptions::NoToAll,         QT_TRANSLATE_NOOP("arsl::Modals", "No to all")},
+        {AnswerOptions::Abort,           QT_TRANSLATE_NOOP("arsl::Modals", "Abort")},
+        {AnswerOptions::Retry,           QT_TRANSLATE_NOOP("arsl::Modals", "Retry")},
+        {AnswerOptions::Ignore,          QT_TRANSLATE_NOOP("arsl::Modals", "Ignore")},
+        {AnswerOptions::Close,           QT_TRANSLATE_NOOP("arsl::Modals", "Close")},
+        {AnswerOptions::Cancel,          QT_TRANSLATE_NOOP("arsl::Modals", "Cancel")},
+        {AnswerOptions::Discard,         QT_TRANSLATE_NOOP("arsl::Modals", "Discard")},
+        {AnswerOptions::Help,            QT_TRANSLATE_NOOP("arsl::Modals", "Help")},
+        {AnswerOptions::Apply,           QT_TRANSLATE_NOOP("arsl::Modals", "Apply")},
+        {AnswerOptions::Reset,           QT_TRANSLATE_NOOP("arsl::Modals", "Reset")},
+        {AnswerOptions::RestoreDefaults, QT_TRANSLATE_NOOP("arsl::Modals", "RestoreDefaults")},
     };
 };
 

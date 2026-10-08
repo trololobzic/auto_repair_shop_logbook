@@ -132,9 +132,9 @@ public:
         return TablesBase::Tables::Owners;
     }
 
-    static const auto & columnsConstraints()
+    static const auto columnsConstraints()
     {
-        static const QStringList columnsConstraints
+        const QStringList columnsConstraints
         {
             "PRIMARY KEY AUTOINCREMENT",
             "NOT NULL"
@@ -153,13 +153,11 @@ public:
         return tr("Owner's registration card");
     }
 
-    static const auto & displayOptions()
+    static const auto displayOptions()
     {
-        //TODO: may be should return array by coping to make possible dynamic translate
-        //using UserInputTypes = RegCardDialogImpl::UserInputTypes;
+        //return the strings by copying to make possible dynamic translate changing
         using DisplayOption = QPair<QString, UserInputTypes>;
-
-        static const std::array displayOptions
+        const std::array displayOptions
         {
             DisplayOption{tr("Id"),                UserInputTypes::ReadOnlySimpleView},
             DisplayOption{tr("Name"),              UserInputTypes::SimpleInput},
@@ -242,13 +240,11 @@ public:
         return tr("Vehicle registration card");
     }
 
-    static const auto & displayOptions()
+    static const auto displayOptions()
     {
-        //TODO: may be should return array by coping to make possible dynamic translate
-        //using UserInputTypes = RegCardDialogImpl::UserInputTypes;
+        //return the strings by copying to make possible dynamic translate changing
         using DisplayOption = QPair<QString, UserInputTypes>;
-
-        static const std::array displayOptions
+        const std::array displayOptions
         {
             DisplayOption{tr("Id"),                 UserInputTypes::ReadOnlySimpleView},
             DisplayOption{tr("Owner"),              UserInputTypes::Choice},
@@ -330,13 +326,11 @@ public:
         return tr("Repair registration card");
     }
 
-    static const auto & displayOptions()
+    static const auto displayOptions()
     {
-        //TODO: may be should return array by coping to make possible dynamic translate
-        //using UserInputTypes = RegCardDialogImpl::UserInputTypes;
+        //return the strings by copying to make possible dynamic translate changing
         using DisplayOption = QPair<QString, UserInputTypes>;
-
-        static const std::array displayOptions
+        const std::array displayOptions
         {
             DisplayOption{tr("Id"),                 UserInputTypes::ReadOnlySimpleView},
             DisplayOption{tr("Vehicle"),            UserInputTypes::Choice},
@@ -404,13 +398,11 @@ public:
         return tr("Vehicle brand registration card");
     }
 
-    static const auto & displayOptions()
+    static const auto displayOptions()
     {
-        //TODO: may be should return array by coping to make possible dynamic translate
-        //using UserInputTypes = RegCardDialogImpl::UserInputTypes;
+        //return the strings by copying to make possible dynamic translate changing
         using DisplayOption = QPair<QString, UserInputTypes>;
-
-        static const std::array displayOptions
+        const std::array displayOptions
         {
             DisplayOption{tr("Id"),                 UserInputTypes::ReadOnlySimpleView},
             DisplayOption{tr("Name"),               UserInputTypes::SimpleInput},
@@ -513,7 +505,7 @@ public:
 
     static auto columnsNames()
     {
-        static const std::array columnsNames
+        const std::array columnsNames
         {
             tr("Id"),
             tr("Name"),
@@ -606,7 +598,7 @@ public:
 
     static auto columnsNames()
     {
-        static const std::array columnsNames
+        const std::array columnsNames
         {
             tr("Id"),
             tr("Owner id"),
@@ -710,7 +702,7 @@ public:
 
     static auto columnsNames()
     {
-        static const std::array columnsNames
+        const std::array columnsNames
         {
             tr("Id"),
             tr("Vehicle id"),

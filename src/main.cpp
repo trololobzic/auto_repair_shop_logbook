@@ -7,6 +7,7 @@
 #include <QTimer>
 
 #include "mainwindow.hpp"
+#include "utils/qt_helpers.hpp"
 #include "properties/properties.hpp"
 //#include "helpers/modals.hpp"
 //#include "db/manager_base.hpp"
@@ -58,11 +59,18 @@ int main(int argc, char *argv[])
     //    }
     //}
 
-    QTranslator t;
-    t.load(":/repairs_accounting_ru_RU.qm");
-    qApp->installTranslator(&t);
+    QTranslator uiTranslator, appTranslator;
+    arsl::switchLanguage(&uiTranslator, &appTranslator, config.lang);
+    //a.installTranslator(&translator);
+    // QTranslator t;
+    // if (t.load(":/lang/arsl_ru_RU.qm"))
+    // {
+    //     qDebug() << "Translate load ok";
+    //     qApp->installTranslator(&t);
+    // }
 
-    arsl::MainWindow w(config, properties);
+
+    arsl::MainWindow w(config, properties, &uiTranslator, &appTranslator);
 
     //arsl::Database::findDatabaseFile();
 

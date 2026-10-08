@@ -13,6 +13,7 @@ RegCardDialog<TRegCard, TGeometry>::RegCardDialog(RegCard regCard, TGeometry & g
 {
     setWindowFlags(windowFlags() | Qt::WindowType::WindowMaximizeButtonHint);
     setWindowTitle(m_regCard.title());
+    setWindowIcon(m_regCard.id ? QIcon(":/icons/open.png") : QIcon(":/icons/new.png") );
 
     auto * mainLayout = new QVBoxLayout(this);
     m_splitter = new QSplitter(Qt::Orientation::Vertical, this);
@@ -172,7 +173,16 @@ void RegCardDialog<TRegCard, TGeometry>::makeResult()
 
     if (tmpRegCard != m_regCard)
     {
-        auto quitChoice = Modals::question<Modals::AnswerOptions::Cancel, Modals::AnswerOptions::No , Modals::AnswerOptions::Yes>(tr("Closing registration card"), tr("Save changes?"), this);
+        // qDebug() << "--- ТЕСТ КОНТЕКСТОВ ДЛЯ REG_CARD ---";
+        // qDebug() << "Без контекста (tr):" << tr("Save changes?");
+        // qDebug() << "Контекст RegCardDialogImpl:" << qApp->translate("RegCardDialogImpl", "Save changes?");
+        // qDebug() << "Контекст arsl::RegCardDialogImpl:" << qApp->translate("arsl::RegCardDialogImpl", "Save changes?");
+        // qDebug() << "-----------------------------------";
+
+        auto quitChoice = Modals::question<Modals::AnswerOptions::Cancel, Modals::AnswerOptions::No , Modals::AnswerOptions::Yes>(
+            qApp->translate("RegCardDialogImpl", "Closing registration card"),
+            qApp->translate("RegCardDialogImpl", "Save changes?"),
+            this);
         switch (quitChoice)
         {
             case Modals::AnswerOptions::Yes:

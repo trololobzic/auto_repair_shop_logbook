@@ -1,3 +1,5 @@
 <RCC>
-    <qresource prefix="/"/>
+    <qresource prefix="/lang">
+        <file alias="arsl_ru.qm">../lang/arsl_ru.qm</file>
+    </qresource>
 </RCC>

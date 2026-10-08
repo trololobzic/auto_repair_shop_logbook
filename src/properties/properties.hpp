@@ -24,7 +24,7 @@ struct Config : public PropertiesBase<Config>
 
     Config(const QString & fileName):
         Base(fileName, "Config"),
-        lang("en_EN"),
+        lang("en"),
         colorTheme(ColorTheme::System)
     {
         load();
