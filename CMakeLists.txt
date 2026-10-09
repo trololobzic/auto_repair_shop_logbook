@@ -47,7 +47,6 @@ set(PROJECT_SOURCES
                        src/wizard.hpp
 
 
-                       src/common/color_theme.hpp
 
                        src/utils/qt_helpers.hpp
 

@@ -60,7 +60,7 @@ int main(int argc, char *argv[])
     //}
 
     QTranslator uiTranslator, appTranslator;
-    arsl::switchLanguage(&uiTranslator, &appTranslator, config.lang);
+    arsl::Language::switchLanguage(&uiTranslator, &appTranslator, config.lang);
     //a.installTranslator(&translator);
     // QTranslator t;
     // if (t.load(":/lang/arsl_ru_RU.qm"))

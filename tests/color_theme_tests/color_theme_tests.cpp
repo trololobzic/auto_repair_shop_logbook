@@ -5,7 +5,7 @@
 #include <QPalette>
 #include <QColor>
 #include <iostream>
-#include "common/color_theme.hpp"
+#include "utils/qt_helpers.hpp"
 
 class ColorThemeTests : public QObject
 {
@@ -32,7 +32,7 @@ private slots:
 
     void darkThemeTest()
     {
-        m_themeBase->setDark();
+        m_themeBase->set(arsl::ColorTheme::ColorThemes::Dark);
 
         const QPalette& palette = qApp->palette();
 
@@ -45,7 +45,7 @@ private slots:
 
     void lightThemeTest()
     {
-        m_themeBase->setLight();
+        m_themeBase->set(arsl::ColorTheme::ColorThemes::Light);
 
         const QPalette& palette = qApp->palette();
 
@@ -57,10 +57,10 @@ private slots:
 
     void systemThemeTest()
     {
-        m_themeBase->setDark();
+        m_themeBase->set(arsl::ColorTheme::ColorThemes::Dark);
         QCOMPARE(qApp->palette().color(QPalette::Window), QColor(53, 53, 53));
 
-        m_themeBase->setSystem();
+        m_themeBase->set(arsl::ColorTheme::ColorThemes::System);
 
         const QPalette& currentPalette = qApp->palette();
         QVERIFY(currentPalette.color(QPalette::Window) != QColor(53, 53, 53));

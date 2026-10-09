@@ -12,7 +12,6 @@
 #include <boost/scope_exit.hpp>
 
 #include "utils/qt_helpers.hpp"
-#include "common/color_theme.hpp"
 #include "widgets/progress_bar.hpp"
 #include "widgets/modals.hpp"
 #include "widgets/readonly_table_widget.hpp"
@@ -48,7 +47,7 @@ private:
     virtual void deleteItem() = 0;
     virtual void findParentItem() = 0;
 
-    virtual void switchLanguage(const QString & locale) = 0;
+    virtual void switchLanguage(Language::Languages) = 0;
 
     template<typename ViewType>
     void putTableOnTab(QWidget *& tab);
@@ -97,7 +96,7 @@ private:
     void setLightColorTheme() override;
     void setDarkColorTheme() override;
     void findParentItem() override;
-    void switchLanguage(const QString & lang) override;
+    void switchLanguage(Language::Languages) override;
 
     template<class T>
     void openNewItemDialog();
@@ -127,7 +126,7 @@ private:
     TProperties & m_properties;
     std::vector<std::pair<QWidget*, bool>> m_uiRegisterElements;
 
-    ColorTheme m_color;
+    ColorTheme m_colorTheme;
     ProgressBar m_progressBar;
     DatabaseManager m_db;
     QTranslator * m_uiTranslator = nullptr;

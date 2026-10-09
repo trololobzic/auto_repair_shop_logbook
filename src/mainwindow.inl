@@ -74,7 +74,7 @@ inline void MainWindowImpl::changeEvent(QEvent * event)
 
 inline void MainWindowImpl::on_actionRussian_triggered()
 {
-    switchLanguage("ru");
+    switchLanguage(Language::Languages::ru);
     // qApp->removeTranslator(m_currentTranslator);
     // if (m_currentTranslator->load(":/lang/arsl_ru_RU"))
     // {
@@ -84,7 +84,7 @@ inline void MainWindowImpl::on_actionRussian_triggered()
 
 inline void MainWindowImpl::on_actionEnglish_triggered()
 {
-    switchLanguage("en");
+    switchLanguage(Language::Languages::en);
     //qApp->removeTranslator(m_currentTranslator);
 }
 
@@ -205,17 +205,17 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
 
     switch(m_cfg.colorTheme)
     {
-        case TConfig::ColorTheme::System:
+        case ColorTheme::ColorThemes::System:
             setSystemColorTheme();
             m_ui->actionSystemTheme->setChecked(true);
             break;
 
-        case TConfig::ColorTheme::Light:
+        case ColorTheme::ColorThemes::Light:
             setLightColorTheme();
             m_ui->actionLightTheme->setChecked(true);
             break;
 
-        case TConfig::ColorTheme::Dark:
+        case ColorTheme::ColorThemes::Dark:
             setDarkColorTheme();
             m_ui->actionDarkTheme->setChecked(true);
             break;
@@ -525,22 +525,22 @@ inline void MainWindow<TConfig, TProperties>::openSearchDialog()
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::setSystemColorTheme()
 {
-    m_color.setSystem();
-    m_cfg.colorTheme = TConfig::ColorTheme::System;
+    m_cfg.colorTheme = ColorTheme::ColorThemes::System;
+    m_colorTheme.set(m_cfg.colorTheme);
 }
 
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::setLightColorTheme()
 {
-    m_color.setLight();
-    m_cfg.colorTheme = TConfig::ColorTheme::Light;
+    m_cfg.colorTheme = ColorTheme::ColorThemes::Light;
+    m_colorTheme.set(m_cfg.colorTheme);
 }
 
 template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::setDarkColorTheme()
 {
-    m_color.setDark();
-    m_cfg.colorTheme = TConfig::ColorTheme::Dark;
+    m_cfg.colorTheme = ColorTheme::ColorThemes::Dark;
+    m_colorTheme.set(m_cfg.colorTheme);
 }
 
 template<class TConfig, class TProperties>
@@ -622,10 +622,10 @@ inline void MainWindow<TConfig, TProperties>::findParentItem()
 }
 
 template<class TConfig, class TProperties>
-inline void MainWindow<TConfig, TProperties>::switchLanguage(const QString & locale)
+inline void MainWindow<TConfig, TProperties>::switchLanguage(Language::Languages lang)
 {
-    m_cfg.lang = locale;
-    arsl::switchLanguage(m_uiTranslator, m_appTranslator, locale);
+    m_cfg.lang = lang;
+    arsl::Language::switchLanguage(m_uiTranslator, m_appTranslator, lang);
 }
 
 template<class TConfig, class TProperties>

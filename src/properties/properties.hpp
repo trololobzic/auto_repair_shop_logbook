@@ -1,6 +1,7 @@
 #pragma once
 #include <QMetaType>
 #include "properties_base.hpp"
+#include "utils/qt_helpers.hpp"
 
 namespace arsl
 {
@@ -9,23 +10,16 @@ struct Config : public PropertiesBase<Config>
 {
     using Base = PropertiesBase<Config>;
 
-    enum class ColorTheme
-    {
-        System,
-        Light,
-        Dark
-    };
-
     BOOST_HANA_DEFINE_STRUCT(Config
-        ,(QString,     dbPath   )
-        ,(QString,     lang     )
-        ,(ColorTheme,  colorTheme)
+        ,(QString,                  dbPath    )
+        ,(Language::Languages,      lang      )
+        ,(ColorTheme::ColorThemes,  colorTheme)
     );
 
     Config(const QString & fileName):
         Base(fileName, "Config"),
-        lang("en"),
-        colorTheme(ColorTheme::System)
+        lang(Language::Languages::en),
+        colorTheme(ColorTheme::ColorThemes::System)
     {
         load();
     }
@@ -35,7 +29,6 @@ struct Config : public PropertiesBase<Config>
         save();
     }
 };
-
 
 struct Properties : public PropertiesBase<Properties>
 {
@@ -64,5 +57,3 @@ struct Properties : public PropertiesBase<Properties>
 };
 
 }
-
-Q_DECLARE_METATYPE(arsl::Config::ColorTheme);
