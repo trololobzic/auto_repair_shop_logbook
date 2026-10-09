@@ -4,7 +4,7 @@
 <context>
     <name>ChoiceFieldWidget</name>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="160"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="159"/>
         <source>Not selected</source>
         <translation>Не выбрано</translation>
     </message>
@@ -131,17 +131,17 @@
     <message>
         <location filename="../src/mainwindow.ui" line="435"/>
         <source>English</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../src/mainwindow.ui" line="440"/>
         <source>Русский</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../src/mainwindow.ui" line="445"/>
         <source>About</source>
-        <translation type="unfinished"></translation>
+        <translation>О программе</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.ui" line="450"/>
@@ -177,100 +177,100 @@
 <context>
     <name>MainWindowImpl</name>
     <message>
-        <location filename="../src/mainwindow.inl" line="255"/>
+        <location filename="../src/mainwindow.inl" line="286"/>
         <source>Adding a new owner registration card</source>
         <translation>Новая карточка клиента</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="256"/>
+        <location filename="../src/mainwindow.inl" line="287"/>
         <source>Adding a new vehicle registration card for selected owner</source>
         <translation>Новая карточка автомобиля для выбранного клиента</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="254"/>
-        <location filename="../src/mainwindow.inl" line="273"/>
-        <location filename="../src/mainwindow.inl" line="284"/>
-        <location filename="../src/mainwindow.inl" line="303"/>
+        <location filename="../src/mainwindow.inl" line="285"/>
+        <location filename="../src/mainwindow.inl" line="304"/>
+        <location filename="../src/mainwindow.inl" line="315"/>
+        <location filename="../src/mainwindow.inl" line="334"/>
         <source>Add new item</source>
         <translation>Создать</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="274"/>
+        <location filename="../src/mainwindow.inl" line="305"/>
         <source>No owner registration cards available. Cannot add a new vehicle registration card.</source>
         <translation>Еще не заведено ни одной карточки клиента. Невозможно создать карточку автомобиля без привязки к владельцу.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="285"/>
+        <location filename="../src/mainwindow.inl" line="316"/>
         <source>Adding a new vehicle registration card</source>
         <translation>Новая карточка автомобиля</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="286"/>
+        <location filename="../src/mainwindow.inl" line="317"/>
         <source>Adding a new repair registration card for selected vehicle</source>
         <translation>Новая карточка произведенных работ для выбранного автомобиля</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="304"/>
+        <location filename="../src/mainwindow.inl" line="335"/>
         <source>No vehicle registration cards available. Cannot add a new repair registration card.</source>
         <translation>Еще не заведено ни одной карточки автомобиля. Невозможно создать карточку ремонта без привязки к автомобилю.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="430"/>
+        <location filename="../src/mainwindow.inl" line="461"/>
         <source>Delete owner&apos;s registration card</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="431"/>
+        <location filename="../src/mainwindow.inl" line="462"/>
         <source>Are you sure you want to delete this owner&apos;s registration card? All associated vehicle cards will also be deleted.</source>
         <translation>Вы уверены, что хотите удалить карточку клиента? Данное действие удалит также все привязанные карточки автомобилей.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="432"/>
+        <location filename="../src/mainwindow.inl" line="463"/>
         <source>No selected owner registration card found</source>
         <translation>Выберите карточку клиента</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="436"/>
+        <location filename="../src/mainwindow.inl" line="467"/>
         <source>Delete vehicle registration card</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="437"/>
+        <location filename="../src/mainwindow.inl" line="468"/>
         <source>Are you sure you want to delete this vehicle registration card? All associated repair cards will also be deleted.</source>
         <translation>Вы уверены, что хотите удалить карточку автомобиля? Данное действие удалит также все привязанные карточки произведенных работ.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="438"/>
+        <location filename="../src/mainwindow.inl" line="469"/>
         <source>No selected vehicle registration card found</source>
         <translation>Выберите карточку автомобиля</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="442"/>
+        <location filename="../src/mainwindow.inl" line="473"/>
         <source>Delete repair registration card</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="443"/>
+        <location filename="../src/mainwindow.inl" line="474"/>
         <source>Are you sure you want to delete this repair registration card?</source>
         <translation>Вы уверены, что хотите удалить карточку произведенных работ?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="444"/>
+        <location filename="../src/mainwindow.inl" line="475"/>
         <source>No selected repair registration card found</source>
         <translation>Выберите карточку произведенных работ</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="448"/>
+        <location filename="../src/mainwindow.inl" line="479"/>
         <source>Delete vehicle brand registration card</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="449"/>
+        <location filename="../src/mainwindow.inl" line="480"/>
         <source>Are you sure you want to delete this vehicle brand registration card?</source>
         <translation>Вы уверены, что хотите удалить карточку производителя?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="450"/>
+        <location filename="../src/mainwindow.inl" line="481"/>
         <source>No selected vehicle brand registration card found</source>
         <translation>Выберите карточку производителя</translation>
     </message>
@@ -382,12 +382,12 @@
 <context>
     <name>RegCardDialogImpl</name>
     <message>
-        <location filename="../src/regcarddialog.inl" line="182"/>
+        <location filename="../src/regcarddialog.inl" line="183"/>
         <source>Closing registration card</source>
         <translation>Закрыть карточку</translation>
     </message>
     <message>
-        <location filename="../src/regcarddialog.inl" line="183"/>
+        <location filename="../src/regcarddialog.inl" line="184"/>
         <source>Save changes?</source>
         <translation>Сохранить изменения?</translation>
     </message>
@@ -395,37 +395,37 @@
 <context>
     <name>RegCardWidgetBase</name>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="248"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="247"/>
         <source>Id</source>
         <translation>Идентификатор</translation>
     </message>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="249"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="248"/>
         <source>Preview</source>
         <translation>Миниатюра</translation>
     </message>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="250"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="249"/>
         <source>File name</source>
         <translation>Имя файла</translation>
     </message>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="251"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="250"/>
         <source>Description</source>
         <translation>Описание</translation>
     </message>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="274"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="273"/>
         <source>Add</source>
         <translation>Добавить</translation>
     </message>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="275"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="274"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="276"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="275"/>
         <source>Export</source>
         <translation>Экспорт</translation>
     </message>
@@ -436,17 +436,17 @@
     </message>
     <message>
         <location filename="../src/widgets/regcardwidgets.hpp" line="339"/>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="372"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="371"/>
         <source>All Files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="349"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="348"/>
         <source>Add description</source>
         <translation>Добавьте описание</translation>
     </message>
     <message>
-        <location filename="../src/widgets/regcardwidgets.hpp" line="370"/>
+        <location filename="../src/widgets/regcardwidgets.hpp" line="369"/>
         <source>Save</source>
         <translation type="unfinished">Сохранить</translation>
     </message>
@@ -829,6 +829,62 @@
         <source>Are you sure you want to close the application?</source>
         <translation>Вы уверены?</translation>
     </message>
+    <message>
+        <location filename="../src/mainwindow.inl" line="114"/>
+        <source>&lt;h2&gt;Auto repair shop logbook&lt;/h2&gt;
+&lt;p&gt;The application is designed to automate auto repair shop workflows:&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Quick search and management of the &lt;b&gt;client&lt;/b&gt; database&lt;/li&gt;
+  &lt;li&gt;Tracking of &lt;b&gt;vehicles&lt;/b&gt; (ownership history, VIN, mileage)&lt;/li&gt;
+  &lt;li&gt;Control of &lt;b&gt;repairs&lt;/b&gt; and job stages&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;p&gt;This software is an Open Source project
+distributed under the terms of the permissive &lt;b&gt;MIT License&lt;/b&gt;.&lt;/p&gt;
+&lt;table border=&apos;0&apos; cellpadding=&apos;4&apos;&gt;
+&lt;tr&gt;&lt;td&gt;&lt;b&gt;Repository:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;a href=&apos;https://github.com/trololobzic/auto_repair_shop_logbook&apos;&gt;https://github.com/...&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;b&gt;Feedback:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;a href=&apos;https://github.com/trololobzic/auto_repair_shop_logbook/issues/new&apos;&gt;report a bug / suggest an idea&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;hr&gt;
+&lt;p&gt;Credits and Third-Party Components:
+&lt;ul&gt;
+  &lt;li&gt;Developed using the &lt;b&gt;Qt 5&lt;/b&gt; framework (&lt;a href=&apos;https://doc.qt.io/archives/qt-5.15/lgpl.html&apos;&gt;GNU LGPL v3 license&lt;/a&gt;)&lt;/li&gt;
+  &lt;li&gt;Utilizes &lt;b&gt;Boost C++ Libraries&lt;/b&gt; (&lt;a href=&apos;https://www.boost.org/LICENSE_1_0.txt&apos;&gt;Boost Software License v1.0&lt;/a&gt;)&lt;/li&gt;
+  &lt;li&gt;Powered by the &lt;b&gt;SQLite&lt;/b&gt; database engine (&lt;a href=&apos;https://www.sqlite.org/copyright.html&apos;&gt;Public Domain&lt;/a&gt;)&lt;/li&gt;
+  &lt;li&gt;Graphical icons provided by &lt;a href=&apos;https://flaticon.com&apos;&gt;Flaticon&lt;/a&gt;&lt;/li&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;hr&gt;
+&lt;p align=&apos;right&apos;&gt;&lt;small&gt;© 2026 | Trololobzic | Nizhny Novgorod, Russia&lt;/small&gt;&lt;/p&gt;</source>
+        <translation>&lt;h2&gt;Журнал учета проведенных работ&lt;/h2&gt;
+&lt;p&gt;Программа разработана для автоматизации рабочих процессов СТО:&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Быстрый поиск и ведение базы &lt;b&gt;клиентов&lt;/b&gt;&lt;/li&gt;
+  &lt;li&gt;Учет &lt;b&gt;автомобилей&lt;/b&gt; (история владения, VIN, пробег)&lt;/li&gt;
+  &lt;li&gt;Контроль &lt;b&gt;ремонтов&lt;/b&gt; и этапов работ&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;p&gt;Данное программное обеспечение является проектом с открытым исходным кодом
+и распространяется на условиях свободной &lt;b&gt;лицензии MIT&lt;/b&gt;.&lt;/p&gt;
+&lt;table border=&apos;0&apos; cellpadding=&apos;4&apos;&gt;
+&lt;tr&gt;&lt;td&gt;&lt;b&gt;Репозиторий:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;a href=&apos;https://github.com/trololobzic/auto_repair_shop_logbook&apos;&gt;https://github.com/...&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;b&gt;Обратная связь:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;a href=&apos;https://github.com/trololobzic/auto_repair_shop_logbook/issues/new&apos;&gt;сообщить об ошибке / предложить идею&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;hr&gt;
+&lt;p&gt;Благодарности и сторонние компоненты:
+&lt;ul&gt;
+  &lt;li&gt;Разработано с использованием фреймворка &lt;b&gt;Qt 5&lt;/b&gt; (лицензия &lt;a href=&apos;https://doc.qt.io/archives/qt-5.15/lgpl.html&apos;&gt;GNU LGPL v3&lt;/a&gt;)&lt;/li&gt;
+  &lt;li&gt;Использованы библиотеки &lt;b&gt;Boost C++ Libraries&lt;/b&gt; (лицензия &lt;a href=&apos;https://www.boost.org/LICENSE_1_0.txt&apos;&gt;Boost Software License v1.0&lt;/a&gt;)&lt;/li&gt;
+  &lt;li&gt;Использована СУБД &lt;b&gt;SQLite&lt;/b&gt; (&lt;a href=&apos;https://www.sqlite.org/copyright.html&apos;&gt;общественное достояние&lt;/a&gt;)&lt;li&gt;
+  &lt;li&gt;Графические ресурсы предоставлены сервисом &lt;a href=&apos;https://www.flaticon.com&apos;&gt;Flaticon&lt;/a&gt;&lt;/small&gt;&lt;/li&gt;
+&lt;ul&gt;
+&lt;hr&gt;
+&lt;p align=&apos;right&apos;&gt;&lt;small&gt;© 2026 | Trololobzic | Россия, Нижний Новгород&lt;/small&gt;&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.inl" line="139"/>
+        <source>About</source>
+        <translation>О программе</translation>
+    </message>
 </context>
 <context>
     <name>arsl::Modals</name>
@@ -957,12 +1013,12 @@
 <context>
     <name>arsl::TProperties</name>
     <message>
-        <location filename="../src/mainwindow.inl" line="201"/>
+        <location filename="../src/mainwindow.inl" line="232"/>
         <source>Database query error</source>
         <translation>Ошибка выполнения запроса</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.inl" line="201"/>
+        <location filename="../src/mainwindow.inl" line="232"/>
         <source>An unexpected error occurred while executing the database query.</source>
         <translation>При выполнении запроса к БД произошла ошибка. Сообщите детали вашему системному администратору.</translation>
     </message>

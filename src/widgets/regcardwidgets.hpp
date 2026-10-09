@@ -13,7 +13,6 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QFileDialog>
-//#include <QSpacerItem>
 #include <QHeaderView>
 #include <QSizePolicy>
 

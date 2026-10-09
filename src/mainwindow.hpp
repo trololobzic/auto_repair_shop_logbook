@@ -61,6 +61,8 @@ private slots:
     void on_actionLightTheme_triggered(bool);
     void on_actionDarkTheme_triggered(bool);
 
+    void on_actionAbout_triggered();
+
     void onTabChanged(int tab);
     virtual void onSearchReq(const QString & str, bool forward) = 0;
 
