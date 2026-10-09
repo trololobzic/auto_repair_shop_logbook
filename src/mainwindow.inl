@@ -18,23 +18,29 @@ inline MainWindowImpl::MainWindowImpl(QWidget *parent)
     putTableOnTab<RepairView>(m_ui->tabRepairs);
     putTableOnTab<VehicleBrandView>(m_ui->tabBrands);
 
-
-    connect(m_ui->tabWidget,        &QTabWidget::currentChanged,    this, &MainWindowImpl::onTabChanged );
     connect(m_ui->pushButtonNew,    &QPushButton::clicked,          this, &MainWindowImpl::openNewItemDialog);
     connect(m_ui->pushButtonOpen,   &QPushButton::clicked,          this, &MainWindowImpl::openEditItemDialog);
     connect(m_ui->pushButtonRemove, &QPushButton::clicked,          this, &MainWindowImpl::deleteItem);
     connect(m_ui->pushButtonFind,   &QPushButton::clicked,          this, &MainWindowImpl::openSearchDialog);
     connect(m_ui->pushButtonParent, &QPushButton::clicked,          this, &MainWindowImpl::findParentItem);
 
-    connect(this->m_ownersTable,    &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
-    connect(this->m_vehiclesTable,  &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
-    connect(this->m_repairsTable,   &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
-    connect(this->m_brandsTable,    &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
+    connect(m_ownersTable,          &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
+    connect(m_vehiclesTable,        &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
+    connect(m_repairsTable,         &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
+    connect(m_brandsTable,          &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
 
-    connect(this->m_ownersTable,    &ReadOnlyTableWidget::putOnTopRequested, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabOwners); });
-    connect(this->m_vehiclesTable,  &ReadOnlyTableWidget::putOnTopRequested, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabVehicles); });
-    connect(this->m_repairsTable,   &ReadOnlyTableWidget::putOnTopRequested, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabRepairs); });
-    connect(this->m_brandsTable,    &ReadOnlyTableWidget::putOnTopRequested, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabBrands); });
+    connect(m_ownersTable,    &ReadOnlyTableWidget::putOnTopRequested, this, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabOwners); });
+    connect(m_vehiclesTable,  &ReadOnlyTableWidget::putOnTopRequested, this, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabVehicles); });
+    connect(m_repairsTable,   &ReadOnlyTableWidget::putOnTopRequested, this, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabRepairs); });
+    connect(m_brandsTable,    &ReadOnlyTableWidget::putOnTopRequested, this, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabBrands); });
+
+    connect(m_ownersTable,    &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    connect(m_vehiclesTable,  &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    connect(m_repairsTable,   &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    connect(m_brandsTable,    &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    connect(m_ui->tabWidget,  &QTabWidget::currentChanged,          this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+
+    updateButtonsState();
 }
 
 inline MainWindowImpl::~MainWindowImpl()
@@ -75,17 +81,11 @@ inline void MainWindowImpl::changeEvent(QEvent * event)
 inline void MainWindowImpl::on_actionRussian_triggered()
 {
     switchLanguage(Language::Languages::ru);
-    // qApp->removeTranslator(m_currentTranslator);
-    // if (m_currentTranslator->load(":/lang/arsl_ru_RU"))
-    // {
-    //     qApp->installTranslator(m_currentTranslator);
-    // }
 }
 
 inline void MainWindowImpl::on_actionEnglish_triggered()
 {
     switchLanguage(Language::Languages::en);
-    //qApp->removeTranslator(m_currentTranslator);
 }
 
 inline void MainWindowImpl::on_actionSystemTheme_triggered(bool)
@@ -173,7 +173,7 @@ inline void MainWindowImpl::putTableOnTab(QWidget *& tab)
     table = new std::remove_pointer_t<std::decay_t<decltype(table)>>(ViewType::columnsNames(), tab);
     hLayout->addWidget(table);
 
-    //dynamic translation trick
+    //dynamic translation hint
     m_tableUpdaters.push_back([table]{
         if (table) {
             table->setHorizontalHeaderLabels(utils::toQStringList(ViewType::columnsNames()));
@@ -181,18 +181,56 @@ inline void MainWindowImpl::putTableOnTab(QWidget *& tab)
     });
 }
 
-inline void MainWindowImpl::onTabChanged(int tab)
+inline void MainWindowImpl::updateButtonsState()
 {
-    //TODO
-    qDebug() << "Tab changed to " << tab;
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
+    {
+        const auto selectedItems = getTablePtr<OwnerView>()->selectedItems();
+        m_ui->pushButtonNew->setEnabled(true);
+        m_ui->pushButtonOpen->setEnabled(!selectedItems.isEmpty());
+        m_ui->pushButtonFind->setEnabled(true);
+        m_ui->pushButtonParent->setEnabled(false);
+        m_ui->pushButtonFilter->setEnabled(true); //TODO: ?
+        m_ui->pushButtonRemove->setEnabled(!selectedItems.isEmpty());
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+    {
+        const auto selectedItems = getTablePtr<VehicleView>()->selectedItems();
+        m_ui->pushButtonNew->setEnabled(true);
+        m_ui->pushButtonOpen->setEnabled(!selectedItems.isEmpty());
+        m_ui->pushButtonFind->setEnabled(true);
+        m_ui->pushButtonParent->setEnabled(!selectedItems.isEmpty());
+        m_ui->pushButtonFilter->setEnabled(true); //TODO: ?
+        m_ui->pushButtonRemove->setEnabled(!selectedItems.isEmpty());
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
+    {
+        const auto selectedItems =  getTablePtr<RepairView>()->selectedItems();
+        m_ui->pushButtonNew->setEnabled(true);
+        m_ui->pushButtonOpen->setEnabled(!selectedItems.isEmpty());
+        m_ui->pushButtonFind->setEnabled(true);
+        m_ui->pushButtonParent->setEnabled(!selectedItems.isEmpty());
+        m_ui->pushButtonFilter->setEnabled(true); //TODO: ?
+        m_ui->pushButtonRemove->setEnabled(!selectedItems.isEmpty());
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabBrands)
+    {
+        const auto selectedItems = getTablePtr<VehicleBrandView>()->selectedItems();
+        m_ui->pushButtonNew->setEnabled(true);
+        m_ui->pushButtonOpen->setEnabled(!selectedItems.isEmpty());
+        m_ui->pushButtonFind->setEnabled(true);
+        m_ui->pushButtonParent->setEnabled(false);
+        m_ui->pushButtonFilter->setEnabled(false); //TODO: ?
+        m_ui->pushButtonRemove->setEnabled(!selectedItems.isEmpty());
+    }
 }
 
 template<class TConfig, class TProperties>
 inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties & details, QTranslator * uiTranslator, QTranslator * appTranslator) :
     m_cfg(cfg),
     m_properties(details),
-    m_progressBar(this),
-    m_db(cfg.dbPath),
+    m_progressBar(new ProgressBar(this)),
+    m_db(new Database(this, cfg.dbPath)),
     m_uiTranslator(uiTranslator),
     m_appTranslator(appTranslator)
 
@@ -221,19 +259,19 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
             break;
     }
 
-    QObject::connect(&m_db, &DatabaseManager::progressStarted, &m_progressBar, &ProgressBar::start);
-    QObject::connect(&m_db, &DatabaseManager::progressValueChanged, &m_progressBar, &ProgressBar::progress);
-    QObject::connect(&m_db, &DatabaseManager::progressFinished, &m_progressBar, &ProgressBar::finish);
+    QObject::connect(m_db, &Database::progressStarted, m_progressBar, &ProgressBar::start);
+    QObject::connect(m_db, &Database::progressValueChanged, m_progressBar, &ProgressBar::progress);
+    QObject::connect(m_db, &Database::progressFinished, m_progressBar, &ProgressBar::finish);
 
-    QObject::connect(&m_progressBar, &ProgressBar::disableUi, this, &MainWindow::disableUi);
-    QObject::connect(&m_progressBar, &ProgressBar::enableUi, this, &MainWindow::enableUi);
+    QObject::connect(m_progressBar, &ProgressBar::disableUi, this, &MainWindow::disableUi);
+    QObject::connect(m_progressBar, &ProgressBar::enableUi, this, &MainWindow::enableUi);
 
-    QObject::connect(&m_db, &DatabaseManager::errorOccured, [this](auto report){
+    QObject::connect(m_db, &Database::errorOccured, [this](auto report){
         Modals::critical(tr("Database query error"), tr("An unexpected error occurred while executing the database query."), std::move(report), this);
     });
 
-    QObject::connect(&m_db, &DatabaseManager::viewReadingFinished, this, &MainWindow::fillView);
-    QObject::connect(&m_db, &DatabaseManager::regCardReadingFinished, this, &MainWindow::openEditRegCardDialog);
+    QObject::connect(m_db, &Database::viewReadingFinished, this, &MainWindow::fillView);
+    QObject::connect(m_db, &Database::regCardReadingFinished, this, &MainWindow::openEditRegCardDialog);
 
     registerUiElement(m_ui->pushButtonNew);
     registerUiElement(m_ui->pushButtonOpen);
@@ -371,7 +409,7 @@ inline void MainWindow<TConfig, TProperties>::openNewItemDialog()
     if (RegCardDialog dialog(std::move(regCard), getGeomertyRef<T>(), this); dialog.exec() == QDialog::Accepted)
     {
         regCard = dialog.getRegCard();
-        emit m_db.savingNewItemRequested(std::make_shared<RegCardWrapper>(std::move(regCard)));
+        emit m_db->savingNewItemRequested(std::make_shared<RegCardWrapper>(std::move(regCard)));
     }
 }
 
@@ -409,7 +447,7 @@ inline void MainWindow<TConfig, TProperties>::openEditItemDialog()
 
     if (id)
     {
-        emit m_db.editItemRequested(editRequest);
+        emit m_db->editItemRequested(editRequest);
     }
 }
 
@@ -428,7 +466,7 @@ inline void MainWindow<TConfig, TProperties>::openEditRegCardDialog(RegCardWrapp
             if (RegCardDialog dialog(regCard, getGeomertyRef<RegCardType>(), this); dialog.exec() == QDialog::Accepted)
             {
                 regCard = dialog.getRegCard();
-                m_db.savingEditedItemRequested(std::make_shared<RegCardWrapper>(std::move(*regCardWrapper)));
+                m_db->savingEditedItemRequested(std::make_shared<RegCardWrapper>(std::move(*regCardWrapper)));
             }
         }, *regCardWrapper);
 }
@@ -498,7 +536,7 @@ inline void MainWindow<TConfig, TProperties>::deleteItem()
                 if (auto answer = Modals::question<Modals::AnswerOptions::No, Modals::AnswerOptions::Yes>(tab.title, tab.questionText, this);
                     answer == Modals::AnswerOptions::Yes)
                 {
-                    emit m_db.deleteItemRequested(ReqType{id});
+                    emit m_db->deleteItemRequested(ReqType{id});
                 }
             }
             else
@@ -583,6 +621,7 @@ inline void MainWindow<TConfig, TProperties>::fillView(ViewContentPtr viewPtr, I
     };
 
     std::visit(handler, *viewPtr);
+    //this->updateButtonsState();
 }
 
 template<class TConfig, class TProperties>
@@ -594,15 +633,15 @@ inline void MainWindow<TConfig, TProperties>::onSearchReq(const QString & str, b
     }
     else if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
     {
-        getTablePtr<VehicleView>()->getIdInSelectedRow();
+        getTablePtr<VehicleView>()->search(str, forward);
     }
     else if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
     {
-        getTablePtr<RepairView>()->getIdInSelectedRow();
+        getTablePtr<RepairView>()->search(str, forward);
     }
     else if (m_ui->tabWidget->currentWidget() == m_ui->tabBrands)
     {
-        getTablePtr<VehicleBrandView>()->getIdInSelectedRow();
+        getTablePtr<VehicleBrandView>()->search(str, forward);
     }
 }
 

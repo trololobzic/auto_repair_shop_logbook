@@ -4,13 +4,6 @@
 #include <QScopeGuard>
 
 #include "sqlite_base.hpp"
-//#include <QtSql>
-//#include <boost/scope_exit.hpp>
-//#include <utility>
-//#include <memory>
-//#include <type_traits>
-
-
 #include "utils/utils.hpp"
 #include "db/types.hpp"
 
@@ -31,8 +24,6 @@ public:
     ~DatabaseWorker() = default;
 
 private:
-    void generateErrorReport();
-
     template<class T>
     void onViewContentReq(Id recommendedSelection = 0);
 
@@ -40,7 +31,7 @@ private:
     void onRegCardUpdated(const T & regCard);
 
 public slots:
-    void onInit();
+    void onStart();
     void onSaveNewItem(RegCardWrapperPtr regCardWrapper);
     void onSaveEditedItem(RegCardWrapperPtr regCardWrapper);
     void onEditItem(RegCardEditReq editReq);

@@ -1,5 +1,6 @@
 #pragma once
 #include <QDialog>
+#include <QThread>
 #include <QApplication>
 #include <QTranslator>
 #include <QLibraryInfo>
@@ -10,6 +11,41 @@
 
 namespace arsl
 {
+
+template<typename TManagerImpl, typename TWorker>
+class ThreadManager : public TManagerImpl
+{
+    using Base = TManagerImpl;
+
+public:
+    template<typename... T>
+    ThreadManager(QObject * parent, T &&... param) :
+        Base(parent),
+        m_thread(new QThread(this))
+    {
+        m_worker = new TWorker(std::forward<T>(param)...);
+        m_worker->moveToThread(m_thread);
+
+        Base::template connectSignals(m_worker);
+        Base::connect(m_thread, &QThread::started, m_worker, &TWorker::onStart);
+        Base::connect(m_thread, &QThread::finished, m_worker, &QObject::deleteLater);
+
+        m_thread->start();
+    }
+
+    ~ThreadManager() override
+    {
+        if (m_thread && m_thread->isRunning())
+        {
+            m_thread->quit();
+            m_thread->wait();
+        }
+    }
+
+private:
+    QThread * m_thread = nullptr;
+    TWorker * m_worker = nullptr;
+};
 
 class DialogCaller
 {

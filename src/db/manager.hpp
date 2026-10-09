@@ -2,25 +2,38 @@
 
 #include <QObject>
 #include "types.hpp"
-#include "worker.hpp"
+
 
 namespace arsl
 {
 
-class DatabaseManager: public QObject
+class DatabaseManagerImpl : public QObject
 {
     Q_OBJECT
 
-private:
-    QThread * m_thread = nullptr;
-    std::unique_ptr<DatabaseWorker> m_worker;
-
-    template <typename TWorker, typename TManagerRequest, typename TWorkerRequest, typename TManagerResponse, typename TWorkerResponse>
-    void connectRequestResponse(TWorker*, TManagerRequest, TWorkerRequest, TManagerResponse, TWorkerResponse);
-
 public:
-    DatabaseManager(const QString & dbPath);
-    ~DatabaseManager();
+    DatabaseManagerImpl(QObject * parent = nullptr) :
+        QObject(parent)
+    {}
+
+    virtual ~DatabaseManagerImpl() = default;
+
+    template<typename TWorker>
+    void connectSignals(TWorker * worker)
+    {
+        connect(worker, &TWorker::errorOccured,             this, &DatabaseManagerImpl::errorOccured);
+        connect(worker, &TWorker::progressStarted,          this, &DatabaseManagerImpl::progressStarted);
+        connect(worker, &TWorker::progressValueChanged,     this, &DatabaseManagerImpl::progressValueChanged);
+        connect(worker, &TWorker::progressFinished,         this, &DatabaseManagerImpl::progressFinished);
+        connect(worker, &TWorker::viewReadingFinished,      this, &DatabaseManagerImpl::viewReadingFinished);
+        connect(worker, &TWorker::regCardReadingFinished,   this, &DatabaseManagerImpl::regCardReadingFinished);
+        connect(worker, &TWorker::initFinished,             this, &DatabaseManagerImpl::initFinished);
+
+        connect(this, &DatabaseManagerImpl::savingNewItemRequested,     worker, &TWorker::onSaveNewItem);
+        connect(this, &DatabaseManagerImpl::savingEditedItemRequested,  worker, &TWorker::onSaveEditedItem);
+        connect(this, &DatabaseManagerImpl::deleteItemRequested,        worker, &TWorker::onDeleteItem);
+        connect(this, &DatabaseManagerImpl::editItemRequested,          worker, &TWorker::onEditItem);
+    }
 
 signals:
     void progressStarted(int);
@@ -37,45 +50,5 @@ signals:
     void deleteItemRequested(RegCardDeleteReq regCardPtr);
     void editItemRequested(RegCardEditReq regCardPtr);
 };
-
-inline DatabaseManager::DatabaseManager(const QString & dbPath)
-{
-    m_worker = std::make_unique<DatabaseWorker>(dbPath); //m_worker has no parent, so it should be removed manually
-    m_thread = new QThread(this);
-
-    QObject::connect(m_worker.get(), &DatabaseWorker::progressStarted, this, &DatabaseManager::progressStarted);
-    QObject::connect(m_worker.get(), &DatabaseWorker::progressValueChanged, this, &DatabaseManager::progressValueChanged);
-    QObject::connect(m_worker.get(), &DatabaseWorker::progressFinished, this, &DatabaseManager::progressFinished);
-
-    QObject::connect(m_worker.get(), &DatabaseWorker::errorOccured, this, &DatabaseManager::errorOccured);
-
-    QObject::connect(m_thread, &QThread::started, m_worker.get(), &DatabaseWorker::onInit);
-    QObject::connect(m_worker.get(), &DatabaseWorker::initFinished, this, &DatabaseManager::initFinished);
-
-    QObject::connect(m_worker.get(), &DatabaseWorker::viewReadingFinished, this, &DatabaseManager::viewReadingFinished);
-    QObject::connect(m_worker.get(), &DatabaseWorker::regCardReadingFinished, this, &DatabaseManager::regCardReadingFinished);
-
-    QObject::connect(this, &DatabaseManager::savingNewItemRequested, m_worker.get(), &DatabaseWorker::onSaveNewItem);
-    QObject::connect(this, &DatabaseManager::savingEditedItemRequested, m_worker.get(), &DatabaseWorker::onSaveEditedItem);
-    QObject::connect(this, &DatabaseManager::deleteItemRequested, m_worker.get(), &DatabaseWorker::onDeleteItem);
-    QObject::connect(this, &DatabaseManager::editItemRequested, m_worker.get(), &DatabaseWorker::onEditItem);
-
-    m_worker->moveToThread(m_thread);
-    m_thread->start();
-}
-
-inline DatabaseManager::~DatabaseManager()
-{
-    m_thread->quit();
-    m_thread->wait();
-}
-
-template <typename TWorker, typename TManagerRequest, typename TWorkerRequest, typename TManagerResponse, typename TWorkerResponse>
-inline void DatabaseManager::connectRequestResponse(TWorker* worker, TManagerRequest mRequest, TWorkerRequest wRequest,
-                                                                         TManagerResponse mResponse, TWorkerResponse wResponse)
-{
-    QObject::connect(this, mRequest, worker, wRequest);
-    QObject::connect(worker, wResponse, this, mResponse);
-}
 
 }

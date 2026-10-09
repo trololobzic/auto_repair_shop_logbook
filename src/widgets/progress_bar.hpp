@@ -16,7 +16,8 @@ class ProgressBar : public QObject
 
 public:
     template<class TMainWindow>
-    explicit ProgressBar(TMainWindow * windowPtr)
+    explicit ProgressBar(TMainWindow * windowPtr) :
+        QObject(windowPtr)
     {
         m_progressBar = new QProgressBar(windowPtr);
         m_progressBar->setTextVisible(false);

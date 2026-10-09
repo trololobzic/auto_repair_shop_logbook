@@ -5,7 +5,7 @@
 namespace arsl
 {
 
-inline void DatabaseWorker::onInit()
+inline void DatabaseWorker::onStart()
 {
     auto res = this->init([this](auto totalSteps){ emit this->progressStarted(totalSteps); },
                           [this](auto step){ emit this->progressValueChanged(step); });
