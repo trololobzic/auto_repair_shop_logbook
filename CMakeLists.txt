@@ -55,6 +55,7 @@ set(PROJECT_SOURCES
                        src/widgets/readonly_table_widget.hpp
                        src/widgets/graphics_view_zoom.hpp
                        src/widgets/modals.hpp
+                       src/widgets/splash_screen.hpp
 
                        src/utils/utils.hpp
                        src/utils/traits.hpp

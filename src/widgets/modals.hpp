@@ -183,19 +183,4 @@ private:
     };
 };
 
-class SplashScreen : public QSplashScreen
-{
-public:
-    SplashScreen(const QPixmap& pixmap)
-        : QSplashScreen(pixmap, Qt::WindowStaysOnTopHint)
-    {}
-
-protected:
-    void mousePressEvent(QMouseEvent* event) override
-    {
-        // Do nothing to disable closing on click
-        Q_UNUSED(event);
-    }
-};
-
 }

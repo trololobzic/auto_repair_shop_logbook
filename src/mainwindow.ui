@@ -27,7 +27,7 @@
   </property>
   <property name="windowIcon">
    <iconset resource="icons.qrc">
-    <normaloff>:/icons/database.png</normaloff>:/icons/database.png</iconset>
+    <normaloff>:/icons/main.png</normaloff>:/icons/main.png</iconset>
   </property>
   <property name="windowOpacity">
    <double>1.000000000000000</double>

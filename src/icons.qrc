@@ -10,6 +10,6 @@
         <file>../icons/right-arrow.png</file>
         <file>../icons/left-arrow.png</file>
         <file>../icons/left-down-arrow.png</file>
-        <file>../icons/database.png</file>
+        <file>../icons/main.png</file>
     </qresource>
 </RCC>

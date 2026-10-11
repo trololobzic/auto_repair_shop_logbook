@@ -2,16 +2,15 @@
 #include <QLoggingCategory>
 #include <QLocale>
 #include <QTranslator>
-//#include <QDebug>
+
 
 #include <QTimer>
 
 #include "mainwindow.hpp"
 #include "utils/qt_helpers.hpp"
 #include "properties/properties.hpp"
-//#include "helpers/modals.hpp"
-//#include "db/manager_base.hpp"
 #include "wizard.hpp"
+#include "widgets/splash_screen.hpp"
 
 
 
@@ -38,6 +37,20 @@ int main(int argc, char *argv[])
 
     arsl::Properties properties("arsl.ini");
     arsl::Config config("arsl.ini");
+
+    /*
+
+    if (config.is_empty())
+    {
+        run wizard;
+    }
+
+    run splash
+    run db_updater
+    run main_window
+    delete splash
+
+    */
 
 /*
     arsl::Database db("test_db.db");
@@ -75,13 +88,14 @@ int main(int argc, char *argv[])
     //arsl::Database::findDatabaseFile();
 
     #if 0
-    QPixmap pixmap(":/images/logo.jpg");
-    arsl::SplashScreen splash(pixmap);
-    splash.setAutoFillBackground(true);
+    arsl::SplashScreen splash(QPixmap(":/images/splash.jpg"), QPixmap(":/icons/main.png"));
+    //splash.setAutoFillBackground(true);
     splash.show();
-    splash.showMessage(QObject::tr("Start application"), Qt::AlignLeft | Qt::AlignBottom, Qt::green);
+    //splash.showMessage(QObject::tr("Start application"), Qt::AlignLeft | Qt::AlignBottom, Qt::green);
+    splash.setStatusMessage("New start");
+    splash.progress(25);
     QTimer::singleShot(3000, [&] {
-        splash.close();
+        splash.finish(&w);
         w.show();
     });
     #else

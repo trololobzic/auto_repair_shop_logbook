@@ -1,6 +1,6 @@
 <RCC>
     <qresource prefix="/">
-        <file>../images/logo.jpg</file>
+        <file>../images/splash.jpg</file>
         <file>../images/wizard.jpg</file>
     </qresource>
 </RCC>
