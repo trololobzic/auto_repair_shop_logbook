@@ -46,6 +46,7 @@ public:
     {
         const auto currentSelectedId = getIdInSelectedRow();
 
+        this->blockSignals(true);
         this->setRowCount(0); //clear content
         this->setSortingEnabled(false); //disable sorting due incorrect filling
 
@@ -70,6 +71,7 @@ public:
         this->resizeColumnsToContents();
 
         setCurrentItem(nullptr); //remove focus
+        this->blockSignals(false);
 
         if (recommendedSelection)
         {
