@@ -1,5 +1,7 @@
 #pragma once
+#ifdef __INTELLISENSE__
 #include "mainwindow.hpp"
+#endif
 
 namespace arsl
 {
@@ -22,6 +24,7 @@ inline MainWindowImpl::MainWindowImpl(QWidget *parent)
     connect(m_ui->pushButtonOpen,   &QPushButton::clicked,          this, &MainWindowImpl::openEditItemDialog);
     connect(m_ui->pushButtonRemove, &QPushButton::clicked,          this, &MainWindowImpl::deleteItem);
     connect(m_ui->pushButtonFind,   &QPushButton::clicked,          this, &MainWindowImpl::openSearchDialog);
+    connect(m_ui->pushButtonFilter, &QPushButton::clicked,          this, &MainWindowImpl::openFilterDialog);
     connect(m_ui->pushButtonParent, &QPushButton::clicked,          this, &MainWindowImpl::findParentItem);
 
     connect(m_ownersTable,          &QTableWidget::doubleClicked,   this, &MainWindowImpl::openEditItemDialog);
@@ -34,10 +37,14 @@ inline MainWindowImpl::MainWindowImpl(QWidget *parent)
     connect(m_repairsTable,   &ReadOnlyTableWidget::putOnTopRequested, this, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabRepairs); });
     connect(m_brandsTable,    &ReadOnlyTableWidget::putOnTopRequested, this, [this]{ this->m_ui->tabWidget->setCurrentWidget(this->m_ui->tabBrands); });
 
-    connect(m_ownersTable,    &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
-    connect(m_vehiclesTable,  &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
-    connect(m_repairsTable,   &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
-    connect(m_brandsTable,    &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    // connect(m_ownersTable,    &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    // connect(m_vehiclesTable,  &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    // connect(m_repairsTable,   &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    // connect(m_brandsTable,    &QTableWidget::itemSelectionChanged,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    connect(m_ownersTable,    &ReadOnlyTableWidget::redrawUiRequested,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    connect(m_vehiclesTable,  &ReadOnlyTableWidget::redrawUiRequested,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    connect(m_repairsTable,   &ReadOnlyTableWidget::redrawUiRequested,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
+    connect(m_brandsTable,    &ReadOnlyTableWidget::redrawUiRequested,  this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
     connect(m_ui->tabWidget,  &QTabWidget::currentChanged,          this, [this]{ QMetaObject::invokeMethod(this, &MainWindowImpl::updateButtonsState, Qt::QueuedConnection); });
 
     updateButtonsState();
@@ -190,7 +197,7 @@ inline void MainWindowImpl::updateButtonsState()
         m_ui->pushButtonOpen->setEnabled(!selectedItems.isEmpty());
         m_ui->pushButtonFind->setEnabled(true);
         m_ui->pushButtonParent->setEnabled(false);
-        m_ui->pushButtonFilter->setEnabled(true); //TODO: ?
+        m_ui->pushButtonFilter->setEnabled(!selectedItems.isEmpty());
         m_ui->pushButtonRemove->setEnabled(!selectedItems.isEmpty());
     }
     else if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
@@ -200,7 +207,7 @@ inline void MainWindowImpl::updateButtonsState()
         m_ui->pushButtonOpen->setEnabled(!selectedItems.isEmpty());
         m_ui->pushButtonFind->setEnabled(true);
         m_ui->pushButtonParent->setEnabled(!selectedItems.isEmpty());
-        m_ui->pushButtonFilter->setEnabled(true); //TODO: ?
+        m_ui->pushButtonFilter->setEnabled(!selectedItems.isEmpty());
         m_ui->pushButtonRemove->setEnabled(!selectedItems.isEmpty());
     }
     else if (m_ui->tabWidget->currentWidget() == m_ui->tabRepairs)
@@ -210,7 +217,7 @@ inline void MainWindowImpl::updateButtonsState()
         m_ui->pushButtonOpen->setEnabled(!selectedItems.isEmpty());
         m_ui->pushButtonFind->setEnabled(true);
         m_ui->pushButtonParent->setEnabled(!selectedItems.isEmpty());
-        m_ui->pushButtonFilter->setEnabled(true); //TODO: ?
+        m_ui->pushButtonFilter->setEnabled(false);
         m_ui->pushButtonRemove->setEnabled(!selectedItems.isEmpty());
     }
     else if (m_ui->tabWidget->currentWidget() == m_ui->tabBrands)
@@ -557,6 +564,57 @@ inline void MainWindow<TConfig, TProperties>::openSearchDialog()
     if (DialogCaller::openDialogOnce(this, m_searchDialog, m_cfg, m_properties))
     {
         connect(m_searchDialog, &SearchDialogImpl::searchRequested, this, &MainWindow::onSearchReq);
+    }
+}
+
+template<class TConfig, class TProperties>
+inline void MainWindow<TConfig, TProperties>::openFilterDialog()
+{
+    QString filterString;
+    Id serviceId;
+
+    if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
+    {
+        if (auto currentRow = m_ownersTable->currentRow(); currentRow >= 0)
+        {
+            serviceId = m_ownersTable->getIdInSelectedRow();
+            filterString = m_ownersTable->getColValuesInRow(currentRow, utils::getFieldIdx<OwnerView>(BOOST_HANA_STRING("name")),
+                                                                        utils::getFieldIdx<OwnerView>(BOOST_HANA_STRING("phone")));
+        }
+    }
+    else if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+    {
+        if (auto currentRow = m_vehiclesTable->currentRow(); currentRow >= 0)
+        {
+            serviceId = m_vehiclesTable->getIdInSelectedRow();
+            filterString = m_vehiclesTable->getColValuesInRow(currentRow, utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("brand")),
+                                                                          utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("model")),
+                                                                          utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("color")),
+                                                                          utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("regNumber")));
+        }
+    }
+    else
+    {
+        return;
+    }
+
+    if (DialogCaller::openDialogOnce(this, m_filterDialog, filterString, m_cfg, m_properties))
+    {
+        m_vehiclesTable->removeFilter();
+        m_repairsTable->removeFilter();
+
+        if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
+        {
+            m_ui->tabWidget->setCurrentWidget(m_ui->tabVehicles);
+            m_vehiclesTable->setFilter(serviceId, utils::getFieldIdx<VehicleView>(BOOST_HANA_STRING("ownerId")));
+            m_repairsTable->setFilter(serviceId, utils::getFieldIdx<RepairView>(BOOST_HANA_STRING("ownerId")));
+        }
+        else if (m_ui->tabWidget->currentWidget() == m_ui->tabVehicles)
+        {
+            m_ui->tabWidget->setCurrentWidget(m_ui->tabRepairs);
+            m_repairsTable->setFilter(serviceId, utils::getFieldIdx<RepairView>(BOOST_HANA_STRING("vehicleId")));
+        }
+        connect(m_filterDialog, &FilterDialogImpl::finished, this, [this]{ m_vehiclesTable->removeFilter(); m_repairsTable->removeFilter(); });
     }
 }
 

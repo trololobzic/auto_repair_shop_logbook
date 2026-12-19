@@ -566,7 +566,7 @@ public:
             QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("model")))),
             QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("color")))),
             QString("v.%1").arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("regNumber")))),
-            QString("(SELECT o.%1 || ' ' || o.%2 FROM %3 AS o WHERE o.%4 = v.%5)")
+            QString("(SELECT o.%1 || ' [' || o.%2 || ']' FROM %3 AS o WHERE o.%4 = v.%5)")
                 .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("name"))))         //1
                 .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("phone"))))        //2
                 .arg(TablesBase::tableName(OwnerRegCard::table()))                                              //3

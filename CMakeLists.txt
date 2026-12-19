@@ -28,6 +28,7 @@ set(PROJECT_SOURCES
 
                        src/mainwindow.hpp                src/mainwindow.inl     src/mainwindow.ui
                        src/searchdialog.hpp              src/searchdialog.inl   src/searchdialog.ui
+                       src/filterdialog.hpp              src/filterdialog.inl   src/filterdialog.ui
                        src/regcarddialog.hpp             src/regcarddialog.inl
 
                        src/photoviewdialog.hpp           src/photoviewdialog.cpp
@@ -52,7 +53,7 @@ set(PROJECT_SOURCES
 
                        src/widgets/progress_bar.hpp
                        src/widgets/regcardwidgets.hpp
-                       src/widgets/readonly_table_widget.hpp
+    src/widgets/readonly_table_widget.cpp  src/widgets/readonly_table_widget.hpp
                        src/widgets/graphics_view_zoom.hpp
                        src/widgets/modals.hpp
                        src/widgets/splash_screen.hpp
@@ -60,8 +61,6 @@ set(PROJECT_SOURCES
                        src/utils/utils.hpp
                        src/utils/traits.hpp
                        src/utils/hana_helpers.hpp
-
-
 
 )
 set(PROJECT_SOURCES ${PROJECT_SOURCES} ${QRC_FILES} #[[${TS_FILES}]])

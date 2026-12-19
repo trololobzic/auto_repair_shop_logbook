@@ -41,6 +41,7 @@ struct Properties : public PropertiesBase<Properties>
         ,(QRect,       repairRegCardGeometry)
         ,(QRect,       brandRegCardGeometry)
         ,(QPoint,      searchDialogPosition)
+        ,(QPoint,      filterDialogPosition)
         ,(QStringList, lastSearches)
     );
 

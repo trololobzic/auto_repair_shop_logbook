@@ -173,12 +173,6 @@ void RegCardDialog<TRegCard, TGeometry>::makeResult()
 
     if (tmpRegCard != m_regCard)
     {
-        // qDebug() << "--- ТЕСТ КОНТЕКСТОВ ДЛЯ REG_CARD ---";
-        // qDebug() << "Без контекста (tr):" << tr("Save changes?");
-        // qDebug() << "Контекст RegCardDialogImpl:" << qApp->translate("RegCardDialogImpl", "Save changes?");
-        // qDebug() << "Контекст arsl::RegCardDialogImpl:" << qApp->translate("arsl::RegCardDialogImpl", "Save changes?");
-        // qDebug() << "-----------------------------------";
-
         auto quitChoice = Modals::question<Modals::AnswerOptions::Cancel, Modals::AnswerOptions::No , Modals::AnswerOptions::Yes>(
             qApp->translate("RegCardDialogImpl", "Closing registration card"),
             qApp->translate("RegCardDialogImpl", "Save changes?"),

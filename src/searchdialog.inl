@@ -70,11 +70,12 @@ inline SearchDialog<TConfig, TProperties>::SearchDialog(QWidget * parent, TConfi
     ,m_cfg(cfg)
     ,m_properties(properties)
 {
+    this->setFixedSize(this->width(),this->height());
+    setWindowFlags(windowFlags() | Qt::Tool);
     if (m_properties.searchDialogPosition != QPoint())
     {
         this->setGeometry(m_properties.searchDialogPosition.x(), m_properties.searchDialogPosition.y(), this->width(), this->height());
     }
-    this->setFixedSize(this->width(),this->height());
 
     this->m_ui->comboBoxSearchStr->addItems(m_properties.lastSearches);
     this->m_ui->comboBoxSearchStr->clearEditText();

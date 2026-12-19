@@ -26,7 +26,7 @@ protected:
 
 public:
     explicit SearchDialogImpl(QWidget * parent);
-    ~SearchDialogImpl();
+    virtual ~SearchDialogImpl();
 
 signals:
     void searchRequested(QString str, bool forward);
@@ -55,7 +55,6 @@ private:
     void fillLastSearches() override;
 
 private:
-    SearchDialog * m_searchDialog = nullptr;
     TConfig & m_cfg;
     TProperties & m_properties;
 };

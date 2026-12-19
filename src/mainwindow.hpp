@@ -16,6 +16,7 @@
 #include "widgets/modals.hpp"
 #include "widgets/readonly_table_widget.hpp"
 #include "searchdialog.hpp"
+#include "filterdialog.hpp"
 #include "regcarddialog.hpp"
 #include "db/manager.hpp"
 #include "db/worker.hpp"
@@ -43,6 +44,7 @@ private:
     virtual void setDarkColorTheme() = 0;
 
     virtual void openSearchDialog() = 0;
+    virtual void openFilterDialog() = 0;
     virtual void openNewItemDialog() = 0;
     virtual void openEditItemDialog() = 0;
     virtual void deleteItem() = 0;
@@ -93,6 +95,7 @@ public:
 
 private:
     void openSearchDialog() override;
+    void openFilterDialog() override;
     void openNewItemDialog() override;
     void openEditItemDialog() override;
     void deleteItem() override;
@@ -126,6 +129,7 @@ private:
 
 private:
     SearchDialog<TConfig, TProperties> * m_searchDialog = nullptr;
+    FilterDialog<TConfig, TProperties> * m_filterDialog = nullptr;
     TConfig & m_cfg;
     TProperties & m_properties;
     std::vector<std::pair<QWidget*, bool>> m_uiRegisterElements;
