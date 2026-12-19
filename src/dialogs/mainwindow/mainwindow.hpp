@@ -8,6 +8,7 @@
 
 #include <memory>
 #include <array>
+#include <unordered_map>
 #include <functional>
 #include <boost/scope_exit.hpp>
 
@@ -15,9 +16,9 @@
 #include "widgets/progress_bar.hpp"
 #include "widgets/modals.hpp"
 #include "widgets/readonly_table_widget.hpp"
-#include "searchdialog.hpp"
-#include "filterdialog.hpp"
-#include "regcarddialog.hpp"
+#include "search/searchdialog.hpp"
+#include "filter/filterdialog.hpp"
+#include "regcard/regcarddialog.hpp"
 #include "db/manager.hpp"
 #include "db/worker.hpp"
 
@@ -28,13 +29,13 @@
 namespace arsl
 {
 
-class MainWindowImpl : public QMainWindow
+class MainWindowBase : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    MainWindowImpl(QWidget * parent = nullptr);
-    virtual ~MainWindowImpl();
+    MainWindowBase(QWidget * parent = nullptr);
+    virtual ~MainWindowBase();
     void closeEvent(QCloseEvent * event) override final;
     void changeEvent(QEvent * event) override final;
 
@@ -68,6 +69,7 @@ private slots:
     virtual void onSearchReq(const QString & str, bool forward) = 0;
 
 protected:
+    bool eventFilter(QObject * obj, QEvent * event) override;
     void updateButtonsState();
 
     Ui::MainWindow * m_ui;
@@ -81,11 +83,12 @@ protected:
     ReadOnlyTableWidget * m_brandsTable = nullptr;
 
     std::vector<std::function<void()>> m_tableUpdaters;
+    std::unordered_map<QWidget *, ReadOnlyTableWidget *> m_tablesMap;
 };
 
 
 template<class TConfig, class TProperties>
-class MainWindow :  public MainWindowImpl
+class MainWindow :  public MainWindowBase
 {
     using Database = ThreadManager<DatabaseManagerImpl, DatabaseWorker>;
 

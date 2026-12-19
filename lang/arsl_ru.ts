@@ -175,7 +175,7 @@
     </message>
 </context>
 <context>
-    <name>MainWindowImpl</name>
+    <name>MainWindowBase</name>
     <message>
         <location filename="../src/mainwindow.inl" line="286"/>
         <source>Adding a new owner registration card</source>
@@ -818,7 +818,7 @@
     </message>
 </context>
 <context>
-    <name>arsl::MainWindowImpl</name>
+    <name>arsl::MainWindowBase</name>
     <message>
         <location filename="../src/mainwindow.inl" line="47"/>
         <source>Closing logbook</source>

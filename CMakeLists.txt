@@ -23,45 +23,49 @@ set(QRC_FILES src/lang.qrc src/icons.qrc src/images.qrc)
 set(TS_FILES  lang/arsl_ru.ts)
 
 set(PROJECT_SOURCES
-    #CPP               HPP                               INL                    UI
     src/main.cpp
 
-                       src/mainwindow.hpp                src/mainwindow.inl     src/mainwindow.ui
-                       src/searchdialog.hpp              src/searchdialog.inl   src/searchdialog.ui
-                       src/filterdialog.hpp              src/filterdialog.inl   src/filterdialog.ui
-                       src/regcarddialog.hpp             src/regcarddialog.inl
+    src/dialogs/mainwindow/mainwindow.hpp
+    src/dialogs/mainwindow/mainwindow.inl
+    src/dialogs/mainwindow/mainwindow.ui
 
-                       src/photoviewdialog.hpp           src/photoviewdialog.cpp
+    src/dialogs/search/searchdialog.hpp
+    src/dialogs/search/searchdialog.inl
+    src/dialogs/search/searchdialog.ui
 
+    src/dialogs/filter/filterdialog.hpp
+    src/dialogs/filter/filterdialog.inl
+    src/dialogs/filter/filterdialog.ui
 
+    src/dialogs/regcard/regcarddialog.hpp
+    src/dialogs/regcard/regcarddialog.inl
 
-                       src/properties/properties_base.hpp
-                       src/properties/properties.hpp
+    src/dialogs/photoview/photoviewdialog.hpp
+    src/dialogs/photoview/photoviewdialog.cpp
 
-                       src/db/tables_base.hpp
-                       src/db/types.hpp
-                       src/db/manager.hpp
-                       src/db/worker.hpp                     src/db/worker.inl
+    src/widgets/progress_bar.hpp
+    src/widgets/regcardwidgets.hpp
+    src/widgets/readonly_table_widget.cpp
+    src/widgets/readonly_table_widget.hpp
+    src/widgets/graphics_view_zoom.hpp
+    src/widgets/modals.hpp
+    src/widgets/splash_screen.hpp
 
+    src/db/tables_base.hpp
+    src/db/types.hpp
+    src/db/manager.hpp
+    src/db/worker.hpp
+    src/db/worker.inl
 
+    src/properties/properties_base.hpp
+    src/properties/properties.hpp
 
-                       src/wizard.hpp
+    src/utils/qt_helpers.hpp
+    src/utils/utils.hpp
+    src/utils/traits.hpp
+    src/utils/hana_helpers.hpp
 
-
-
-                       src/utils/qt_helpers.hpp
-
-                       src/widgets/progress_bar.hpp
-                       src/widgets/regcardwidgets.hpp
-    src/widgets/readonly_table_widget.cpp  src/widgets/readonly_table_widget.hpp
-                       src/widgets/graphics_view_zoom.hpp
-                       src/widgets/modals.hpp
-                       src/widgets/splash_screen.hpp
-
-                       src/utils/utils.hpp
-                       src/utils/traits.hpp
-                       src/utils/hana_helpers.hpp
-
+    src/wizard.hpp
 )
 set(PROJECT_SOURCES ${PROJECT_SOURCES} ${QRC_FILES} #[[${TS_FILES}]])
 
@@ -105,7 +109,11 @@ else()
     endif()
 endif()
 
-target_include_directories(arsl PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${Boost_INCLUDE_DIRS})
+target_include_directories(arsl PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/dialogs
+    ${Boost_INCLUDE_DIRS}
+)
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests)
 

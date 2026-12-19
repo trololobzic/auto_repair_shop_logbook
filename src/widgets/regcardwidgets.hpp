@@ -15,9 +15,10 @@
 #include <QFileDialog>
 #include <QHeaderView>
 #include <QSizePolicy>
+#include <QTableWidget>
 
 #include "db/types.hpp"
-#include "photoviewdialog.hpp"
+#include "photoview/photoviewdialog.hpp"
 
 namespace arsl
 {

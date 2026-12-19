@@ -11,6 +11,7 @@
 
 #include "widgets/regcardwidgets.hpp"
 #include "utils/utils.hpp"
+#include "widgets/modals.hpp"
 
 namespace arsl
 {
