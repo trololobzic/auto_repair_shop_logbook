@@ -10,7 +10,7 @@
 #include <QSplitter>
 
 #include "widgets/regcardwidgets.hpp"
-#include "utils/utils.hpp"
+#include "common/utils.hpp"
 #include "widgets/modals.hpp"
 
 namespace arsl

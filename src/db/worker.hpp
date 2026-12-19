@@ -4,7 +4,7 @@
 #include <QScopeGuard>
 
 #include "sqlite_base.hpp"
-#include "utils/utils.hpp"
+#include "common/utils.hpp"
 #include "db/types.hpp"
 
 namespace arsl

@@ -1,6 +1,6 @@
 #include <QtTest/QtTest>
-#include "utils/utils.hpp"
-#include "utils/hana_helpers.hpp"
+#include "common/utils.hpp"
+#include "common/hana_helpers.hpp"
 
 struct TestAttachment
 {

@@ -9,7 +9,7 @@
 #include <boost/range/algorithm/sort.hpp>
 
 #include "db/types.hpp"
-#include "utils/utils.hpp"
+#include "common/utils.hpp"
 
 namespace arsl
 {

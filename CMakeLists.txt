@@ -25,6 +25,8 @@ set(TS_FILES  lang/arsl_ru.ts)
 set(PROJECT_SOURCES
     src/main.cpp
 
+    src/dialogs/mainwindow/base.hpp
+    src/dialogs/mainwindow/base.cpp
     src/dialogs/mainwindow/mainwindow.hpp
     src/dialogs/mainwindow/mainwindow.inl
     src/dialogs/mainwindow/mainwindow.ui
@@ -60,10 +62,10 @@ set(PROJECT_SOURCES
     src/properties/properties_base.hpp
     src/properties/properties.hpp
 
-    src/utils/qt_helpers.hpp
-    src/utils/utils.hpp
-    src/utils/traits.hpp
-    src/utils/hana_helpers.hpp
+    src/common/qt_helpers.hpp
+    src/common/utils.hpp
+    src/common/traits.hpp
+    src/common/hana_helpers.hpp
 
     src/wizard.hpp
 )
@@ -72,7 +74,6 @@ set(PROJECT_SOURCES ${PROJECT_SOURCES} ${QRC_FILES} #[[${TS_FILES}]])
 set(LIBRARIES Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Sql)
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    # 1. Создаем исполняемый файл
     qt_add_executable(arsl MANUAL_FINALIZATION ${PROJECT_SOURCES})
     qt_add_translations(arsl TS_FILES ${TS_FILES})
     target_link_libraries(arsl PRIVATE ${LIBRARIES})
@@ -122,46 +123,3 @@ if (MSVC)
 else()
     target_compile_options(arsl PRIVATE -Wall -Wextra -Wpedantic)
 endif()
-
-
-
-#[[
-if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_add_executable(repairs_accounting
-        MANUAL_FINALIZATION
-        ${PROJECT_SOURCES}
-    )
-# Define target properties for Android with Qt 6 as:
-#    set_property(TARGET repairs_accounting APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
-#                 ${CMAKE_CURRENT_SOURCE_DIR}/android)
-# For more information, see https://doc.qt.io/qt-6/qt-add-executable.html#target-creation
-
-    qt_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
-else()
-    if(ANDROID)
-        add_library(repairs_accounting SHARED
-            ${PROJECT_SOURCES}
-        )
-# Define properties for Android with Qt 5 after find_package() calls as:
-#    set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android")
-    else()
-        add_executable(repairs_accounting
-            ${PROJECT_SOURCES}
-        )
-    endif()
-
-    qt5_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
-endif()
-
-target_link_libraries(repairs_accounting PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
-
-set_target_properties(repairs_accounting PROPERTIES
-    MACOSX_BUNDLE_GUI_IDENTIFIER my.example.com
-    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-)
-
-if(QT_VERSION_MAJOR EQUAL 6)
-    qt_finalize_executable(repairs_accounting)
-endif()
-]]

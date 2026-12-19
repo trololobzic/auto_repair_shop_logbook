@@ -7,8 +7,8 @@
 #include <variant>
 #include <memory>
 #include <boost/hana.hpp>
-#include "utils/hana_helpers.hpp"
-#include "utils/utils.hpp"
+#include "common/hana_helpers.hpp"
+#include "common/utils.hpp"
 
 #include "tables_base.hpp"
 

@@ -1,7 +1,7 @@
 #pragma once
 #include <QMetaType>
 #include "properties_base.hpp"
-#include "utils/qt_helpers.hpp"
+#include "common/qt_helpers.hpp"
 
 namespace arsl
 {

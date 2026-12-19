@@ -7,7 +7,7 @@
 #include <QTimer>
 
 #include "mainwindow/mainwindow.hpp"
-#include "utils/qt_helpers.hpp"
+#include "common/qt_helpers.hpp"
 #include "properties/properties.hpp"
 #include "wizard.hpp"
 #include "widgets/splash_screen.hpp"

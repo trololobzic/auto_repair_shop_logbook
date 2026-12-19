@@ -2,7 +2,7 @@
 #include <QtTestGui>
 #include <QDialog>
 #include <QKeyEvent>
-#include "utils/qt_helpers.hpp"
+#include "common/qt_helpers.hpp"
 
 namespace arsl::tests
 {

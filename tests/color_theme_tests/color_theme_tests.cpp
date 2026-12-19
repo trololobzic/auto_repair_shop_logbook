@@ -5,7 +5,7 @@
 #include <QPalette>
 #include <QColor>
 #include <iostream>
-#include "utils/qt_helpers.hpp"
+#include "common/qt_helpers.hpp"
 
 class ColorThemeTests : public QObject
 {

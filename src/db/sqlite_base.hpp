@@ -5,7 +5,7 @@
 #include <type_traits>
 #include <boost/range/algorithm/sort.hpp>
 #include "tables_base.hpp"
-#include "utils/utils.hpp"
+#include "common/utils.hpp"
 
 namespace arsl
 {

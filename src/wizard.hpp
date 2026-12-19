@@ -14,7 +14,7 @@
 #include <QDir>
 #include <QSpacerItem>
 
-#include "utils/qt_helpers.hpp"
+#include "common/qt_helpers.hpp"
 
 namespace arsl
 {
