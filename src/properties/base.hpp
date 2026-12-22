@@ -1,13 +1,9 @@
 #pragma once
-//#include <string>
 #include <QSize>
 #include <QPoint>
 #include <QRect>
 #include <QSettings>
 #include <boost/hana.hpp>
-
-//#include <iostream>
-//namespace hana = boost::hana;
 
 namespace arsl
 {

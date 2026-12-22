@@ -4,7 +4,9 @@
 #include <QtSql>
 #include <type_traits>
 #include <boost/range/algorithm/sort.hpp>
+
 #include "tables_base.hpp"
+#include "types.hpp"
 #include "common/utils.hpp"
 
 namespace arsl
@@ -16,6 +18,8 @@ class SqliteBase : public TablesBase
 
 protected:
     constexpr static inline quint32 m_currentVersion = 2;
+    constexpr static inline quint32 m_cacheSize = 16000; //in kilobytes
+    const static inline QString m_journalMode = "WAL";
 
     QSqlDatabase m_db;
     QSqlQuery m_query = QSqlQuery(m_db);
@@ -25,7 +29,7 @@ public:
     SqliteBase(const QString & path) :
         m_path(path)
     {
-        m_db = QSqlDatabase::addDatabase("QSQLITE", "MyUniqueConnectionName");
+        m_db = QSqlDatabase::addDatabase("QSQLITE", "arsl_connection");
     }
 
     virtual ~SqliteBase()
@@ -69,12 +73,11 @@ public:
         const QStringList initCmds
         {
             "PRAGMA auto_vacuum = INCREMENTAL;",
-            "PRAGMA journal_mode = WAL;",
+            QString("PRAGMA journal_mode = %1;").arg(m_journalMode),
             "PRAGMA synchronous = NORMAL;",
             "PRAGMA foreign_keys = ON;",
-            "PRAGMA cache_size = -16000;", // "-" means that size in kilobytes
+            QString("PRAGMA cache_size = -%1;").arg(m_cacheSize), // "-" means that size in kilobytes
             QString("PRAGMA user_version = %1;").arg(m_currentVersion),
-
         };
 
         nextStep(++step);

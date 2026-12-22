@@ -4,20 +4,20 @@
 namespace arsl
 {
 
-inline FilterDialogImpl::FilterDialogImpl(QWidget *parent) :
+inline FilterDialogBase::FilterDialogBase(QWidget *parent) :
     QDialog(parent),
     m_ui(new Ui::FilterDialog)
 {
     m_ui->setupUi(this);
-    connect(m_ui->pushButtonRemoveFilter, &QPushButton::pressed, this, &FilterDialogImpl::close);
+    connect(m_ui->pushButtonRemoveFilter, &QPushButton::pressed, this, &FilterDialogBase::close);
 }
 
-inline FilterDialogImpl::~FilterDialogImpl()
+inline FilterDialogBase::~FilterDialogBase()
 {
     delete m_ui;
 }
 
-inline void FilterDialogImpl::changeEvent(QEvent * event)
+inline void FilterDialogBase::changeEvent(QEvent * event)
 {
    if (event->type() == QEvent::ActivationChange)
    {
@@ -35,7 +35,7 @@ inline void FilterDialogImpl::changeEvent(QEvent * event)
 
 template<class TConfig, class TProperties>
 inline FilterDialog<TConfig, TProperties>::FilterDialog(QWidget * parent, const QString & filterStr, TConfig & cfg, TProperties & properties)
-    :FilterDialogImpl(parent)
+    :FilterDialogBase(parent)
     ,m_cfg(cfg)
     ,m_properties(properties)
 {

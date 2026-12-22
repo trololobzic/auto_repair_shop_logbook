@@ -1,3 +1,6 @@
+#include <QFileDialog>
+#include <QDateTime>
+
 #include "base.hpp"
 
 namespace arsl
@@ -84,6 +87,32 @@ void MainWindowBase::changeEvent(QEvent * event)
     QMainWindow::changeEvent(event);
 }
 
+void MainWindowBase::on_actionDbInfo_triggered()
+{
+    dbInfo();
+}
+
+void MainWindowBase::on_actionDbBackup_triggered()
+{
+    auto timestamp = QDateTime::currentDateTime().toString("yyyy-MM-dd_HH-mm-ss");
+    auto fileName = QString("db_%1.bak").arg(timestamp);
+
+    const auto filePath = QFileDialog::getSaveFileName(this, tr("Save"), QDir::currentPath() + "/" + fileName, tr("Backups (*.bak);;All files (*)"));
+    if (!filePath.isEmpty())
+    {
+        dbBackup(std::move(filePath));
+    }
+}
+
+void MainWindowBase::on_actionDbRestore_triggered()
+{
+    auto filePath = QFileDialog::getOpenFileName(this, tr("Open"), QDir::currentPath(), tr("Backups (*.bak);;All files (*)"));
+    if (!filePath.isEmpty())
+    {
+        dbRestore(std::move(filePath));
+    }
+}
+
 void MainWindowBase::on_actionRussian_triggered()
 {
     switchLanguage(Language::Languages::ru);
@@ -96,6 +125,7 @@ void MainWindowBase::on_actionEnglish_triggered()
 
 void MainWindowBase::on_actionSystemTheme_triggered(bool)
 {
+    m_ui->actionSystemTheme->setChecked(true);
     m_ui->actionLightTheme->setChecked(false);
     m_ui->actionDarkTheme->setChecked(false);
     setSystemColorTheme();
@@ -104,6 +134,7 @@ void MainWindowBase::on_actionSystemTheme_triggered(bool)
 void MainWindowBase::on_actionLightTheme_triggered(bool)
 {
     m_ui->actionSystemTheme->setChecked(false);
+    m_ui->actionLightTheme->setChecked(true);
     m_ui->actionDarkTheme->setChecked(false);
     setLightColorTheme();
 }
@@ -112,6 +143,7 @@ void MainWindowBase::on_actionDarkTheme_triggered(bool)
 {
     m_ui->actionSystemTheme->setChecked(false);
     m_ui->actionLightTheme->setChecked(false);
+    m_ui->actionDarkTheme->setChecked(true);
     setDarkColorTheme();
 }
 

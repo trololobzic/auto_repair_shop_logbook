@@ -16,7 +16,7 @@ class SearchDialog;
 namespace arsl
 {
 
-class SearchDialogImpl : public QDialog
+class SearchDialogBase : public QDialog
 {
     Q_OBJECT
 
@@ -26,8 +26,8 @@ protected:
     QStringList m_lastSearches;
 
 public:
-    explicit SearchDialogImpl(QWidget * parent);
-    virtual ~SearchDialogImpl();
+    explicit SearchDialogBase(QWidget * parent);
+    virtual ~SearchDialogBase();
 
 signals:
     void searchRequested(QString str, bool forward);
@@ -46,7 +46,7 @@ private slots:
 };
 
 template<class TConfig, class TProperties>
-class SearchDialog : public SearchDialogImpl
+class SearchDialog : public SearchDialogBase
 {
 public:
     SearchDialog(QWidget * parent, TConfig & cfg, TProperties & properties);

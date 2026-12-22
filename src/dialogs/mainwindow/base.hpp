@@ -24,8 +24,8 @@ class MainWindowBase : public QMainWindow
 public:
     MainWindowBase(QWidget * parent = nullptr);
     virtual ~MainWindowBase();
-    void closeEvent(QCloseEvent * event) override final;
-    void changeEvent(QEvent * event) override final;
+    void closeEvent(QCloseEvent * event) final;
+    void changeEvent(QEvent * event) final;
 
 private:
     virtual void setSystemColorTheme() = 0;
@@ -39,12 +39,20 @@ private:
     virtual void deleteItem() = 0;
     virtual void findParentItem() = 0;
 
+    virtual void dbBackup(QString path) = 0;
+    virtual void dbRestore(QString path) = 0;
+    virtual void dbInfo() = 0;
+
     virtual void switchLanguage(Language::Languages) = 0;
 
     template<typename ViewType>
     void putTableOnTab(QWidget *& tab);
 
 private slots:
+    void on_actionDbInfo_triggered();
+    void on_actionDbBackup_triggered();
+    void on_actionDbRestore_triggered();
+
     void on_actionRussian_triggered();
     void on_actionEnglish_triggered();
 

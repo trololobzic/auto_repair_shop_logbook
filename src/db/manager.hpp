@@ -28,17 +28,22 @@ public:
         connect(worker, &TWorker::viewReadingFinished,      this, &DatabaseManagerImpl::viewReadingFinished);
         connect(worker, &TWorker::regCardReadingFinished,   this, &DatabaseManagerImpl::regCardReadingFinished);
         connect(worker, &TWorker::initFinished,             this, &DatabaseManagerImpl::initFinished);
+        connect(worker, &TWorker::infoReady,                this, &DatabaseManagerImpl::infoReady);
 
         connect(this, &DatabaseManagerImpl::savingNewItemRequested,     worker, &TWorker::onSaveNewItem);
         connect(this, &DatabaseManagerImpl::savingEditedItemRequested,  worker, &TWorker::onSaveEditedItem);
         connect(this, &DatabaseManagerImpl::deleteItemRequested,        worker, &TWorker::onDeleteItem);
         connect(this, &DatabaseManagerImpl::editItemRequested,          worker, &TWorker::onEditItem);
+        connect(this, &DatabaseManagerImpl::backupRequested,            worker, &TWorker::onBackupRequested);
+        connect(this, &DatabaseManagerImpl::restoreRequested,           worker, &TWorker::onRestoreRequested);
+        connect(this, &DatabaseManagerImpl::getInfo,                    worker, &TWorker::onInfoRequested);
     }
 
 signals:
     void progressStarted(int);
     void progressValueChanged(int);
     void progressFinished();
+    void infoReady(DatabaseInfo info);
 
     void errorOccured(QString report);
 
@@ -49,6 +54,10 @@ signals:
     void savingEditedItemRequested(RegCardWrapperPtr regCardPtr);
     void deleteItemRequested(RegCardDeleteReq regCardPtr);
     void editItemRequested(RegCardEditReq regCardPtr);
+
+    void backupRequested(QString path);
+    void restoreRequested(QString path);
+    void getInfo();
 };
 
 }

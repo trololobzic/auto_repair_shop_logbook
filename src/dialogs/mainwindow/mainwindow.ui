@@ -23,10 +23,10 @@
    <cursorShape>ArrowCursor</cursorShape>
   </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>Auto repair shop logbook</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="icons.qrc">
+   <iconset resource="../../icons.qrc">
     <normaloff>:/icons/main.png</normaloff>:/icons/main.png</iconset>
   </property>
   <property name="windowOpacity">
@@ -66,7 +66,7 @@
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="icons.qrc">
+         <iconset resource="../../icons.qrc">
           <normaloff>:/icons/new.png</normaloff>:/icons/new.png</iconset>
         </property>
         <property name="iconSize">
@@ -101,7 +101,7 @@
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="icons.qrc">
+         <iconset resource="../../icons.qrc">
           <normaloff>:/icons/open.png</normaloff>:/icons/open.png</iconset>
         </property>
         <property name="iconSize">
@@ -152,7 +152,7 @@
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="icons.qrc">
+         <iconset resource="../../icons.qrc">
           <normaloff>:/icons/find.png</normaloff>:/icons/find.png</iconset>
         </property>
         <property name="iconSize">
@@ -190,7 +190,7 @@
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="icons.qrc">
+         <iconset resource="../../icons.qrc">
           <normaloff>:/icons/filter.png</normaloff>:/icons/filter.png</iconset>
         </property>
         <property name="iconSize">
@@ -225,7 +225,7 @@
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="icons.qrc">
+         <iconset resource="../../icons.qrc">
           <normaloff>:/icons/left-down-arrow.png</normaloff>:/icons/left-down-arrow.png</iconset>
         </property>
         <property name="iconSize">
@@ -276,7 +276,7 @@
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="icons.qrc">
+         <iconset resource="../../icons.qrc">
           <normaloff>:/icons/remove.png</normaloff>:/icons/remove.png</iconset>
         </property>
         <property name="iconSize">
@@ -330,16 +330,6 @@
         <string>Brands</string>
        </attribute>
       </widget>
-      <widget class="QWidget" name="tabReports">
-       <attribute name="title">
-        <string>Reports</string>
-       </attribute>
-      </widget>
-      <widget class="QWidget" name="tabStatistic">
-       <attribute name="title">
-        <string>Statistic</string>
-       </attribute>
-      </widget>
      </widget>
     </item>
    </layout>
@@ -360,11 +350,11 @@
     <property name="separatorsCollapsible">
      <bool>false</bool>
     </property>
-    <addaction name="actionNew"/>
-    <addaction name="actionOpen"/>
-    <addaction name="actionExport"/>
     <addaction name="separator"/>
-    <addaction name="actionInfo"/>
+    <addaction name="actionDbInfo"/>
+    <addaction name="separator"/>
+    <addaction name="actionDbBackup"/>
+    <addaction name="actionDbRestore"/>
    </widget>
    <widget class="QMenu" name="menuSettings">
     <property name="title">
@@ -394,38 +384,12 @@
     </property>
     <addaction name="actionAbout"/>
    </widget>
-   <widget class="QMenu" name="menuTables">
-    <property name="title">
-     <string>Tables</string>
-    </property>
-    <addaction name="actionCar_owners"/>
-    <addaction name="actionCars"/>
-    <addaction name="actionRepairs"/>
-    <addaction name="actionCar_models"/>
-    <addaction name="actionReports"/>
-   </widget>
-   <addaction name="menuTables"/>
    <addaction name="menu_db"/>
    <addaction name="menuSettings"/>
    <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
-  <action name="actionNew">
-   <property name="text">
-    <string>New</string>
-   </property>
-  </action>
-  <action name="actionOpen">
-   <property name="text">
-    <string>Open</string>
-   </property>
-  </action>
-  <action name="actionExport">
-   <property name="text">
-    <string>Export</string>
-   </property>
-  </action>
-  <action name="actionInfo">
+  <action name="actionDbInfo">
    <property name="text">
     <string>Info</string>
    </property>
@@ -443,31 +407,6 @@
   <action name="actionAbout">
    <property name="text">
     <string>About</string>
-   </property>
-  </action>
-  <action name="actionCar_owners">
-   <property name="text">
-    <string>Car owners</string>
-   </property>
-  </action>
-  <action name="actionCars">
-   <property name="text">
-    <string>Cars</string>
-   </property>
-  </action>
-  <action name="actionRepairs">
-   <property name="text">
-    <string>Repairs</string>
-   </property>
-  </action>
-  <action name="actionCar_models">
-   <property name="text">
-    <string>Car models</string>
-   </property>
-  </action>
-  <action name="actionReports">
-   <property name="text">
-    <string>Reports</string>
    </property>
   </action>
   <action name="actionSystemTheme">
@@ -494,9 +433,19 @@
     <string>Dark</string>
    </property>
   </action>
+  <action name="actionDbBackup">
+   <property name="text">
+    <string>Backup</string>
+   </property>
+  </action>
+  <action name="actionDbRestore">
+   <property name="text">
+    <string>Restore</string>
+   </property>
+  </action>
  </widget>
  <resources>
-  <include location="icons.qrc"/>
+  <include location="../../icons.qrc"/>
  </resources>
  <connections/>
 </ui>

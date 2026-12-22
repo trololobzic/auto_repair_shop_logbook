@@ -10,6 +10,14 @@
     </message>
 </context>
 <context>
+    <name>DbInfoDialog</name>
+    <message>
+        <location filename="../src/dialogs/db_info/dbinfodialog.ui" line="17"/>
+        <source>Database info</source>
+        <translation>Информация</translation>
+    </message>
+</context>
+<context>
     <name>FilterDialog</name>
     <message>
         <location filename="../src/dialogs/filter/filterdialog.ui" line="14"/>
@@ -21,8 +29,8 @@
     <name>MainWindow</name>
     <message>
         <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="26"/>
-        <source>MainWindow</source>
-        <translation type="unfinished"></translation>
+        <source>Auto repair shop logbook</source>
+        <translation>Журнал учета произведенных работ</translation>
     </message>
     <message>
         <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="63"/>
@@ -66,7 +74,6 @@
     </message>
     <message>
         <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="325"/>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="460"/>
         <source>Repairs</source>
         <translation>Ремонты</translation>
     </message>
@@ -76,156 +83,120 @@
         <translation>Производители</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="335"/>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="470"/>
-        <source>Reports</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="340"/>
-        <source>Statistic</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="358"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="348"/>
         <source>Database</source>
-        <translation type="unfinished"></translation>
+        <translation>БД</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="371"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="361"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="375"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="365"/>
         <source>Language</source>
         <translation>Язык</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="382"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="372"/>
         <source>Color theme</source>
         <translation>Тема</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="393"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="383"/>
         <source>Help</source>
         <translation>Помощь</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="399"/>
-        <source>Tables</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="415"/>
-        <source>New</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="420"/>
-        <source>Open</source>
-        <translation>Открыть</translation>
-    </message>
-    <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="425"/>
-        <source>Export</source>
-        <translation>Экспорт</translation>
-    </message>
-    <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="430"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="394"/>
         <source>Info</source>
-        <translation type="unfinished"></translation>
+        <translation>Информация</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="435"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="399"/>
         <source>English</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="440"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="404"/>
         <source>Русский</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="445"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="409"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="450"/>
-        <source>Car owners</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="455"/>
-        <source>Cars</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="465"/>
-        <source>Car models</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="478"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="417"/>
         <source>System</source>
         <translation>Системная</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="486"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="425"/>
         <source>Light</source>
         <translation>Светлая</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="494"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="433"/>
         <source>Dark</source>
         <translation>Тёмная</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="438"/>
+        <source>Backup</source>
+        <translation>Создать резервную копию</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/mainwindow/mainwindow.ui" line="443"/>
+        <source>Restore</source>
+        <translation>Восстановить из резервной копии</translation>
     </message>
 </context>
 <context>
     <name>OwnerRegCard</name>
     <message>
-        <location filename="../src/db/types.hpp" line="153"/>
+        <location filename="../src/db/types.hpp" line="163"/>
         <source>Owner&apos;s registration card</source>
         <translation>Карточка клиента</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="162"/>
+        <location filename="../src/db/types.hpp" line="172"/>
         <source>Id</source>
         <translation>Идентификатор</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="163"/>
+        <location filename="../src/db/types.hpp" line="173"/>
         <source>Name</source>
         <translation>Имя</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="164"/>
+        <location filename="../src/db/types.hpp" line="174"/>
         <source>Phone</source>
         <translation>Телефон</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="165"/>
+        <location filename="../src/db/types.hpp" line="175"/>
         <source>Address</source>
         <translation>Адрес</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="166"/>
+        <location filename="../src/db/types.hpp" line="176"/>
         <source>Description</source>
         <translation>Описание</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="167"/>
+        <location filename="../src/db/types.hpp" line="177"/>
         <source>Created</source>
         <translation>Создано</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="168"/>
+        <location filename="../src/db/types.hpp" line="178"/>
         <source>Modified</source>
         <translation>Изменено</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="169"/>
+        <location filename="../src/db/types.hpp" line="179"/>
         <source>Photo Attachments</source>
         <translation>Прикреплено</translation>
     </message>
@@ -233,47 +204,47 @@
 <context>
     <name>OwnerView</name>
     <message>
-        <location filename="../src/db/types.hpp" line="510"/>
+        <location filename="../src/db/types.hpp" line="520"/>
         <source>Id</source>
         <translation>Идентификатор</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="511"/>
+        <location filename="../src/db/types.hpp" line="521"/>
         <source>Name</source>
         <translation>Имя</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="512"/>
+        <location filename="../src/db/types.hpp" line="522"/>
         <source>Phone</source>
         <translation>Телефон</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="513"/>
+        <location filename="../src/db/types.hpp" line="523"/>
         <source>Address</source>
         <translation>Адрес</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="514"/>
+        <location filename="../src/db/types.hpp" line="524"/>
         <source>Total attachments</source>
         <translation>Прикреплено</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="515"/>
+        <location filename="../src/db/types.hpp" line="525"/>
         <source>Total vehicles</source>
         <translation>Автомобилей</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="516"/>
+        <location filename="../src/db/types.hpp" line="526"/>
         <source>Total repairs</source>
         <translation>Ремонтов</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="517"/>
+        <location filename="../src/db/types.hpp" line="527"/>
         <source>Created</source>
         <translation>Создано</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="518"/>
+        <location filename="../src/db/types.hpp" line="528"/>
         <source>Modified</source>
         <translation>Изменено</translation>
     </message>
@@ -281,12 +252,12 @@
 <context>
     <name>RegCardDialogImpl</name>
     <message>
-        <location filename="../src/dialogs/regcard/regcarddialog.inl" line="177"/>
+        <location filename="../src/dialogs/regcard/regcarddialog.inl" line="179"/>
         <source>Closing registration card</source>
         <translation>Закрыть карточку</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/regcard/regcarddialog.inl" line="178"/>
+        <location filename="../src/dialogs/regcard/regcarddialog.inl" line="180"/>
         <source>Save changes?</source>
         <translation>Сохранить изменения?</translation>
     </message>
@@ -353,47 +324,47 @@
 <context>
     <name>RepairRegCard</name>
     <message>
-        <location filename="../src/db/types.hpp" line="326"/>
+        <location filename="../src/db/types.hpp" line="336"/>
         <source>Repair registration card</source>
         <translation>Карточка произведенных работ</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="335"/>
+        <location filename="../src/db/types.hpp" line="345"/>
         <source>Id</source>
         <translation>Идентификатор</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="336"/>
+        <location filename="../src/db/types.hpp" line="346"/>
         <source>Vehicle</source>
         <translation>Автомобиль</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="337"/>
+        <location filename="../src/db/types.hpp" line="347"/>
         <source>Mileage</source>
         <translation>Пробег</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="338"/>
+        <location filename="../src/db/types.hpp" line="348"/>
         <source>Short description</source>
         <translation>Короткое описание</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="339"/>
+        <location filename="../src/db/types.hpp" line="349"/>
         <source>Full description</source>
         <translation>Описание</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="340"/>
+        <location filename="../src/db/types.hpp" line="350"/>
         <source>Created</source>
         <translation>Создано</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="341"/>
+        <location filename="../src/db/types.hpp" line="351"/>
         <source>Modified</source>
         <translation>Изменено</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="342"/>
+        <location filename="../src/db/types.hpp" line="352"/>
         <source>Photo Attachments</source>
         <translation>Прикреплено</translation>
     </message>
@@ -401,52 +372,52 @@
 <context>
     <name>RepairView</name>
     <message>
-        <location filename="../src/db/types.hpp" line="707"/>
+        <location filename="../src/db/types.hpp" line="717"/>
         <source>Id</source>
         <translation>Идентификатор</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="708"/>
+        <location filename="../src/db/types.hpp" line="718"/>
         <source>Vehicle id</source>
         <translation>Идентификатор автомобиля</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="709"/>
+        <location filename="../src/db/types.hpp" line="719"/>
         <source>Owner id</source>
         <translation>Идентификатор клиента</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="710"/>
+        <location filename="../src/db/types.hpp" line="720"/>
         <source>Vehicle</source>
         <translation>Автомобиль</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="711"/>
+        <location filename="../src/db/types.hpp" line="721"/>
         <source>Owner</source>
         <translation>Владелец</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="712"/>
+        <location filename="../src/db/types.hpp" line="722"/>
         <source>Mileage</source>
         <translation>Пробег</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="713"/>
+        <location filename="../src/db/types.hpp" line="723"/>
         <source>Description</source>
         <translation>Описание</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="714"/>
+        <location filename="../src/db/types.hpp" line="724"/>
         <source>Total attachments</source>
         <translation>Прикреплено</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="715"/>
+        <location filename="../src/db/types.hpp" line="725"/>
         <source>Created</source>
         <translation>Создано</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="716"/>
+        <location filename="../src/db/types.hpp" line="726"/>
         <source>Modified</source>
         <translation>Изменено</translation>
     </message>
@@ -462,17 +433,17 @@
 <context>
     <name>SqliteBase</name>
     <message>
-        <location filename="../src/db/sqlite_base.hpp" line="442"/>
+        <location filename="../src/db/sqlite_base.hpp" line="445"/>
         <source>Record not found</source>
         <translation>Запись не найдена</translation>
     </message>
     <message>
-        <location filename="../src/db/sqlite_base.hpp" line="637"/>
+        <location filename="../src/db/sqlite_base.hpp" line="640"/>
         <source>Database version is less then expected. Please, update your database</source>
         <translation>Версия базы данных устарела. Обновите базу данных</translation>
     </message>
     <message>
-        <location filename="../src/db/sqlite_base.hpp" line="642"/>
+        <location filename="../src/db/sqlite_base.hpp" line="645"/>
         <source>Database version is greater then expected. Please, update your application</source>
         <translation>Неподдерживаемая версия базы данных. Обновите приложение</translation>
     </message>
@@ -480,25 +451,25 @@
 <context>
     <name>VehicleBrand</name>
     <message>
-        <location filename="../src/db/types.hpp" line="398"/>
+        <location filename="../src/db/types.hpp" line="408"/>
         <source>Vehicle brand registration card</source>
         <translation>Карточка производителя</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="407"/>
-        <location filename="../src/db/types.hpp" line="420"/>
+        <location filename="../src/db/types.hpp" line="417"/>
+        <location filename="../src/db/types.hpp" line="430"/>
         <source>Id</source>
         <translation>Идентификатор</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="408"/>
-        <location filename="../src/db/types.hpp" line="421"/>
+        <location filename="../src/db/types.hpp" line="418"/>
+        <location filename="../src/db/types.hpp" line="431"/>
         <source>Name</source>
         <translation>Имя</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="409"/>
-        <location filename="../src/db/types.hpp" line="422"/>
+        <location filename="../src/db/types.hpp" line="419"/>
+        <location filename="../src/db/types.hpp" line="432"/>
         <source>User type</source>
         <translation>Пользовательский</translation>
     </message>
@@ -506,62 +477,62 @@
 <context>
     <name>VehicleRegCard</name>
     <message>
-        <location filename="../src/db/types.hpp" line="240"/>
+        <location filename="../src/db/types.hpp" line="250"/>
         <source>Vehicle registration card</source>
         <translation>Карточка автомобиля</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="249"/>
+        <location filename="../src/db/types.hpp" line="259"/>
         <source>Id</source>
         <translation>Идентификатор</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="250"/>
+        <location filename="../src/db/types.hpp" line="260"/>
         <source>Owner</source>
         <translation>Владелец</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="251"/>
+        <location filename="../src/db/types.hpp" line="261"/>
         <source>Brand</source>
         <translation>Производитель</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="252"/>
+        <location filename="../src/db/types.hpp" line="262"/>
         <source>Model</source>
         <translation>Модель</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="253"/>
+        <location filename="../src/db/types.hpp" line="263"/>
         <source>Color</source>
         <translation>Цвет</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="254"/>
+        <location filename="../src/db/types.hpp" line="264"/>
         <source>Registration number</source>
         <translation>Гос. номер</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="255"/>
+        <location filename="../src/db/types.hpp" line="265"/>
         <source>VIN</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="256"/>
+        <location filename="../src/db/types.hpp" line="266"/>
         <source>Description</source>
         <translation>Описание</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="257"/>
+        <location filename="../src/db/types.hpp" line="267"/>
         <source>Created</source>
         <translation>Создано</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="258"/>
+        <location filename="../src/db/types.hpp" line="268"/>
         <source>Modified</source>
         <translation>Изменено</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="259"/>
+        <location filename="../src/db/types.hpp" line="269"/>
         <source>Photo Attachments</source>
         <translation>Прикреплено</translation>
     </message>
@@ -569,167 +540,124 @@
 <context>
     <name>VehicleView</name>
     <message>
-        <location filename="../src/db/types.hpp" line="603"/>
+        <location filename="../src/db/types.hpp" line="613"/>
         <source>Id</source>
         <translation>Идентификатор</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="604"/>
+        <location filename="../src/db/types.hpp" line="614"/>
         <source>Owner id</source>
         <translation>Идентификатор клиента</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="605"/>
+        <location filename="../src/db/types.hpp" line="615"/>
         <source>Brand</source>
         <translation>Производитель</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="606"/>
+        <location filename="../src/db/types.hpp" line="616"/>
         <source>Model</source>
         <translation>Модель</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="607"/>
+        <location filename="../src/db/types.hpp" line="617"/>
         <source>Color</source>
         <translation>Цвет</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="608"/>
+        <location filename="../src/db/types.hpp" line="618"/>
         <source>Registration number</source>
         <translation>Гос. номер</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="609"/>
+        <location filename="../src/db/types.hpp" line="619"/>
         <source>Owner</source>
         <translation>Владелец</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="610"/>
+        <location filename="../src/db/types.hpp" line="620"/>
         <source>Total attachments</source>
         <translation>Прикреплено</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="611"/>
+        <location filename="../src/db/types.hpp" line="621"/>
         <source>Total repairs</source>
         <translation>Ремонтов</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="612"/>
+        <location filename="../src/db/types.hpp" line="622"/>
         <source>Created</source>
         <translation>Создано</translation>
     </message>
     <message>
-        <location filename="../src/db/types.hpp" line="613"/>
+        <location filename="../src/db/types.hpp" line="623"/>
         <source>Modified</source>
         <translation>Изменено</translation>
     </message>
 </context>
 <context>
-    <name>arsl::ColorThemePage</name>
+    <name>arsl::DbInfoDialog</name>
     <message>
-        <location filename="../src/wizard.hpp" line="81"/>
-        <source>Color theme</source>
-        <translation type="unfinished">Тема</translation>
+        <location filename="../src/dialogs/db_info/dbinfodialog.cpp" line="49"/>
+        <source>File</source>
+        <translation>Файл</translation>
     </message>
     <message>
-        <location filename="../src/wizard.hpp" line="82"/>
-        <source>Choose application color theme</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/dialogs/db_info/dbinfodialog.cpp" line="50"/>
+        <source>Size</source>
+        <translation>Размер</translation>
     </message>
     <message>
-        <location filename="../src/wizard.hpp" line="84"/>
-        <source>Use system theme</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/dialogs/db_info/dbinfodialog.cpp" line="51"/>
+        <source>Driver version</source>
+        <translation>Версия драйвера</translation>
     </message>
     <message>
-        <location filename="../src/wizard.hpp" line="85"/>
-        <source>Use light theme</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/dialogs/db_info/dbinfodialog.cpp" line="52"/>
+        <source>User version</source>
+        <translation>Версия БД</translation>
     </message>
     <message>
-        <location filename="../src/wizard.hpp" line="86"/>
-        <source>Use dark theme</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>arsl::DatabasePage</name>
-    <message>
-        <location filename="../src/wizard.hpp" line="119"/>
-        <source>Database</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/dialogs/db_info/dbinfodialog.cpp" line="53"/>
+        <source>Journal mode</source>
+        <translation>Режим журналирования</translation>
     </message>
     <message>
-        <location filename="../src/wizard.hpp" line="120"/>
-        <source>Choose database action</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/wizard.hpp" line="122"/>
-        <source>Create new database</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/wizard.hpp" line="123"/>
-        <source>Choose existing database</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/wizard.hpp" line="154"/>
-        <source>Database(*.sqlite3);;All(*))</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/wizard.hpp" line="158"/>
-        <source>Open database file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/wizard.hpp" line="162"/>
-        <source>Create database file</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>arsl::IntroPage</name>
-    <message>
-        <location filename="../src/wizard.hpp" line="29"/>
-        <source>Introduction</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/wizard.hpp" line="32"/>
-        <source>It looks like you&apos;re running this app for the first time. A small initial setup will be required. This only takes a couple of minutes and only needs to be done once.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>arsl::LangPage</name>
-    <message>
-        <location filename="../src/wizard.hpp" line="54"/>
-        <source>Language</source>
-        <translation>Язык</translation>
-    </message>
-    <message>
-        <location filename="../src/wizard.hpp" line="55"/>
-        <source>Choose application language</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/dialogs/db_info/dbinfodialog.cpp" line="54"/>
+        <source>Cache size</source>
+        <translation>Размер кеша</translation>
     </message>
 </context>
 <context>
     <name>arsl::MainWindowBase</name>
     <message>
-        <location filename="../src/dialogs/mainwindow/base.cpp" line="59"/>
+        <location filename="../src/dialogs/mainwindow/base.cpp" line="62"/>
         <source>Closing logbook</source>
         <translation>Закрыть приложение</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/base.cpp" line="59"/>
+        <location filename="../src/dialogs/mainwindow/base.cpp" line="62"/>
         <source>Are you sure you want to close the application?</source>
         <translation>Вы уверены?</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/base.cpp" line="120"/>
+        <location filename="../src/dialogs/mainwindow/base.cpp" line="100"/>
+        <source>Save</source>
+        <translation>Сохранить резервную копию</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/mainwindow/base.cpp" line="100"/>
+        <location filename="../src/dialogs/mainwindow/base.cpp" line="109"/>
+        <source>Backups (*.bak);;All files (*)</source>
+        <translation>Резервные копии (*.bak);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/mainwindow/base.cpp" line="109"/>
+        <source>Open</source>
+        <translation>Открыть файл резервной копии</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/mainwindow/base.cpp" line="152"/>
         <source>&lt;h2&gt;Auto repair shop logbook&lt;/h2&gt;
 &lt;p&gt;The application is designed to automate auto repair shop workflows:&lt;/p&gt;
 &lt;ul&gt;
@@ -754,7 +682,7 @@ distributed under the terms of the permissive &lt;b&gt;MIT License&lt;/b&gt;.&lt
 &lt;/ul&gt;
 &lt;hr&gt;
 &lt;p align=&apos;right&apos;&gt;&lt;small&gt;© 2026 | Trololobzic | Nizhny Novgorod, Russia&lt;/small&gt;&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;Журнал учета проведенных работ&lt;/h2&gt;
+        <translation>&lt;h2&gt;Журнал учета произведенных работ&lt;/h2&gt;
 &lt;p&gt;Программа разработана для автоматизации рабочих процессов СТО:&lt;/p&gt;
 &lt;ul&gt;
   &lt;li&gt;Быстрый поиск и ведение базы &lt;b&gt;клиентов&lt;/b&gt;&lt;/li&gt;
@@ -780,105 +708,105 @@ distributed under the terms of the permissive &lt;b&gt;MIT License&lt;/b&gt;.&lt
 &lt;p align=&apos;right&apos;&gt;&lt;small&gt;© 2026 | Trololobzic | Россия, Нижний Новгород&lt;/small&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/base.cpp" line="145"/>
+        <location filename="../src/dialogs/mainwindow/base.cpp" line="177"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="104"/>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="123"/>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="134"/>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="153"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="109"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="128"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="139"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="158"/>
         <source>Add new item</source>
         <translation>Создать</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="105"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="110"/>
         <source>Adding a new owner registration card</source>
         <translation>Новая карточка клиента</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="106"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="111"/>
         <source>Adding a new vehicle registration card for selected owner</source>
         <translation>Новая карточка автомобиля для выбранного клиента</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="124"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="129"/>
         <source>No owner registration cards available. Cannot add a new vehicle registration card.</source>
         <translation>Еще не заведено ни одной карточки клиента. Невозможно создать карточку автомобиля без привязки к владельцу.</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="135"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="140"/>
         <source>Adding a new vehicle registration card</source>
         <translation>Новая карточка автомобиля</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="136"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="141"/>
         <source>Adding a new repair registration card for selected vehicle</source>
         <translation>Новая карточка произведенных работ для выбранного автомобиля</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="154"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="159"/>
         <source>No vehicle registration cards available. Cannot add a new repair registration card.</source>
         <translation>Еще не заведено ни одной карточки автомобиля. Невозможно создать карточку ремонта без привязки к автомобилю.</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="280"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="285"/>
         <source>Delete owner&apos;s registration card</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="281"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="286"/>
         <source>Are you sure you want to delete this owner&apos;s registration card? All associated vehicle cards will also be deleted.</source>
         <translation>Вы уверены, что хотите удалить карточку клиента? Данное действие удалит также все привязанные карточки автомобилей.</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="282"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="287"/>
         <source>No selected owner registration card found</source>
         <translation>Выберите карточку клиента</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="286"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="291"/>
         <source>Delete vehicle registration card</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="287"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="292"/>
         <source>Are you sure you want to delete this vehicle registration card? All associated repair cards will also be deleted.</source>
         <translation>Вы уверены, что хотите удалить карточку автомобиля? Данное действие удалит также все привязанные карточки произведенных работ.</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="288"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="293"/>
         <source>No selected vehicle registration card found</source>
         <translation>Выберите карточку автомобиля</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="292"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="297"/>
         <source>Delete repair registration card</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="293"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="298"/>
         <source>Are you sure you want to delete this repair registration card?</source>
         <translation>Вы уверены, что хотите удалить карточку произведенных работ?</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="294"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="299"/>
         <source>No selected repair registration card found</source>
         <translation>Выберите карточку произведенных работ</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="298"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="303"/>
         <source>Delete vehicle brand registration card</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="299"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="304"/>
         <source>Are you sure you want to delete this vehicle brand registration card?</source>
         <translation>Вы уверены, что хотите удалить карточку производителя?</translation>
     </message>
     <message>
-        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="300"/>
+        <location filename="../src/dialogs/mainwindow/mainwindow.inl" line="305"/>
         <source>No selected vehicle brand registration card found</source>
         <translation>Выберите карточку производителя</translation>
     </message>

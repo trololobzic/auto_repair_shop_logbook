@@ -54,6 +54,11 @@ inline MainWindow<TConfig, TProperties>::MainWindow(TConfig & cfg, TProperties &
     QObject::connect(m_db, &Database::viewReadingFinished, this, &MainWindow::fillView);
     QObject::connect(m_db, &Database::regCardReadingFinished, this, &MainWindow::openEditRegCardDialog);
 
+    QObject::connect(m_db, &Database::infoReady, this, [this](DatabaseInfo info){
+        DbInfoDialog dbInfoDialog(std::move(info), this);
+        dbInfoDialog.exec();
+    });
+
     registerUiElement(m_ui->pushButtonNew);
     registerUiElement(m_ui->pushButtonOpen);
     registerUiElement(m_ui->pushButtonFind);
@@ -337,7 +342,7 @@ inline void MainWindow<TConfig, TProperties>::openSearchDialog()
 {
     if (DialogCaller::openDialogOnce(this, m_searchDialog, m_cfg, m_properties))
     {
-        connect(m_searchDialog, &SearchDialogImpl::searchRequested, this, &MainWindow::onSearchReq);
+        connect(m_searchDialog, &SearchDialogBase::searchRequested, this, &MainWindow::onSearchReq);
     }
 }
 
@@ -388,7 +393,7 @@ inline void MainWindow<TConfig, TProperties>::openFilterDialog()
             m_ui->tabWidget->setCurrentWidget(m_ui->tabRepairs);
             m_repairsTable->setFilter(serviceId, utils::getFieldIdx<RepairView>(BOOST_HANA_STRING("vehicleId")));
         }
-        connect(m_filterDialog, &FilterDialogImpl::finished, this, [this]{ m_vehiclesTable->removeFilter(); m_repairsTable->removeFilter(); });
+        connect(m_filterDialog, &FilterDialogBase::finished, this, [this]{ m_vehiclesTable->removeFilter(); m_repairsTable->removeFilter(); });
     }
 }
 
@@ -453,7 +458,6 @@ inline void MainWindow<TConfig, TProperties>::fillView(ViewContentPtr viewPtr, I
     };
 
     std::visit(handler, *viewPtr);
-    //this->updateButtonsState();
 }
 
 template<class TConfig, class TProperties>
@@ -490,6 +494,24 @@ inline void MainWindow<TConfig, TProperties>::findParentItem()
     {
         tryNavigateTo<VehicleView, OwnerView>(BOOST_HANA_STRING("ownerId"), m_ui->tabOwners);
     }
+}
+
+template<class TConfig, class TProperties>
+inline void MainWindow<TConfig, TProperties>::dbBackup(QString path)
+{
+    emit m_db->backupRequested(std::move(path));
+}
+
+template<class TConfig, class TProperties>
+inline void MainWindow<TConfig, TProperties>::dbRestore(QString path)
+{
+    emit m_db->restoreRequested(std::move(path));
+}
+
+template<class TConfig, class TProperties>
+inline void MainWindow<TConfig, TProperties>::dbInfo()
+{
+    emit m_db->getInfo();
 }
 
 template<class TConfig, class TProperties>

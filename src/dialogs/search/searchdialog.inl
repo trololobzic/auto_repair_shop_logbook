@@ -5,7 +5,7 @@
 namespace arsl
 {
 
-inline SearchDialogImpl::SearchDialogImpl(QWidget * parent) :
+inline SearchDialogBase::SearchDialogBase(QWidget * parent) :
     QDialog(parent),
     m_ui(new Ui::SearchDialog),
     m_parent(dynamic_cast<QTabWidget*>(parent))
@@ -13,12 +13,12 @@ inline SearchDialogImpl::SearchDialogImpl(QWidget * parent) :
     m_ui->setupUi(this);
 }
 
-inline SearchDialogImpl::~SearchDialogImpl()
+inline SearchDialogBase::~SearchDialogBase()
 {
     delete m_ui;
 }
 
-inline void SearchDialogImpl::changeEvent(QEvent * event)
+inline void SearchDialogBase::changeEvent(QEvent * event)
 {
    if (event->type() == QEvent::ActivationChange)
    {
@@ -34,7 +34,7 @@ inline void SearchDialogImpl::changeEvent(QEvent * event)
    QDialog::changeEvent(event);
 }
 
-inline void arsl::SearchDialogImpl::keyPressEvent(QKeyEvent * event)
+inline void arsl::SearchDialogBase::keyPressEvent(QKeyEvent * event)
 {
     if (event->key() == Qt::Key_Enter || event->key() == Qt::Key_Return)
     {
@@ -52,13 +52,13 @@ inline void arsl::SearchDialogImpl::keyPressEvent(QKeyEvent * event)
     QDialog::keyPressEvent(event);
 }
 
-inline void SearchDialogImpl::on_pushButtonNext_clicked()
+inline void SearchDialogBase::on_pushButtonNext_clicked()
 {
     fillLastSearches();
     emit searchRequested(m_ui->comboBoxSearchStr->currentText(), true);
 }
 
-inline void SearchDialogImpl::on_pushButtonPrev_clicked()
+inline void SearchDialogBase::on_pushButtonPrev_clicked()
 {
     fillLastSearches();
     emit searchRequested(m_ui->comboBoxSearchStr->currentText(), false);
@@ -66,7 +66,7 @@ inline void SearchDialogImpl::on_pushButtonPrev_clicked()
 
 template<class TConfig, class TProperties>
 inline SearchDialog<TConfig, TProperties>::SearchDialog(QWidget * parent, TConfig & cfg, TProperties & properties)
-    :SearchDialogImpl(parent)
+    :SearchDialogBase(parent)
     ,m_cfg(cfg)
     ,m_properties(properties)
 {

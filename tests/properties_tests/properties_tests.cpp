@@ -1,7 +1,7 @@
 #include <QTest>
 #include <QTemporaryFile>
 #include <QString>
-#include "properties/properties_base.hpp"
+#include "properties/base.hpp"
 
 namespace arsl::tests
 {

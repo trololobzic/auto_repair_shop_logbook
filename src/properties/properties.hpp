@@ -1,6 +1,6 @@
 #pragma once
 #include <QMetaType>
-#include "properties_base.hpp"
+#include "base.hpp"
 #include "common/qt_helpers.hpp"
 
 namespace arsl
@@ -14,12 +14,15 @@ struct Config : public PropertiesBase<Config>
         ,(QString,                  dbPath    )
         ,(Language::Languages,      lang      )
         ,(ColorTheme::ColorThemes,  colorTheme)
+        ,(bool,                  splash_screen)
     );
 
     Config(const QString & fileName):
         Base(fileName, "Config"),
+        dbPath("arsl.db"),
         lang(Language::Languages::en),
-        colorTheme(ColorTheme::ColorThemes::System)
+        colorTheme(ColorTheme::ColorThemes::System),
+        splash_screen(true)
     {
         load();
     }

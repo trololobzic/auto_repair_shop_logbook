@@ -94,12 +94,14 @@ public slots:
 
     void finishScreen(QWidget * mainWindow)
     {
-        finish(mainWindow);
+        fadeOutAndClose(mainWindow);
+        //finish(mainWindow);
     }
 
     void finishScreen()
     {
-        close();
+        fadeOutAndClose(nullptr);
+        //close();
     }
 
 protected:
@@ -108,8 +110,9 @@ protected:
         // Do nothing to disable closing on click
     }
 
-    void paintEvent(QPaintEvent *) override
+    void paintEvent(QPaintEvent * e) override
     {
+        Base::paintEvent(e);
         QPainter painter(this);
 
         painter.setRenderHint(QPainter::Antialiasing);
@@ -142,6 +145,34 @@ protected:
     }
 
 private:
+    void fadeOutAndClose(QWidget * mainWindow)
+    {
+        if (m_isClosing)
+        {
+            return;
+        }
+        m_isClosing = true;
+
+        auto * anim = new QPropertyAnimation(this, "windowOpacity", this);
+        anim->setDuration(400);
+        anim->setStartValue(1.0);
+        anim->setEndValue(0.0);
+        anim->setEasingCurve(QEasingCurve::OutQuad);
+
+        connect(anim, &QPropertyAnimation::finished, this, [this, mainWindow]{
+            if (mainWindow)
+            {
+                finish(mainWindow);
+            }
+            else
+            {
+                close();
+            }
+        });
+
+        anim->start(QAbstractAnimation::DeleteWhenStopped);
+    }
+
     static QPixmap createRoundedPixmap(const QPixmap & src, int radius)
     {
         if (src.isNull())
@@ -168,12 +199,11 @@ private:
 private:
     constexpr static QSize m_size = QSize{800, 600};
 
-    QPixmap m_background;
     QPixmap m_logo;
 
     QProgressBar * m_progressBar = nullptr;
     QLabel * m_statusLabel = nullptr;
 
-
+    bool m_isClosing = false;
 };
 }

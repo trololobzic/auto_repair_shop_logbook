@@ -18,6 +18,7 @@
 #include "widgets/readonly_table_widget.hpp"
 #include "search/searchdialog.hpp"
 #include "filter/filterdialog.hpp"
+#include "db_info/dbinfodialog.hpp"
 #include "regcard/regcarddialog.hpp"
 #include "db/manager.hpp"
 #include "db/worker.hpp"
@@ -28,25 +29,30 @@ namespace arsl
 {
 
 template<class TConfig, class TProperties>
-class MainWindow :  public MainWindowBase
+class MainWindow final:  public MainWindowBase
 {
     using Database = ThreadManager<DatabaseManagerImpl, DatabaseWorker>;
 
 public:
     MainWindow(TConfig & cfg, TProperties & details, QTranslator * uiTranslator, QTranslator * appTranslator);
-    ~MainWindow() override;
+    ~MainWindow() final;
 
 private:
-    void openSearchDialog() override;
-    void openFilterDialog() override;
-    void openNewItemDialog() override;
-    void openEditItemDialog() override;
-    void deleteItem() override;
-    void setSystemColorTheme() override;
-    void setLightColorTheme() override;
-    void setDarkColorTheme() override;
-    void findParentItem() override;
-    void switchLanguage(Language::Languages) override;
+    void openSearchDialog() final;
+    void openFilterDialog() final;
+    void openNewItemDialog() final;
+    void openEditItemDialog() final;
+    void deleteItem() final;
+    void setSystemColorTheme() final;
+    void setLightColorTheme() final;
+    void setDarkColorTheme() final;
+    void findParentItem() final;
+
+    void dbBackup(QString path) final;
+    void dbRestore(QString path) final;
+    void dbInfo() final;
+
+    void switchLanguage(Language::Languages) final;
 
     template<class T>
     void openNewItemDialog();

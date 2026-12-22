@@ -1,5 +1,7 @@
 #pragma once
+#ifdef __INTELLISENSE__
 #include "regcarddialog.hpp"
+#endif
 
 
 namespace arsl

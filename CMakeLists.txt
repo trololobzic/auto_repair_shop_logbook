@@ -45,6 +45,10 @@ set(PROJECT_SOURCES
     src/dialogs/photoview/photoviewdialog.hpp
     src/dialogs/photoview/photoviewdialog.cpp
 
+    src/dialogs/db_info/dbinfodialog.hpp
+    src/dialogs/db_info/dbinfodialog.cpp
+    src/dialogs/db_info/dbinfodialog.ui
+
     src/widgets/progress_bar.hpp
     src/widgets/regcardwidgets.hpp
     src/widgets/readonly_table_widget.cpp
@@ -57,17 +61,15 @@ set(PROJECT_SOURCES
     src/db/types.hpp
     src/db/manager.hpp
     src/db/worker.hpp
-    src/db/worker.inl
+    src/db/worker.cpp
 
-    src/properties/properties_base.hpp
+    src/properties/base.hpp
     src/properties/properties.hpp
 
     src/common/qt_helpers.hpp
     src/common/utils.hpp
     src/common/traits.hpp
     src/common/hana_helpers.hpp
-
-    src/wizard.hpp
 )
 set(PROJECT_SOURCES ${PROJECT_SOURCES} ${QRC_FILES} #[[${TS_FILES}]])
 

@@ -1,11 +1,13 @@
-#pragma once
+#include <QScopeGuard>
+#include <QFile>
+#include <QDir>
 
 #include "worker.hpp"
 
 namespace arsl
 {
 
-inline void DatabaseWorker::onStart()
+void DatabaseWorker::onStart()
 {
     auto res = this->init([this](auto totalSteps){ emit this->progressStarted(totalSteps); },
                           [this](auto step){ emit this->progressValueChanged(step); });
@@ -19,18 +21,7 @@ inline void DatabaseWorker::onStart()
     onViewContentReq<VehicleBrandView>();
 }
 
-template<class T>
-inline void DatabaseWorker::onViewContentReq(Id recommendedSelection)
-{
-    QVector<T> viewContent;
-    if (auto res = getViewContent(viewContent); !res)
-    {
-        emit this->errorOccured(std::move(res.description()));
-    }
-    emit viewReadingFinished(std::make_shared<const ViewContent>(std::move(viewContent)), recommendedSelection);
-}
-
-inline void DatabaseWorker::onSaveNewItem(RegCardWrapperPtr regCardWrapper)
+void DatabaseWorker::onSaveNewItem(RegCardWrapperPtr regCardWrapper)
 {
     if (!regCardWrapper)
     {
@@ -70,7 +61,7 @@ inline void DatabaseWorker::onSaveNewItem(RegCardWrapperPtr regCardWrapper)
     std::visit(saveRegCard, *regCardWrapper);
 }
 
-inline void DatabaseWorker::onSaveEditedItem(RegCardWrapperPtr regCardWrapper)
+void DatabaseWorker::onSaveEditedItem(RegCardWrapperPtr regCardWrapper)
 try
 {
     if (!regCardWrapper)
@@ -148,7 +139,7 @@ catch (const utils::BoolWithDescription & res)
     emit this->errorOccured(std::move(res.description()));
 }
 
-inline void DatabaseWorker::onEditItem(RegCardEditReq editReq)
+void DatabaseWorker::onEditItem(RegCardEditReq editReq)
 try
 {
     emit this->progressStarted(2);
@@ -189,7 +180,7 @@ catch (const utils::BoolWithDescription & res)
     emit this->errorOccured(std::move(res.description()));
 }
 
-inline void DatabaseWorker::onDeleteItem(RegCardDeleteReq deleteReq)
+void DatabaseWorker::onDeleteItem(RegCardDeleteReq deleteReq)
 {
     emit this->progressStarted(1);
     auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
@@ -211,34 +202,96 @@ inline void DatabaseWorker::onDeleteItem(RegCardDeleteReq deleteReq)
     onViewContentReq<RepairView>();
 }
 
-template<class T>
-void DatabaseWorker::onRegCardUpdated(const T & regCard)
+void DatabaseWorker::onBackupRequested(QString path)
 {
-    // redraw only the modified table and its parent tables
-    if constexpr (std::is_same_v<T, VehicleBrand>)
+    emit this->progressStarted(2);
+    auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
+
+    if (!QFileInfo::exists(Base::m_path))
     {
-        onViewContentReq<VehicleView>();
-        onViewContentReq<RepairView>();
-        onViewContentReq<VehicleBrand>(regCard.id);
+        emit this->errorOccured(QString("Source file not exist ") + Base::m_path);
+        return;
     }
-    else if constexpr (std::is_same_v<T, OwnerRegCard>)
+
+    if (QDir dir = QFileInfo(path).absoluteDir(); !dir.exists() && !dir.mkpath("."))
     {
-        onViewContentReq<OwnerView>(regCard.id);
-        onViewContentReq<VehicleView>();
-        onViewContentReq<RepairView>();
+        emit this->errorOccured(QString("Can not create directory ") + dir.absolutePath());
+        return;
     }
-    else if constexpr (std::is_same_v<T, VehicleRegCard>)
+
+    emit this->progressValueChanged(1);
+
+    if (QFile::exists(path) && !QFile::remove(path))
     {
-        onViewContentReq<OwnerView>();
-        onViewContentReq<VehicleView>(regCard.id);
-        onViewContentReq<RepairView>();
+        emit this->errorOccured(QString("Can not clear destination file ") + path);
+        return;
     }
-    else if constexpr (std::is_same_v<T, RepairRegCard>)
+
     {
-        onViewContentReq<OwnerView>();
-        onViewContentReq<VehicleView>();
-        onViewContentReq<RepairView>(regCard.id);
+        QSqlQuery query(Base::m_db);
+        query.exec("PRAGMA wal_checkpoint(TRUNCATE);");
+        Base::close();
     }
+
+    if (!QFile::copy(Base::m_path, path))
+    {
+        emit this->errorOccured("Error occured during creation database backup");
+    }
+
+    Base::m_db.open();
+}
+
+void DatabaseWorker::onRestoreRequested(QString path)
+{
+    {
+        emit this->progressStarted(2);
+        auto scopeGuard = qScopeGuard([this]{ emit this->progressFinished(); });
+
+        if (!QFileInfo::exists(path))
+        {
+            emit this->errorOccured(QString("Source file not exist ") + path);
+            return;
+        }
+
+        Base::m_db.close();
+        QFile::remove(Base::m_path + "-wal");
+        QFile::remove(Base::m_path + "-shm");
+        QFile::remove(Base::m_path);
+
+        emit this->progressValueChanged(1);
+        if (!QFile::copy(path, Base::m_path))
+        {
+            emit this->errorOccured("Error occured during creation database backup");
+
+            return;
+        }
+
+        Base::m_db.open();
+    }
+
+    onStart();
+}
+
+void DatabaseWorker::onInfoRequested()
+{
+    DatabaseInfo info;
+    auto dbFileInfo = QFileInfo(Base::m_path);
+    info.path = dbFileInfo.canonicalFilePath();
+    info.size = dbFileInfo.size();
+
+    info.userVer = Base::m_currentVersion;
+    info.cacheSize = Base::m_cacheSize;
+    info.journalMode = Base::m_journalMode;
+
+    QSqlQuery query(Base::m_db);
+    query.setForwardOnly(true);
+    query.exec("SELECT sqlite_version();");
+    while (query.next())
+    {
+        info.driverVer = query.value(0).toString();
+    }
+
+    emit infoReady(std::move(info));
 }
 
 }

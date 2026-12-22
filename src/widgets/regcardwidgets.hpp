@@ -337,7 +337,7 @@ private:
 
     void onAddClicked()
     {
-        QString filePath = QFileDialog::getOpenFileName(this, qApp->translate("RegCardWidgetBase", "Open"), QDir::homePath(), qApp->translate("RegCardWidgetBase", "All Files (*)"));
+        auto filePath = QFileDialog::getOpenFileName(this, qApp->translate("RegCardWidgetBase", "Open"), QDir::homePath(), qApp->translate("RegCardWidgetBase", "All Files (*)"));
         if (filePath.isEmpty()) return;
 
         if (QFile file(filePath); file.open(QIODevice::ReadOnly))

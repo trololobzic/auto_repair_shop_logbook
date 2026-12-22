@@ -196,10 +196,10 @@ void ReadOnlyTableWidget::setDecorator(DecoratorType type)
             m_borderOverlay->setBorderColor(Qt::transparent);
             break;
         case DecoratorType::not_found:
-            m_borderOverlay->setBorderColor(QColor(0xff0000));
+            m_borderOverlay->setBorderColor(QColor("#ff0000"));
             break;
         case DecoratorType::filtered:
-            m_borderOverlay->setBorderColor(QColor(0xffff00));
+            m_borderOverlay->setBorderColor(QColor("#ffff00"));
             break;
 
         default:
