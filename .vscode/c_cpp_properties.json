@@ -1,0 +1,25 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "/opt/Qt5.12.12/5.12.12/gcc_64/include",
+                "/opt/Qt5.12.12/5.12.12/gcc_64/include/QtCore",
+                "/opt/Qt5.12.12/5.12.12/gcc_64/include/QtGui",
+                "/opt/Qt5.12.12/5.12.12/gcc_64/include/QtWidgets",
+                "/opt/Qt5.12.12/5.12.12/gcc_64/include/QtSql"
+            ],
+            "defines": [
+                "QT_CORE_LIB",
+                "QT_GUI_LIB",
+                "QT_WIDGETS_LIB"
+            ],
+            "compilerPath": "/usr/bin/g++-12",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-gcc-x64"
+        }
+    ],
+    "version": 4
+}
