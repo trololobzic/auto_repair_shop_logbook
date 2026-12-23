@@ -136,7 +136,7 @@ try
 }
 catch (const utils::BoolWithDescription & res)
 {
-    emit this->errorOccured(std::move(res.description()));
+    emit this->errorOccured(res.description());
 }
 
 void DatabaseWorker::onEditItem(RegCardEditReq editReq)
@@ -177,7 +177,7 @@ try
 }
 catch (const utils::BoolWithDescription & res)
 {
-    emit this->errorOccured(std::move(res.description()));
+    emit this->errorOccured(res.description());
 }
 
 void DatabaseWorker::onDeleteItem(RegCardDeleteReq deleteReq)

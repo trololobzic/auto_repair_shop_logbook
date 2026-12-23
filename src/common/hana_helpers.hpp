@@ -95,13 +95,17 @@ inline bool compareExceptId(const T & lhs, const T & rhs)
 template<typename T>
 inline bool compare(const T & lhs, const T & rhs)
 {
-    bool result = true;
-    auto accessors = boost::hana::accessors<T>();
-    boost::hana::for_each(accessors, [&](auto accessor){
-        auto getField = boost::hana::second(accessor);
-        result = result && (getField(lhs) == getField(rhs));
+    // bool result = true;
+    // auto accessors = boost::hana::accessors<T>();
+    // boost::hana::for_each(accessors, [&](auto accessor){
+    //     auto getField = boost::hana::second(accessor);
+    //     result = result && (getField(lhs) == getField(rhs));
+    // });
+    // return result;
+
+    return boost::hana::unpack(boost::hana::accessors<T>(), [&](auto... accessor) {
+        return ((boost::hana::second(accessor)(lhs) == boost::hana::second(accessor)(rhs)) && ...);
     });
-    return result;
 }
 
 }

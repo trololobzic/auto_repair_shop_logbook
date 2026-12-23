@@ -59,7 +59,8 @@ struct AttachmentItemBase
 
     friend bool operator==(const AttachmentItemBase & lhs, const AttachmentItemBase & rhs)
     {
-        return boost::hana::members(lhs) == boost::hana::members(rhs);
+        // Avoid `boost::hana::members(lhs) == boost::hana::members(rhs)`: triggers MSVC C2446 in hana::eval_if for runtime-bool tuple elements
+        return utils::compare(lhs, rhs);
     }
 
     friend bool operator!=(const AttachmentItemBase & lhs, const AttachmentItemBase & rhs)
@@ -379,6 +380,11 @@ public:
         (bool,         userType)
     );
 
+    VehicleBrand() :
+        id(0),
+        userType(false)
+    {}
+
     static auto table()
     {
         return TablesBase::Tables::VehiclesBrands;
@@ -442,7 +448,8 @@ public:
 
     friend bool operator==(const VehicleBrand & lhs, const VehicleBrand & rhs)
     {
-        return boost::hana::members(lhs) == boost::hana::members(rhs);
+        // Avoid `boost::hana::members(lhs) == boost::hana::members(rhs)`: triggers MSVC C2446 in hana::eval_if for runtime-bool tuple elements
+        return utils::compare(lhs, rhs);
     }
 
     friend bool operator!=(const VehicleBrand & lhs, const VehicleBrand & rhs)

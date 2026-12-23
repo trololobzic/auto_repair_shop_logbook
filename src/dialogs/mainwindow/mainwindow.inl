@@ -350,7 +350,7 @@ template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::openFilterDialog()
 {
     QString filterString;
-    Id serviceId;
+    Id serviceId{};
 
     if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
     {

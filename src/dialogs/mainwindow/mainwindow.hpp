@@ -10,7 +10,6 @@
 #include <array>
 #include <unordered_map>
 #include <functional>
-#include <boost/scope_exit.hpp>
 
 #include "common/qt_helpers.hpp"
 #include "widgets/progress_bar.hpp"
