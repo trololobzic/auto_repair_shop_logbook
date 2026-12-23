@@ -50,15 +50,11 @@ constexpr const char * getStructFieldName()
 template <typename Struct, typename StringC>
 constexpr auto ensureFieldName(StringC searchName)
 {
-
     constexpr auto memberNames = boost::hana::transform(boost::hana::accessors<Struct>(),
-        [](auto pair) { return boost::hana::first(pair); }
+        [](auto pair){ return boost::hana::first(pair); }
     );
 
-    static_assert(boost::hana::contains(memberNames, searchName), "Field does not exist in the struct!");
-
-    //TODO: possible use next string instead of prev
-    //static_assert(boost::hana::value(boost::hana::contains(member_names, StringC{})), "Field does not exist in the struct!");
+    static_assert(boost::hana::contains(memberNames, std::decay_t<StringC>{}), "Field does not exist in the struct!");
 
     return std::string_view{boost::hana::to<const char*>(searchName)};
 }
