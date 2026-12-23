@@ -174,7 +174,7 @@ inline auto ReadOnlyTableWidget::getColValuesInRow(int row, T... cols)
 {
     QStringList texts;
     auto appendText = [this, row, &texts](auto col){
-        if (auto * item = this->item(row, col); item)
+        if (auto * item = this->item(row, static_cast<int>(col)); item)
         {
             texts.append(item->text());
         }

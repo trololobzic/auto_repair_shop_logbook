@@ -121,6 +121,7 @@ target_include_directories(arsl PRIVATE
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
 if (MSVC)
+    target_compile_options(arsl PRIVATE /FI"${CMAKE_CURRENT_SOURCE_DIR}/src/common/qt5_msvc_fix.hpp")
     target_compile_options(arsl PRIVATE /W4)
 else()
     target_compile_options(arsl PRIVATE -Wall -Wextra -Wpedantic)

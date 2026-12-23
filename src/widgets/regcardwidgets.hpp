@@ -162,9 +162,9 @@ public:
         auto choice = 0;
         if (value.canConvert<ChoiceItem>())
         {
-            const auto & data = *reinterpret_cast<const ChoiceItem*>(value.constData());
-            choice = data.choice;
-            std::for_each(data.variants.cbegin(), data.variants.cend(),
+            const auto & choiceData = *reinterpret_cast<const ChoiceItem*>(value.constData());
+            choice = choiceData.choice;
+            std::for_each(choiceData.variants.cbegin(), choiceData.variants.cend(),
                 [this](const auto & pair){ this->m_comboBox->addItem(pair.second, QVariant::fromValue(pair.first)); });
         }
         else

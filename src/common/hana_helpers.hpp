@@ -60,12 +60,12 @@ constexpr auto ensureFieldName(StringC searchName)
 }
 
 template<typename Struct, typename StringC>
-constexpr auto getFieldIdx(StringC fieldName)
+constexpr auto getFieldIdx(StringC)
 {
     constexpr auto memberNames = boost::hana::transform(boost::hana::accessors<Struct>(),
-        [](auto pair) { return boost::hana::first(pair); }
+        [](auto pair){ return boost::hana::first(pair); }
     );
-    const auto idx = boost::hana::index_if(memberNames, boost::hana::equal.to(fieldName));
+    const auto idx = boost::hana::index_if(memberNames, boost::hana::equal.to(StringC{}));
     static_assert(boost::hana::is_just(idx), "Field not found in the structure!");
     return idx.value();
 }
