@@ -4,9 +4,13 @@
 #include <QtGlobal>
 #include <QPair>
 #include <QtSql/QtSql>
+
 #include <variant>
 #include <memory>
+#include <array>
+
 #include <boost/hana.hpp>
+
 #include "common/hana_helpers.hpp"
 #include "common/utils.hpp"
 
