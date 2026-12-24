@@ -61,7 +61,7 @@ QStringList toQStringList(TStrings && strings)
 
 inline QString toQString(std::string_view view)
 {
-    return QString::fromUtf8(view.data(), view.size());
+    return QString::fromUtf8(view.data(), static_cast<int>(view.size()));
 }
 
 constexpr bool startsWith(std::string_view sv, std::string_view prefix) noexcept

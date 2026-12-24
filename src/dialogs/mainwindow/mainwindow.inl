@@ -350,7 +350,7 @@ template<class TConfig, class TProperties>
 inline void MainWindow<TConfig, TProperties>::openFilterDialog()
 {
     QString filterString;
-    Id serviceId;
+    Id serviceId{};
 
     if (m_ui->tabWidget->currentWidget() == m_ui->tabOwners)
     {
@@ -522,11 +522,11 @@ inline void MainWindow<TConfig, TProperties>::switchLanguage(Language::Languages
 }
 
 template<class TConfig, class TProperties>
-template <typename CurrentView, typename TargetView, typename StringC>
-inline void MainWindow<TConfig, TProperties>::tryNavigateTo(StringC fieldName, QWidget * targetTab)
+template <typename CurrentView, typename TargetView, typename TFieldStr>
+inline void MainWindow<TConfig, TProperties>::tryNavigateTo(TFieldStr, QWidget * targetTab)
 {
     auto * currentView = getTablePtr<CurrentView>();
-    constexpr auto col = utils::getFieldIdx<CurrentView>(fieldName);
+    constexpr auto col = utils::getFieldIdx<CurrentView>(TFieldStr{});
 
     if (auto * itemPtr = currentView->item(currentView->currentRow(), col); itemPtr)
     {

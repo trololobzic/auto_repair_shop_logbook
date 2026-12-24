@@ -58,7 +58,7 @@ public:
 
 public slots:
     void search(const QString & str, bool forward);
-    void setFilter(Id id, size_t serviceCol);
+    void setFilter(Id id, Size serviceCol);
     void removeFilter();
     void flash();
 
@@ -89,7 +89,7 @@ private:
     {
         bool is_filtered{};
         Id foreighnId{};
-        int serviceCol{};
+        Size serviceCol{};
     }
     _m_filter;
 
@@ -101,7 +101,7 @@ template<typename TStrings>
 inline ReadOnlyTableWidget::ReadOnlyTableWidget(const TStrings & columns, QWidget * parent) :
     Base(parent)
 {
-    Base::setColumnCount(columns.size());
+    Base::setColumnCount(static_cast<int>(columns.size()));
     Base::setShowGrid(true);
     Base::setSelectionMode(QAbstractItemView::SingleSelection);
     Base::setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -174,7 +174,7 @@ inline auto ReadOnlyTableWidget::getColValuesInRow(int row, T... cols)
 {
     QStringList texts;
     auto appendText = [this, row, &texts](auto col){
-        if (auto * item = this->item(row, col); item)
+        if (auto * item = this->item(row, static_cast<int>(col)); item)
         {
             texts.append(item->text());
         }

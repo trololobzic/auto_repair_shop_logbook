@@ -121,7 +121,7 @@ void ReadOnlyTableWidget::search(const QString & str, bool forward)
     return;
 }
 
-void ReadOnlyTableWidget::setFilter(Id id, size_t serviceCol)
+void ReadOnlyTableWidget::setFilter(Id id, Size serviceCol)
 {
     _m_filter.is_filtered = true;
     _m_filter.foreighnId = id;

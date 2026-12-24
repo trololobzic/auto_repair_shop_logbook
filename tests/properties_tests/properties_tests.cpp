@@ -140,12 +140,18 @@ private slots:
 
     void multipleValuesConfigTestCase()
     {
-        QTemporaryFile tmp;
-        QVERIFY2(tmp.open(), "Can not create temporary file");
+        QString fileName;
 
-        const auto sectionName = QUuid::createUuid().toString();
         {
-            arsl::tests::TestConfig testConfigWriter(tmp.fileName(), sectionName);
+            QTemporaryFile tmp;
+            QVERIFY2(tmp.open(), "Can not create temporary file");
+            fileName = tmp.fileName();
+            tmp.close();
+        }
+
+        const auto sectionName = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        {
+            arsl::tests::TestConfig testConfigWriter(fileName, sectionName);
 
             testConfigWriter.int1Value = 999;
             testConfigWriter.int2Value = 10000;
@@ -162,7 +168,13 @@ private slots:
         }
 
         {
-            arsl::tests::TestConfig testConfigReaded(tmp.fileName(), sectionName);
+            QFile f(fileName);
+            f.open(QIODevice::ReadOnly);
+            qDebug() << "INI CONTENT:\n" << f.readAll();
+        }
+
+        {
+            arsl::tests::TestConfig testConfigReaded(fileName, sectionName);
             testConfigReaded.load();
 
             QCOMPARE(testConfigReaded.int1Value, 999);

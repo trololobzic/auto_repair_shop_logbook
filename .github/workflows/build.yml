@@ -25,7 +25,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -37,6 +37,18 @@ jobs:
           build-essential cmake ninja-build libboost-all-dev \
           qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools \
           qttools5-dev qttools5-dev-tools libqt5sql5-sqlite
+
+    - name: Set vcpkg path
+      if: matrix.os == 'windows-latest'
+      shell: pwsh
+      run: echo "VCPKG_DIR=$env:VCPKG_INSTALLATION_ROOT" >> $env:GITHUB_ENV
+
+    - name: Cache vcpkg (Windows)
+      if: matrix.os == 'windows-latest'
+      uses: actions/cache@v6
+      with:
+        path: ${{ env.VCPKG_DIR }}/installed
+        key: ${{ runner.os }}-vcpkg-${{ matrix.triplet }}-boost
 
     - name: Install Boost (Windows)
       if: matrix.os == 'windows-latest'
@@ -51,12 +63,14 @@ jobs:
         host: 'windows'
         target: 'desktop'
         arch: 'win64_msvc2019_64'
+        cache: true
 
     - name: Configure CMake
       shell: bash
       run: |
         if [ "${{ matrix.os }}" = "windows-latest" ]; then
-          cmake -B build -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          cmake -B build \
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
         else
           cmake -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} \
@@ -70,7 +84,8 @@ jobs:
       working-directory: build
       env:
         QT_QPA_PLATFORM: ${{ matrix.os == 'ubuntu-24.04' && 'offscreen' || '' }}
-      run: ctest -C ${{ env.BUILD_TYPE }} --output-on-failure
+        QT_ASSUME_STDERR_HAS_CONSOLE: 1
+      run: ctest -C ${{ env.BUILD_TYPE }} --output-on-failure --verbose
 
     - name: Prepare Windows Deployment
       if: matrix.os == 'windows-latest'
@@ -82,14 +97,14 @@ jobs:
 
     - name: Upload Windows Artifact
       if: matrix.os == 'windows-latest'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: arsl_win_x64
         path: dist/
 
     - name: Upload Linux Artifact
       if: matrix.os == 'ubuntu-24.04'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: arsl_linux_x64
         path: build/arsl

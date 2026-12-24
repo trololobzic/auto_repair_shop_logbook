@@ -59,11 +59,11 @@ public:
         auto messageBox = QMessageBox(QMessageBox::Icon::Question, title, text, currAnswerOptions, parent);
         messageBox.setDefaultButton(getFirstOption(AnswerOption...));
 
-        for(const auto & [button, text] : buttonsTextMap)
+        for(const auto & [button, label] : buttonsTextMap)
         {
             if (currAnswerOptions & button)
             {
-                const auto translatedButtonText = qApp->translate("arsl::Modals", text);
+                const auto translatedButtonText = qApp->translate("arsl::Modals", label);
                 messageBox.setButtonText(button, translatedButtonText);
             }
         }

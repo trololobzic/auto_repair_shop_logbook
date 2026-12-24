@@ -73,7 +73,7 @@ set(PROJECT_SOURCES
 )
 set(PROJECT_SOURCES ${PROJECT_SOURCES} ${QRC_FILES} #[[${TS_FILES}]])
 
-set(LIBRARIES Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Sql)
+set(LIBRARIES Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Sql Boost::headers)
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(arsl MANUAL_FINALIZATION ${PROJECT_SOURCES})
@@ -121,6 +121,7 @@ target_include_directories(arsl PRIVATE
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
 if (MSVC)
+    target_compile_options(arsl PRIVATE /FI"${CMAKE_CURRENT_SOURCE_DIR}/src/common/qt5_msvc_fix.hpp")
     target_compile_options(arsl PRIVATE /W4)
 else()
     target_compile_options(arsl PRIVATE -Wall -Wextra -Wpedantic)
