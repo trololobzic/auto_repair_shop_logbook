@@ -38,11 +38,16 @@ jobs:
           qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools \
           qttools5-dev qttools5-dev-tools libqt5sql5-sqlite
 
+    - name: Set vcpkg path
+      if: matrix.os == 'windows-latest'
+      shell: pwsh
+      run: echo "VCPKG_DIR=$env:VCPKG_INSTALLATION_ROOT" >> $env:GITHUB_ENV
+
     - name: Cache vcpkg (Windows)
       if: matrix.os == 'windows-latest'
       uses: actions/cache@v6
       with:
-        path: C:\vcpkg\installed
+        path: ${{ env.VCPKG_DIR }}/installed
         key: ${{ runner.os }}-vcpkg-${{ matrix.triplet }}-boost
 
     - name: Install Boost (Windows)
