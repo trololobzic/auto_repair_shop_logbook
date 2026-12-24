@@ -142,10 +142,12 @@ private slots:
     {
         QTemporaryFile tmp;
         QVERIFY2(tmp.open(), "Can not create temporary file");
+        const auto fileName = tmp.fileName();
+        tmp.close();
 
         const auto sectionName = QUuid::createUuid().toString();
         {
-            arsl::tests::TestConfig testConfigWriter(tmp.fileName(), sectionName);
+            arsl::tests::TestConfig testConfigWriter(fileName, sectionName);
 
             testConfigWriter.int1Value = 999;
             testConfigWriter.int2Value = 10000;
@@ -162,7 +164,7 @@ private slots:
         }
 
         {
-            arsl::tests::TestConfig testConfigReaded(tmp.fileName(), sectionName);
+            arsl::tests::TestConfig testConfigReaded(fileName, sectionName);
             testConfigReaded.load();
 
             QCOMPARE(testConfigReaded.int1Value, 999);
