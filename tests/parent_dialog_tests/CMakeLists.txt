@@ -6,4 +6,4 @@ include_directories(${TEST_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/src)
 set_target_properties(${TEST_NAME} PROPERTIES WIN32_EXECUTABLE OFF)
 
 
-add_test(NAME parent_dialog::once_inherited_dialog  COMMAND ${TEST_NAME} onceInheritedDialogTestCase -o -,txt)
+add_test(NAME parent_dialog::once_inherited_dialog  COMMAND ${TEST_NAME} onceInheritedDialogTestCase)

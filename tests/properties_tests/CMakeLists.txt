@@ -12,5 +12,5 @@ if (MSVC)
     target_compile_options(${TEST_NAME} PRIVATE /FI"${CMAKE_SOURCE_DIR}/src/common/qt5_msvc_fix.hpp")
 endif()
 
-add_test(NAME properties::once_value  COMMAND ${TEST_NAME} onceValueConfigTestCase -o -,txt)
-add_test(NAME properties::multiple_values  COMMAND ${TEST_NAME} multipleValuesConfigTestCase -o -,txt)
+add_test(NAME properties::once_value  COMMAND ${TEST_NAME} onceValueConfigTestCase)
+add_test(NAME properties::multiple_values  COMMAND ${TEST_NAME} multipleValuesConfigTestCase)

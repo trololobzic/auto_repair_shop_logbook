@@ -8,16 +8,16 @@ include_directories(${TEST_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/src)
 set_target_properties(${TEST_NAME} PROPERTIES WIN32_EXECUTABLE OFF)
 
 
-add_test(NAME utils::container_comparator_test_no_changes  COMMAND ${TEST_NAME} containerComparator_TestNoChanges -o -,txt)
-add_test(NAME utils::container_comparator_test_insert_only  COMMAND ${TEST_NAME} containerComparator_TestInsertOnly -o -,txt)
-add_test(NAME utils::container_comparator_test_update_only  COMMAND ${TEST_NAME} containerComparator_TestUpdateOnly -o -,txt)
-add_test(NAME utils::container_comparator_test_delete_only  COMMAND ${TEST_NAME} containerComparator_TestDeleteOnly -o -,txt)
-add_test(NAME utils::container_comparator_test_complex_scenario  COMMAND ${TEST_NAME} containerComparator_TestComplexScenario -o -,txt)
+add_test(NAME utils::container_comparator_test_no_changes  COMMAND ${TEST_NAME} containerComparator_TestNoChanges)
+add_test(NAME utils::container_comparator_test_insert_only  COMMAND ${TEST_NAME} containerComparator_TestInsertOnly)
+add_test(NAME utils::container_comparator_test_update_only  COMMAND ${TEST_NAME} containerComparator_TestUpdateOnly)
+add_test(NAME utils::container_comparator_test_delete_only  COMMAND ${TEST_NAME} containerComparator_TestDeleteOnly)
+add_test(NAME utils::container_comparator_test_complex_scenario  COMMAND ${TEST_NAME} containerComparator_TestComplexScenario)
 
-add_test(NAME utils::compare_except_id_test_equal  COMMAND ${TEST_NAME} compareExceptId_TestEqual -o -,txt)
-add_test(NAME utils::compare_except_id_test_no_equal  COMMAND ${TEST_NAME} compareExceptId_TestNoEqual -o -,txt)
+add_test(NAME utils::compare_except_id_test_equal  COMMAND ${TEST_NAME} compareExceptId_TestEqual)
+add_test(NAME utils::compare_except_id_test_no_equal  COMMAND ${TEST_NAME} compareExceptId_TestNoEqual)
 
-add_test(NAME utils::compare_test  COMMAND ${TEST_NAME} compare_Test -o -,txt)
+add_test(NAME utils::compare_test  COMMAND ${TEST_NAME} compare_Test)
 
 
 
