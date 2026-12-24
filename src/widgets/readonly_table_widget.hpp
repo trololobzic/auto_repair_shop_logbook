@@ -101,7 +101,7 @@ template<typename TStrings>
 inline ReadOnlyTableWidget::ReadOnlyTableWidget(const TStrings & columns, QWidget * parent) :
     Base(parent)
 {
-    Base::setColumnCount(columns.size());
+    Base::setColumnCount(static_cast<int>(columns.size()));
     Base::setShowGrid(true);
     Base::setSelectionMode(QAbstractItemView::SingleSelection);
     Base::setSelectionBehavior(QAbstractItemView::SelectRows);
