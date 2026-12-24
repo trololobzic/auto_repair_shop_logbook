@@ -58,7 +58,7 @@ public:
 
 public slots:
     void search(const QString & str, bool forward);
-    void setFilter(Id id, size_t serviceCol);
+    void setFilter(Id id, Size serviceCol);
     void removeFilter();
     void flash();
 
@@ -89,7 +89,7 @@ private:
     {
         bool is_filtered{};
         Id foreighnId{};
-        int serviceCol{};
+        Size serviceCol{};
     }
     _m_filter;
 

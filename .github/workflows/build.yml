@@ -38,6 +38,13 @@ jobs:
           qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools \
           qttools5-dev qttools5-dev-tools libqt5sql5-sqlite
 
+    - name: Cache vcpkg (Windows)
+      if: matrix.os == 'windows-latest'
+      uses: actions/cache@v6
+      with:
+        path: C:\vcpkg\installed
+        key: ${{ runner.os }}-vcpkg-${{ matrix.triplet }}-boost
+
     - name: Install Boost (Windows)
       if: matrix.os == 'windows-latest'
       run: |
@@ -51,6 +58,7 @@ jobs:
         host: 'windows'
         target: 'desktop'
         arch: 'win64_msvc2019_64'
+        cache: true
 
     - name: Configure CMake
       shell: bash

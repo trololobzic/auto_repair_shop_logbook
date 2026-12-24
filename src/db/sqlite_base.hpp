@@ -263,7 +263,7 @@ protected:
         QSqlQuery query(m_db);
         QStringList fieldList
         {
-            QString::fromUtf8(utils::ensureFieldName<T>(fields).data(), utils::ensureFieldName<T>(fields).size())...
+            QString::fromUtf8(utils::ensureFieldName<T>(fields).data(), static_cast<int>(utils::ensureFieldName<T>(fields).size()))...
         };
 
         const auto tableName = QVariant::fromValue(T::table()).toString();

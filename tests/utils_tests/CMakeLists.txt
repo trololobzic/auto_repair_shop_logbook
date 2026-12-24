@@ -1,7 +1,9 @@
 set(TEST_NAME "utils_tests")
 
+find_package(Boost COMPONENTS headers REQUIRED)
+
 add_executable(${TEST_NAME} utils_tests.cpp)
-target_link_libraries(${TEST_NAME} Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Test)
+target_link_libraries(${TEST_NAME} Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Test Boost::headers)
 include_directories(${TEST_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
 
