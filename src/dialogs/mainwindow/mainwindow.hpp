@@ -72,8 +72,8 @@ private:
 
     void onSearchReq(const QString & str, bool forward) override;
 
-    template <typename CurrentView, typename TargetView, typename StringC>
-    void tryNavigateTo(StringC fieldName, QWidget * targetTab);
+    template <typename CurrentView, typename TargetView, typename TFieldStr>
+    void tryNavigateTo(TFieldStr fieldName, QWidget * targetTab);
 
 private:
     SearchDialog<TConfig, TProperties> * m_searchDialog = nullptr;

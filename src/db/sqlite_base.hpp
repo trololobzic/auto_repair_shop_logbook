@@ -257,8 +257,8 @@ protected:
         return true;
     }
 
-    template<typename T, typename... StringC>
-    utils::BoolWithDescription createIndex(const QString & indexName, StringC... fields)
+    template<typename T, typename... TFieldNameStr>
+    utils::BoolWithDescription createIndex(const QString & indexName, TFieldNameStr... fields)
     {
         QSqlQuery query(m_db);
         QStringList fieldList

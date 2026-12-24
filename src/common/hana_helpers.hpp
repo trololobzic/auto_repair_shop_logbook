@@ -8,19 +8,19 @@ namespace arsl::utils
  * \brief This helper function is needed to determine the number of fields of a structure
  *        due to the inability to use `boost::hana::size` in C++17 in compiletime.
  */
-template<typename T>
+template<typename TStruct>
 constexpr auto getStructFiledsCount()
 {
     auto count = 0u;
-    boost::hana::for_each(boost::hana::accessors<T>(), [&](auto){ count++; });
+    boost::hana::for_each(boost::hana::accessors<TStruct>(), [&](auto){ count++; });
     return count;
 }
 
-template<typename T, auto index>
+template<typename TStruct, auto index>
 constexpr const char * getStructFieldName()
 {
-    static_assert(index < getStructFiledsCount<T>());
-    auto fieldName = boost::hana::first(boost::hana::at_c<index>(boost::hana::accessors<T>()));
+    static_assert(index < getStructFiledsCount<TStruct>());
+    auto fieldName = boost::hana::first(boost::hana::at_c<index>(boost::hana::accessors<TStruct>()));
     return boost::hana::to<const char *>(fieldName);
 }
 
@@ -31,8 +31,8 @@ constexpr const char * getStructFieldName()
  * specified Hana struct. If the field does not exist, a compilation error is triggered.
  * It is useful for safely extracting field names as strings (e.g., for SQL queries or JSON).
  *
- * \tparam Struct The type of the structure defined via BOOST_HANA_DEFINE_STRUCT.
- * \tparam StringC The type of the compile-time string (boost::hana::string).
+ * \tparam TStruct The type of the structure defined via BOOST_HANA_DEFINE_STRUCT.
+ * \tparam TFieldNameStr The type of the compile-time string (boost::hana::string).
  * \param search_name The field name wrapped in the BOOST_HANA_STRING("...") macro.
  * \return A std::string_view object containing boost::hana::string object containing the validated field name.
  *
@@ -47,25 +47,26 @@ constexpr const char * getStructFieldName()
  * // auto wrong = utils::ensureFieldName<AttachmentItemBase>(BOOST_HANA_STRING("fk_Id_typo"));
  * \endcode
  */
-template <typename Struct, typename StringC>
-constexpr auto ensureFieldName(StringC searchName)
+template <typename TStruct, typename TFieldNameStr>
+constexpr auto ensureFieldName(TFieldNameStr)
 {
-    constexpr auto memberNames = boost::hana::transform(boost::hana::accessors<Struct>(),
+    constexpr auto memberNames = boost::hana::transform(boost::hana::accessors<TStruct>(),
         [](auto pair){ return boost::hana::first(pair); }
     );
 
-    static_assert(boost::hana::contains(memberNames, std::decay_t<StringC>{}), "Field does not exist in the struct!");
+    static_assert(boost::hana::contains(memberNames, std::decay_t<TFieldNameStr>{}), "Field does not exist in the struct!");
 
+    constexpr auto searchName = TFieldNameStr{};
     return std::string_view{boost::hana::to<const char*>(searchName)};
 }
 
-template<typename Struct, typename StringC>
-constexpr auto getFieldIdx(StringC)
+template<typename TStruct, typename TFieldNameStr>
+constexpr auto getFieldIdx(TFieldNameStr)
 {
-    constexpr auto memberNames = boost::hana::transform(boost::hana::accessors<Struct>(),
+    constexpr auto memberNames = boost::hana::transform(boost::hana::accessors<TStruct>(),
         [](auto pair){ return boost::hana::first(pair); }
     );
-    const auto idx = boost::hana::index_if(memberNames, boost::hana::equal.to(StringC{}));
+    const auto idx = boost::hana::index_if(memberNames, boost::hana::equal.to(TFieldNameStr{}));
     static_assert(boost::hana::is_just(idx), "Field not found in the structure!");
     return idx.value();
 }
