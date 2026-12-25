@@ -207,9 +207,14 @@ public:
             return;
         }
 
+        const auto langCode = langToString(lang);
+
+        //need to auto choice resources with different languages by alias
+        QLocale::setDefault(QLocale(langCode));
+
         qApp->removeTranslator(uiTranslator);
         uiTranslator->load(nullptr, QString());
-        if (uiTranslator->load(":/lang/arsl_" + langToString(lang)))
+        if (uiTranslator->load(":/lang/arsl_" + langCode))
         {
             qApp->installTranslator(uiTranslator);
         }
@@ -217,7 +222,7 @@ public:
         qApp->removeTranslator(appTranslator);
         appTranslator->load(nullptr, QString());
 
-        if (appTranslator->load("qt_" + langToString(lang), QLibraryInfo::location(QLibraryInfo::TranslationsPath)))
+        if (appTranslator->load("qt_" + langCode, QLibraryInfo::location(QLibraryInfo::TranslationsPath)))
         {
             qApp->installTranslator(appTranslator);
         }

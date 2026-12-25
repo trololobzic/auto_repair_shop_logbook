@@ -19,7 +19,7 @@ find_package(Boost COMPONENTS headers filesystem REQUIRED)
 message(STATUS "Qt version " ${QT_VERSION})
 message(STATUS "Boost version " ${Boost_VERSION})
 
-set(QRC_FILES src/lang.qrc src/icons.qrc src/images.qrc)
+set(QRC_FILES src/lang.qrc src/icons.qrc src/images.qrc src/html.qrc)
 set(TS_FILES  lang/arsl_ru.ts)
 
 set(PROJECT_SOURCES
@@ -48,6 +48,9 @@ set(PROJECT_SOURCES
     src/dialogs/db_info/dbinfodialog.hpp
     src/dialogs/db_info/dbinfodialog.cpp
     src/dialogs/db_info/dbinfodialog.ui
+
+    src/dialogs/release_notes/release_notes.hpp
+    src/dialogs/release_notes/release_notes.cpp
 
     src/widgets/progress_bar.hpp
     src/widgets/regcardwidgets.hpp

@@ -382,6 +382,7 @@
     <property name="title">
      <string>Help</string>
     </property>
+    <addaction name="actionReleaseNotes"/>
     <addaction name="actionAbout"/>
    </widget>
    <addaction name="menu_db"/>
@@ -441,6 +442,11 @@
   <action name="actionDbRestore">
    <property name="text">
     <string>Restore</string>
+   </property>
+  </action>
+  <action name="actionReleaseNotes">
+   <property name="text">
+    <string>Release notes</string>
    </property>
   </action>
  </widget>

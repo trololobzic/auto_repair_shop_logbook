@@ -1,6 +1,7 @@
 #include <QFileDialog>
 #include <QDateTime>
 
+#include "release_notes/release_notes.hpp"
 #include "base.hpp"
 
 namespace arsl
@@ -147,35 +148,28 @@ void MainWindowBase::on_actionDarkTheme_triggered(bool)
     setDarkColorTheme();
 }
 
+void MainWindowBase::on_actionReleaseNotes_triggered()
+{
+    QFile file(":/release_notes/release_notes.html");
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        QString content = QString::fromUtf8(file.readAll());
+
+        ReleaseNotesDialog dialog(content, this);
+        dialog.exec();
+        file.close();
+    }
+}
+
 void MainWindowBase::on_actionAbout_triggered()
 {
-    const auto aboutText = tr(R"(<h2>Auto repair shop logbook</h2>
-<p>The application is designed to automate auto repair shop workflows:</p>
-<ul>
-  <li>Quick search and management of the <b>client</b> database</li>
-  <li>Tracking of <b>vehicles</b> (ownership history, VIN, mileage)</li>
-  <li>Control of <b>repairs</b> and job stages</li>
-</ul>
-<hr>
-<p>This software is an Open Source project
-distributed under the terms of the permissive <b>MIT License</b>.</p>
-<table border='0' cellpadding='4'>
-<tr><td><b>Repository:</b></td><td><a href='https://github.com/trololobzic/auto_repair_shop_logbook'>https://github.com/...</a></td></tr>
-<tr><td><b>Feedback:</b></td><td><a href='https://github.com/trololobzic/auto_repair_shop_logbook/issues/new'>report a bug / suggest an idea</a></td></tr>
-</table>
-<hr>
-<p>Credits and Third-Party Components:
-<ul>
-  <li>Developed using the <b>Qt 5</b> framework (<a href='https://doc.qt.io/archives/qt-5.15/lgpl.html'>GNU LGPL v3 license</a>)</li>
-  <li>Utilizes <b>Boost C++ Libraries</b> (<a href='https://www.boost.org/LICENSE_1_0.txt'>Boost Software License v1.0</a>)</li>
-  <li>Powered by the <b>SQLite</b> database engine (<a href='https://www.sqlite.org/copyright.html'>Public Domain</a>)</li>
-  <li>Graphical icons provided by <a href='https://flaticon.com'>Flaticon</a></li></p>
-</ul>
-<hr>
-<p align='right'><small>© 2026 | Trololobzic | Nizhny Novgorod, Russia</small></p>)");
-
-    QMessageBox::about(this, tr("About"), aboutText);
-    return;
+    QFile file(":/about/about.html");
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        QString content = QString::fromUtf8(file.readAll());
+        QMessageBox::about(this, tr("About"), content);
+        file.close();
+    }
 }
 
 void MainWindowBase::updateButtonsState()

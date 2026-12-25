@@ -1,0 +1,17 @@
+<RCC>
+    <qresource prefix="/release_notes">
+        <file alias="release_notes.html">../html/release_notes_en.html</file>
+    </qresource>
+
+    <qresource prefix="/release_notes" lang="ru">
+        <file alias="release_notes.html">../html/release_notes_ru.html</file>
+    </qresource>
+
+    <qresource prefix="/about">
+        <file alias="about.html">../html/about_en.html</file>
+    </qresource>
+
+    <qresource prefix="/about" lang="ru">
+        <file alias="about.html">../html/about_ru.html</file>
+    </qresource>
+</RCC>
