@@ -49,7 +49,7 @@ if(QT_VERSION_MAJOR EQUAL 6)
 endif()
 
 if (MSVC)
-    target_compile_options(db_updater_1_2 PRIVATE /FI"${CMAKE_CURRENT_SOURCE_DIR}../../src/common/qt5_msvc_fix.hpp")
+    target_compile_options(db_updater_1_2 PRIVATE /FI"${CMAKE_CURRENT_SOURCE_DIR}/../../src/common/qt5_msvc_fix.hpp")
     target_compile_options(db_updater_1_2 PRIVATE /W4)
 else()
     target_compile_options(db_updater_1_2 PRIVATE -Wall -Wextra -Wpedantic)
