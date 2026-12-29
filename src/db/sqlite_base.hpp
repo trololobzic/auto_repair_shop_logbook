@@ -22,14 +22,13 @@ protected:
     const static inline QString m_journalMode = "WAL";
 
     QSqlDatabase m_db;
-    QSqlQuery m_query = QSqlQuery(m_db);
     QString m_path;
 
 public:
-    SqliteBase(const QString & path) :
+    SqliteBase(const QString & path, const QString & connectionName = "arsl_connection") :
         m_path(path)
     {
-        m_db = QSqlDatabase::addDatabase("QSQLITE", "arsl_connection");
+        m_db = QSqlDatabase::addDatabase("QSQLITE", connectionName);
     }
 
     virtual ~SqliteBase()
@@ -37,7 +36,7 @@ public:
         close();
     }
 
-    void close()
+    virtual void close()
     {
         if (m_db.isOpen())
         {
@@ -49,19 +48,25 @@ public:
         }
     }
 
-    template<typename TSetTotalSteps, typename TNextStep>
-    utils::BoolWithDescription init(TSetTotalSteps setTotalSteps, TNextStep nextStep)
+    virtual utils::BoolWithDescription open()
     {
         this->close();
         m_db.setDatabaseName(m_path);
-
-        auto step = 0;
-        setTotalSteps(15);
-
         if (!m_db.open())
         {
             return {false, m_db.lastError().text()};
         }
+
+        return true;
+    }
+
+    template<typename TSetTotalSteps, typename TNextStep>
+    utils::BoolWithDescription init(TSetTotalSteps setTotalSteps, TNextStep nextStep, bool forceFillBrands = true)
+    {
+        auto step = 0;
+        setTotalSteps(15);
+
+        this->open();
 
         nextStep(++step);
         if (auto res = checkDbVersion(); !res)
@@ -122,7 +127,7 @@ public:
         nextStep(++step);
         auto vehicleTypesCount = 0;
         getRowsCount<VehicleBrand>(vehicleTypesCount);
-        if (!vehicleTypesCount)
+        if (forceFillBrands && !vehicleTypesCount)
         {
             if (auto res = fillVehiclesTypes(); !res)
             {
@@ -171,7 +176,42 @@ public:
         return true;
     }
 
-protected:
+    inline utils::BoolWithDescription checkDbVersion(quint32 expectedVersion = m_currentVersion)
+    {
+        QSqlQuery query(m_db);
+        quint32 version{};
+
+        {
+            QFile dbFile(m_path);
+            if (!dbFile.exists() || !dbFile.size())
+            {
+                //if database file is not exists or empty, it will be create automatically later
+                return utils::BoolWithDescription(true);
+            }
+        }
+
+        if (!query.exec("PRAGMA user_version;"))
+        {
+            return utils::BoolWithDescription(false, query.lastError().text());
+        }
+
+        if (query.first())
+        {
+            version = query.value(query.record().indexOf("user_version")).toUInt();
+        }
+
+        if (version < expectedVersion)
+        {
+            return utils::BoolWithDescription(false, tr("Database version is less then expected. Please, update your database"));
+        }
+
+        if (version > expectedVersion)
+        {
+            return utils::BoolWithDescription(false, tr("Database version is greater then expected. Please, update your application"));
+        }
+
+        return utils::BoolWithDescription(true);
+    }
 
     utils::BoolWithDescription execCustomQuery(const QString & customQuery)
     {
@@ -355,6 +395,61 @@ protected:
         }
 
         row.id = query.lastInsertId().toULongLong();
+
+        return true;
+    }
+
+    template<typename T>
+    utils::BoolWithDescription insertNewRowAsIs(T & row)
+    {
+        QSqlQuery query(m_db);
+        QStringList fieldNames, fieldPlaceholders, boundPlaceholderNames;
+
+        auto placeholderGenerator = [&](auto accessor)
+        {
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+            const auto fieldNameStr = utils::toQString(fieldName);
+
+            if constexpr (utils::startsWith(fieldName, '_'))
+            {
+                /*do nothing*/
+            }
+            else
+            {
+                fieldNames.append("\"" + fieldNameStr + "\""); fieldPlaceholders.append(":" + fieldNameStr);
+            }
+        };
+
+        auto placeholderFiller = [&](auto accessor)
+        {
+            constexpr std::string_view fieldName = boost::hana::to<char const*>(boost::hana::first(accessor));
+            const auto & fieldRef = boost::hana::second(accessor)(row);
+            const auto fieldNameStr = utils::toQString(fieldName);
+
+            if constexpr (utils::startsWith(fieldName, '_'))
+            {
+                /*do nothing*/
+            }
+            else
+            {
+                boundPlaceholderNames.append(":" + fieldNameStr);
+                query.bindValue(boundPlaceholderNames.last(), makeQVariant(fieldRef));
+            }
+        };
+
+        // Example
+        // INSERT INTO %1 (id, name, phone, address, description, dts_create, dts_update) VALUES (:id, :name, :phone, :address, :description, :dts_create, :dts_update);
+        boost::hana::for_each(boost::hana::accessors<T>(), placeholderGenerator);
+        QString queryString = "INSERT INTO " + QVariant::fromValue(T::table()).toString() + " (" + fieldNames.join(", ") + ") VALUES (" + fieldPlaceholders.join(", ") + ");";
+
+        query.prepare(queryString);
+        boost::hana::for_each(boost::hana::accessors<T>(), placeholderFiller);
+
+        //qDebug() << query.boundValues();
+        if (!query.exec())
+        {
+            return generateQueryErrorReport(query);
+        }
 
         return true;
     }
@@ -609,43 +704,6 @@ private:
         }
 
         return lastRequest;
-    }
-
-    inline utils::BoolWithDescription checkDbVersion()
-    {
-        QSqlQuery query(m_db);
-        quint32 version{};
-
-        {
-            QFile dbFile(m_path);
-            if (!dbFile.exists() || !dbFile.size())
-            {
-                //if database file is not exists or empty, it will be create automatically later
-                return utils::BoolWithDescription(true);
-            }
-        }
-
-        if (!query.exec("PRAGMA user_version;"))
-        {
-            return utils::BoolWithDescription(false, query.lastError().text());
-        }
-
-        if (query.first())
-        {
-            version = query.value(query.record().indexOf("user_version")).toUInt();
-        }
-
-        if (version < m_currentVersion)
-        {
-            return utils::BoolWithDescription(false, tr("Database version is less then expected. Please, update your database"));
-        }
-
-        if (version > m_currentVersion)
-        {
-            return utils::BoolWithDescription(false, tr("Database version is greater then expected. Please, update your application"));
-        }
-
-        return utils::BoolWithDescription(true);
     }
 
     utils::BoolWithDescription fillVehiclesTypes()

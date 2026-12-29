@@ -681,15 +681,16 @@ public:
                 .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id"))))         //6
                 .arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("vehicleId")))),  //7
 
-            QString("(SELECT (SELECT vb.%1 FROM %2 AS vb WHERE vb.id = v.%3) || ' ' || v.%4 || ' ' || v.%5 || ' ' FROM %6 AS v WHERE v.%7 = r.%8)")
+            QString("(SELECT (SELECT vb.%1 FROM %2 AS vb WHERE vb.id = v.%3) || ' ' || v.%4 || ' ' || v.%5 || ' ' || v.%6 FROM %7 AS v WHERE v.%8 = r.%9)")
                 .arg(utils::toQString(utils::ensureFieldName<VehicleBrand>(BOOST_HANA_STRING("name"))))         //1
                 .arg(TablesBase::tableName(VehicleBrand::table()))                                              //2
                 .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("brandId"))))    //3
                 .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("model"))))      //4
-                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("regNumber"))))  //5
-                .arg(TablesBase::tableName(VehicleRegCard::table()))                                            //6
-                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id"))))         //7
-                .arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("vehicleId")))),  //8
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("color"))))      //5
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("regNumber"))))  //6
+                .arg(TablesBase::tableName(VehicleRegCard::table()))                                            //7
+                .arg(utils::toQString(utils::ensureFieldName<VehicleRegCard>(BOOST_HANA_STRING("id"))))         //8
+                .arg(utils::toQString(utils::ensureFieldName<RepairRegCard>(BOOST_HANA_STRING("vehicleId")))),  //9
 
             QString("(SELECT o.%1 || ' ' || o.%2 || ' ' FROM %3 AS o WHERE o.%4 = (SELECT v2.%5 FROM %6 AS v2 WHERE v2.%7 = r.%8))")
                 .arg(utils::toQString(utils::ensureFieldName<OwnerRegCard>(BOOST_HANA_STRING("name"))))         //1

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.12)
 
 project(auto_repair_shop_logbook VERSION 0.2.0 LANGUAGES CXX)
 enable_testing()
@@ -122,6 +122,7 @@ target_include_directories(arsl PRIVATE
 )
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tools/db_updater_1_2)
 
 if (MSVC)
     target_compile_options(arsl PRIVATE /FI"${CMAKE_CURRENT_SOURCE_DIR}/src/common/qt5_msvc_fix.hpp")

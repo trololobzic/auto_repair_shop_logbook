@@ -4,6 +4,8 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/**",
+                "${workspaceFolder}/build/arsl_autogen/include",
+                "${workspaceFolder}/build/tools/db_updater_1_2/db_updater_1_2_autogen/include",
                 "/opt/Qt5.12.12/5.12.12/gcc_64/include",
                 "/opt/Qt5.12.12/5.12.12/gcc_64/include/QtCore",
                 "/opt/Qt5.12.12/5.12.12/gcc_64/include/QtGui",
