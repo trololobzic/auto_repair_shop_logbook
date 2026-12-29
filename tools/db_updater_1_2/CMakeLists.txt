@@ -11,8 +11,8 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets REQUIRED)
-find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets Sql REQUIRED)
+find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets Sql REQUIRED)
+find_package(Boost COMPONENTS headers filesystem REQUIRED)
 
 set(PROJECT_SOURCES
         main.cpp
@@ -41,7 +41,7 @@ else()
     add_executable(db_updater_1_2 ${PROJECT_SOURCES})
 endif()
 
-target_link_libraries(db_updater_1_2 PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Sql)
+target_link_libraries(db_updater_1_2 PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Sql Boost::headers)
 target_include_directories(db_updater_1_2 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../../src)
 
 if(QT_VERSION_MAJOR EQUAL 6)
