@@ -156,4 +156,4 @@ inline auto makeCircularIndices(size_t size, size_t selectedRow, bool forward)
 }
 
 // Declaration of custom types for using its in qt signal-slots system
-Q_DECLARE_METATYPE(arsl::utils::BoolWithDescription);
+Q_DECLARE_METATYPE(arsl::utils::BoolWithDescription)

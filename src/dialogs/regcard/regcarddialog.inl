@@ -67,7 +67,7 @@ void RegCardDialog<TRegCard, TGeometry>::addInputWidget(const TField & fieldRef,
         switch (inputType)
         {
             case UserInputTypes::PhotoAttachments:
-                inputWidget = new AttachmentsManagerWidget(label, fieldRef, this);
+                inputWidget = new AttachmentsManagerWidget<TField>(label, fieldRef, this);
                 break;
 
             default:
