@@ -37,8 +37,12 @@ PhotoViewDialog::PhotoViewDialog(const QByteArray & imageData, const QString & d
     m_zoomLabel = new QLabel("Scale: 100%", this);
     m_zoomLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
-    auto * buttonRotateLeft = new QPushButton("⟲", this);
-    auto * buttonRotateRight = new QPushButton("⟳", this);
+    auto * buttonRotateLeft = new QPushButton(this);
+    auto * buttonRotateRight = new QPushButton(this);
+
+    buttonRotateLeft->setIcon(QIcon(":/icons/rotate-left.png"));
+    buttonRotateRight->setIcon(QIcon(":/icons/rotate-right.png"));
+
     auto * horizontalSpacer1 = new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
     auto * horizontalSpacer2 = new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
 
@@ -62,7 +66,7 @@ PhotoViewDialog::PhotoViewDialog(const QByteArray & imageData, const QString & d
     connect(buttonRotateRight, &QPushButton::clicked, this, &PhotoViewDialog::rotateRight);
 }
 
-void PhotoViewDialog::showEvent(QShowEvent* event)
+void PhotoViewDialog::showEvent(QShowEvent * event)
 {
     QDialog::showEvent(event);
     if (m_firstShow)
@@ -72,7 +76,7 @@ void PhotoViewDialog::showEvent(QShowEvent* event)
     }
 }
 
-void PhotoViewDialog::resizeEvent(QResizeEvent* event)
+void PhotoViewDialog::resizeEvent(QResizeEvent * event)
 {
     QDialog::resizeEvent(event);
 

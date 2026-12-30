@@ -73,6 +73,8 @@ set(PROJECT_SOURCES
     src/common/utils.hpp
     src/common/traits.hpp
     src/common/hana_helpers.hpp
+    src/common/extern_editor.hpp
+    src/common/extern_editor.cpp
 )
 set(PROJECT_SOURCES ${PROJECT_SOURCES} ${QRC_FILES} #[[${TS_FILES}]])
 

@@ -26,8 +26,8 @@ public:
     ~PhotoViewDialog() override = default;
 
 protected:
-    void showEvent(QShowEvent* event) override;
-    void resizeEvent(QResizeEvent* event) override;
+    void showEvent(QShowEvent * event) override;
+    void resizeEvent(QResizeEvent * event) override;
 
 private slots:
     void updateZoomLabel();

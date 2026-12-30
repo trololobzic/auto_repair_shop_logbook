@@ -16,7 +16,9 @@
 #include <QHeaderView>
 #include <QSizePolicy>
 #include <QTableWidget>
+#include <QImageReader>
 
+#include "common/extern_editor.hpp"
 #include "db/types.hpp"
 #include "photoview/photoviewdialog.hpp"
 
@@ -265,7 +267,7 @@ struct AttachmentsManagerWidget : public RegCardWidgetBase
             m_tableWidget->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
             m_tableWidget->verticalHeader()->setDefaultSectionSize(m_previewSize.height() + 10);
 
-            connect(m_tableWidget, &QListWidget::doubleClicked, this, &AttachmentsManagerWidget::onShowPicture);
+            connect(m_tableWidget, &QListWidget::doubleClicked, this, &AttachmentsManagerWidget::onOpenAttachment);
 
             m_layout->addWidget(m_tableWidget);
         }
@@ -290,6 +292,13 @@ struct AttachmentsManagerWidget : public RegCardWidgetBase
     }
 
 private:
+    enum class PreviewType
+    {
+        Empty,
+        SystemAppNeed,
+        Photo
+    };
+
     void addToTableWidget(const AttachmentItemBase & item)
     {
         const auto row = m_tableWidget->rowCount();
@@ -298,23 +307,71 @@ private:
         auto column = 0;
         //column 0
         {
-            QTableWidgetItem* idItem = new QTableWidgetItem(QString::number(item.id));
+            auto * idItem = new QTableWidgetItem(QString::number(item.id));
             idItem->setTextAlignment(Qt::AlignCenter);
             m_tableWidget->setItem(row, column++, idItem);
         }
 
         //column 1
         {
-            QTableWidgetItem* previewItem = new QTableWidgetItem();
-            QPixmap pixmap;
-            pixmap.loadFromData(item.data);
-            if (!pixmap.isNull())
+            PreviewType previewType = PreviewType::Empty;
+
+            auto * previewItem = new QTableWidgetItem();
+            if (!item.data.isEmpty())
             {
-                QPixmap scaledPixmap = pixmap.scaled(m_previewSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-                previewItem->setIcon(QIcon(scaledPixmap));
+                previewType = PreviewType::SystemAppNeed;
+
+                QBuffer buffer;
+                buffer.setData(item.data);
+                buffer.open(QIODevice::ReadOnly);
+
+                QImageReader reader(&buffer);
+                reader.setAutoTransform(true); //auto rotate photo according to phone EXIF-tags
+
+                if (reader.canRead())
+                {
+                    if (QSize origSize = reader.size(); origSize.isValid())
+                    {
+                        reader.setScaledSize(origSize.scaled(m_previewSize, Qt::KeepAspectRatio));
+                    }
+                    if (QImage img = reader.read(); !img.isNull())
+                    {
+                        previewType = PreviewType::Photo;
+                        previewItem->setIcon(QIcon(QPixmap::fromImage(img)));
+                    }
+                }
+            }
+
+            switch(previewType)
+            {
+                case PreviewType::Empty:
+                {
+                    QPixmap pixmap(":/icons/preview-empty.png");
+                    if (!pixmap.isNull())
+                    {
+                        QPixmap scaledPixmap = pixmap.scaled(m_previewSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+                        previewItem->setIcon(QIcon(scaledPixmap));
+                    }
+                }
+                break;
+
+                case PreviewType::SystemAppNeed:
+                {
+                    QPixmap pixmap(":/icons/preview-system.png");
+                    if (!pixmap.isNull())
+                    {
+                        QPixmap scaledPixmap = pixmap.scaled(m_previewSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+                        previewItem->setIcon(QIcon(scaledPixmap));
+                    }
+                }
+                break;
+
+                default:
+                    break;
             }
 
             previewItem->setTextAlignment(Qt::AlignCenter);
+            previewItem->setData(Qt::UserRole, static_cast<int>(previewType));
 
             Qt::ItemFlags flags = previewItem->flags();
             previewItem->setFlags(flags & ~Qt::ItemIsEditable);
@@ -323,13 +380,13 @@ private:
 
         //column 2
         {
-            QTableWidgetItem* fileNameItem = new QTableWidgetItem(item.fileName);
+            auto * fileNameItem = new QTableWidgetItem(item.fileName);
             m_tableWidget->setItem(row, column++, fileNameItem);
         }
 
         //column 3
         {
-            QTableWidgetItem* descItem = new QTableWidgetItem(item.description);
+            auto * descItem = new QTableWidgetItem(item.description);
             m_tableWidget->setItem(row, column++, descItem);
         }
 
@@ -356,6 +413,12 @@ private:
 
     void onDelClicked()
     {
+        for (auto externEditor : m_externEditors)
+        {
+            delete externEditor;
+        }
+        m_externEditors.clear();
+
         if (const auto currentRow = m_tableWidget->currentRow(); currentRow >= 0)
         {
             m_attachments.removeAt(currentRow);
@@ -380,22 +443,48 @@ private:
         }
     }
 
-    void onShowPicture()
+    void onOpenAttachment()
     {
         const auto currentRow = m_tableWidget->currentRow();
         const auto currentColumn = m_tableWidget->currentColumn();
 
         if (currentRow >= 0 && currentColumn >= 0 && currentColumn <= 1)
         {
-            PhotoViewDialog dialog(m_attachments[currentRow].data, m_attachments[currentRow].description, this);
-            dialog.exec();
+            if (auto * item = m_tableWidget->item(currentRow, currentColumn); item)
+            {
+                switch(static_cast<PreviewType>(item->data(Qt::UserRole).toInt()))
+                {
+                    case PreviewType::Photo:
+                    {
+                        PhotoViewDialog dialog(m_attachments[currentRow].data, m_attachments[currentRow].description, this);
+                        dialog.exec();
+                    }
+                    break;
+
+                    case PreviewType::SystemAppNeed:
+                    case PreviewType::Empty:
+                    {
+                        m_externEditors.push_back(new ExternEditor(this));
+
+                        connect(m_externEditors.last(), &ExternEditor::dataModified, this, [this, currentRow](const QString & fileName, const QByteArray & newData){
+                            if (currentRow < this->m_attachments.size() && fileName == m_attachments[currentRow].fileName)
+                            {
+                                m_attachments[currentRow].data = newData;
+                            }
+                        });
+
+                        m_externEditors.last()->openData(m_attachments[currentRow].data, m_attachments[currentRow].fileName);
+                    }
+                    break;
+                }
+            }
         }
     }
 
     QVariant getFieldValue() const override
     {
         auto row = 0;
-        for (auto& attachment : m_attachments)
+        for (auto & attachment : m_attachments)
         {
             attachment.fileName    = m_tableWidget->item(row, 2)->data(Qt::DisplayRole).toString();
             attachment.description = m_tableWidget->item(row, 3)->data(Qt::DisplayRole).toString();
@@ -407,6 +496,7 @@ private:
     const QSize m_previewSize = QSize(100, 100);
     mutable TAttachments m_attachments;
     QTableWidget * m_tableWidget = nullptr;
+    QVector<ExternEditor *> m_externEditors;
 };
 
 

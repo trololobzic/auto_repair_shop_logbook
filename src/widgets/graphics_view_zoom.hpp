@@ -34,7 +34,7 @@ signals:
     void zoomed();
 };
 
-inline GraphicsViewZoom::GraphicsViewZoom(QGraphicsView* view) :
+inline GraphicsViewZoom::GraphicsViewZoom(QGraphicsView * view) :
     QObject(view),
     m_view(view)
 {
