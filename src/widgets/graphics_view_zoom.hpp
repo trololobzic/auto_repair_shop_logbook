@@ -64,7 +64,7 @@ inline void GraphicsViewZoom::setZoomFactorBase(qreal value)
     m_zoomFactorBase = value;
 }
 
-inline bool GraphicsViewZoom::eventFilter(QObject * object, QEvent * event)
+inline bool GraphicsViewZoom::eventFilter(QObject *, QEvent * event)
 {
     if (event->type() == QEvent::MouseMove)
     {
@@ -81,16 +81,16 @@ inline bool GraphicsViewZoom::eventFilter(QObject * object, QEvent * event)
         const auto * wheel_event = static_cast<QWheelEvent*>(event);
         if (QApplication::keyboardModifiers() == m_modifiers)
         {
-            if (wheel_event->orientation() == Qt::Vertical)
+            const qreal angle = wheel_event->angleDelta().y();
+            if (!qFuzzyIsNull(angle))
             {
-                qreal angle = wheel_event->angleDelta().y();
-                qreal factor = qPow(m_zoomFactorBase, angle);
+                const qreal factor = qPow(m_zoomFactorBase, angle);
                 gentleZoom(factor);
                 return true;
             }
         }
     }
-    Q_UNUSED(object)
+
     return false;
 }
 

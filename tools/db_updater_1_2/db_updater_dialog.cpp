@@ -385,7 +385,8 @@ arsl::Size DbUpdaterDialog::parseMileage(const QString & text)
 
 QString DbUpdaterDialog::normalizePhone(const QString & input)
 {
-    const QStringList rawPhones = input.split(QRegularExpression("[,;]"), QString::SkipEmptyParts);
+    static const QRegularExpression separator("[,;]");
+    const QStringList rawPhones = input.split(separator);
     QStringList normalizedList;
 
     for (const QString & raw : rawPhones)
