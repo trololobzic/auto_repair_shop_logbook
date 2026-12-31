@@ -135,4 +135,5 @@ endif()
 
 if (WIN32)
     set_target_properties(arsl PROPERTIES WIN32_EXECUTABLE TRUE)
+    target_sources(arsl PRIVATE src/app_icon.rc)
 endif()
