@@ -132,3 +132,7 @@ if (MSVC)
 else()
     target_compile_options(arsl PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+if (WIN32)
+    set_target_properties(arsl PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()

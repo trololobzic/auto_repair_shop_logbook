@@ -54,3 +54,7 @@ if (MSVC)
 else()
     target_compile_options(db_updater_1_2 PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+if (WIN32)
+    set_target_properties(db_updater_1_2 PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
